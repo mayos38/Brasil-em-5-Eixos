@@ -105,6 +105,7 @@
   --bq5-avatar: clamp(3.5rem, 18vw, 5.5rem);
   --bq5-avatar-sm: 2.25rem;
   --bq5-avatar-lg: clamp(6rem, 34vw, 9rem);
+  --bq5-sprite-s: 1; --bq5-sprite-x: 0; --bq5-sprite-y: 0; /* escala/posição de sprites pixel art (definidas por img via art.js) */
   --bq5-safe-t: env(safe-area-inset-top, 0px);
   --bq5-safe-b: env(safe-area-inset-bottom, 0px);
   --bq5-safe-l: env(safe-area-inset-left, 0px);
@@ -598,17 +599,19 @@ code {
 /* ELENCO: espaço reservado para personagem e companheiro animal. */
 .bq5-cast {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* personagem e mascote lado a lado; o balão fica à direita da dupla */
+  grid-template-columns: auto auto minmax(0, 1fr);
   align-items: end;
   gap: var(--bq5-sp-3);
   min-height: calc(var(--bq5-avatar) + 1.25rem);
 }
-.bq5-cast > .bq5-companion[data-slot="player"] { grid-column: 1; }
-.bq5-cast > .bq5-companion[data-slot="pet"] { grid-column: 3; }
+.bq5-cast > .bq5-companion[data-slot="player"] { grid-column: 1; grid-row: 1; }
+.bq5-cast > .bq5-companion[data-slot="pet"] { grid-column: 2; grid-row: 1; }
 .bq5-cast__bubble {
-  grid-column: 2;
+  grid-column: 3;
+  grid-row: 1;
   align-self: center;
-  justify-self: center;
+  justify-self: start;
   max-width: 100%;
   padding: var(--bq5-sp-2) var(--bq5-sp-3);
   background: var(--bq5-surface-2);
@@ -631,10 +634,7 @@ code {
 }
 .bq5-companion__art { position: absolute; inset: 0; display: grid; place-items: center; }
 .bq5-companion__art > * { max-width: 100%; max-height: 100%; object-fit: contain; }
-.bq5-companion__frame::before { content: "🙂"; font-size: calc(var(--bq5-avatar) * 0.42); opacity: 0.7; }
-.bq5-companion[data-slot="pet"] .bq5-companion__frame::before { content: "🐾"; }
 .bq5-companion[data-filled="true"] .bq5-companion__frame { border-style: solid; border-color: var(--bq5-primary); }
-.bq5-companion[data-filled="true"] .bq5-companion__frame::before { content: none; }
 .bq5-companion__name {
   font-size: var(--bq5-fs-xs);
   color: var(--bq5-text-secondary);
@@ -644,13 +644,13 @@ code {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* lado a lado: o nome não invade o vizinho */
+.bq5-cast .bq5-companion__name { max-width: calc(var(--bq5-avatar) + var(--bq5-sp-2)); }
 .bq5-companion--sm { width: var(--bq5-avatar-sm); }
 .bq5-companion--sm .bq5-companion__frame { width: var(--bq5-avatar-sm); height: var(--bq5-avatar-sm); border-width: 1.5px; }
-.bq5-companion--sm .bq5-companion__frame::before { font-size: 1rem; }
 .bq5-companion--sm .bq5-companion__name { display: none; }
 .bq5-companion--lg { width: var(--bq5-avatar-lg); }
 .bq5-companion--lg .bq5-companion__frame { width: var(--bq5-avatar-lg); height: var(--bq5-avatar-lg); }
-.bq5-companion--lg .bq5-companion__frame::before { font-size: calc(var(--bq5-avatar-lg) * 0.42); }
 
 /* humor: data-mood pode estar no elenco ou em cada personagem */
 [data-mood="idle"] > .bq5-companion .bq5-companion__frame,
@@ -673,7 +673,7 @@ code {
   border-radius: var(--bq5-r-md);
 }
 .bq5-roster__item[data-active="true"] { border-color: var(--bq5-primary); background: var(--bq5-surface-2); }
-.bq5-roster__who { display: grid; line-height: 1.15; }
+.bq5-roster__who { display: grid; line-height: 1.15; order: 1; } /* personagem e mascote ficam juntos */
 .bq5-roster__name { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bq5-roster__score { font-weight: 800; }
 
@@ -867,6 +867,9 @@ code {
 /* ---------- Mapa da campanha (Alpha #6: hub + mapa) ---------- */
 #screen-campaign-hub .bq5-btn--block + .bq5-btn--block { margin-top: var(--bq5-sp-2); }
 .bq5-cmap { --cmap-map-max: 420px; }
+.bq5-cmap__titlerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--bq5-sp-1) var(--bq5-sp-3); }
+.bq5-cmap__done { display: inline-flex; align-items: center; gap: var(--bq5-sp-2); margin: 0; color: var(--bq5-text-secondary); font-size: var(--bq5-fs-xs); }
+.bq5-cmap__done .bq5-meter { width: 2.5rem; height: 0.25rem; flex: none; }
 .bq5-cmap__wrap { width: 100%; max-width: var(--cmap-map-max); margin-inline: auto; }
 .bq5-cmap__wrap svg { display: block; width: 100%; height: auto; }
 path.bq5-cmap__region { cursor: pointer; outline: none; transition: filter var(--bq5-dur) var(--bq5-ease); }
@@ -1721,3 +1724,10 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
 /* Arte de eixos (js/art.js): imagem gerada dinamicamente */
 .bq5-art__image { display: block; max-width: 100%; height: auto; }
 .bq5-art__image--cover { width: 100%; height: 100%; object-fit: cover; }
+/* Sprites pixel art (ex.: 32×32 com margem transparente): nitidez e ampliação
+   do conteúdo útil dentro do círculo. As variáveis vêm de art.js. */
+.bq5-art__image--pixel {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  transform: translate(calc(var(--bq5-sprite-x) * 100%), calc(var(--bq5-sprite-y) * 100%)) scale(var(--bq5-sprite-s));
+}
