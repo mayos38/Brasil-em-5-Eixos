@@ -201,7 +201,7 @@ O histórico usa `storage.getJSON()`/`storage.setJSON()` com a chave `config.sto
 
 ### Campanha
 
-`screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`.
+`screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`.
 
 Mapa inline (asset X1, §8 de `docs/ASSET_CATALOG.md`): cinco `<path>` clicáveis dentro de `#campaign-map-wrap` com ids `regiao-norte`, `regiao-nordeste`, `regiao-centro-oeste`, `regiao-sudeste` e `regiao-sul`.
 
@@ -217,13 +217,13 @@ Alpha #6 (2026-11): hub da jornada (tela `screen-campaign-hub`) + mapa com regi�
 `screen-mp-setup`, `mp-setup-title`, `mp-setup-lead`, `mp-nick`, `mp-role-title`, `mp-role`, `mp-role-hint`, `mp-panel-host`, `mp-host-code`, `mp-host-copy`, `mp-host-answer`, `mp-host-connect`, `mp-panel-join`, `mp-join-offer`, `mp-join-go`, `mp-join-code`, `mp-join-copy`, `mp-status`.
 `screen-mp-theme`, `mp-theme-title`, `mp-theme-lead`, `mp-themes-title`, `mp-themes`, `mp-theme-hint`, `mp-leave-theme`, `mp-start`.
 `screen-mp-wait`, `mp-wait-title`, `mp-wait-text`, `mp-leave-wait`.
-`screen-mp-play`, `mp-play-title`, `mp-quit`, `mp-round`, `mp-total`, `mp-target`, `mp-score`, `mp-score-me`, `mp-score-opp`, `mp-name-me`, `mp-name-opp`, `mp-progress`, `mp-opp-status`, `mp-timer`, `mp-time-left`, `mp-tag-theme`, `mp-tag-region`, `mp-tag-diff`, `mp-question`, `mp-options`, `mp-feedback`, `mp-feedback-title`, `mp-feedback-points`, `mp-feedback-text`, `mp-live`, `mp-confirm`.
+`screen-mp-play`, `mp-play-title`, `mp-quit`, `mp-cast`, `mp-player-slot`, `mp-pet-slot`, `mp-round`, `mp-total`, `mp-target`, `mp-score`, `mp-score-me`, `mp-score-opp`, `mp-name-me`, `mp-name-opp`, `mp-progress`, `mp-opp-status`, `mp-timer`, `mp-time-left`, `mp-tag-theme`, `mp-tag-region`, `mp-tag-diff`, `mp-question`, `mp-options`, `mp-feedback`, `mp-feedback-title`, `mp-feedback-points`, `mp-feedback-text`, `mp-live`, `mp-confirm`.
 
 Resultado 1x1 enviado ao Módulo 11: `{mode:'1x1', variant:'classic', variantLabel, outcome:'win'|'loss'|'draw', playerId:'me', players:[{id,name,score,right,rank,scoreText}], review, ...}`. `scoreText` (opcional) substitui "N pontos" na classificação; o histórico guarda `variant` e `right` por jogador.
 
 Modo alternativo (HP + cartas):
 `screen-mp-alt-pick`, `alt-pick-title`, `alt-pick-lead`, `alt-pick-round`, `alt-pick-timer`, `alt-pick-time`, `alt-pick-cards`, `alt-pick-status`, `alt-pick-name-me`, `alt-pick-name-opp`, `alt-pick-hp-me`, `alt-pick-hp-opp`, `alt-pick-bar-me`, `alt-pick-bar-opp`.
-`screen-mp-alt-play`, `alt-play-title`, `alt-quit`, `alt-round`, `alt-rounds`, `alt-play-name-me`, `alt-play-name-opp`, `alt-play-hp-me`, `alt-play-hp-opp`, `alt-play-bar-me`, `alt-play-bar-opp`, `alt-opp-status`, `alt-timer`, `alt-time`, `alt-hand-wrap`, `alt-hand-title`, `alt-hand`, `alt-qwrap`, `alt-card-theme`, `alt-card-diff`, `alt-question`, `alt-options`, `alt-events-wrap`, `alt-events`, `alt-live`, `alt-confirm`.
+`screen-mp-alt-play`, `alt-play-title`, `alt-quit`, `alt-play-cast`, `alt-play-player-slot`, `alt-play-pet-slot`, `alt-round`, `alt-rounds`, `alt-play-name-me`, `alt-play-name-opp`, `alt-play-hp-me`, `alt-play-hp-opp`, `alt-play-bar-me`, `alt-play-bar-opp`, `alt-opp-status`, `alt-timer`, `alt-time`, `alt-hand-wrap`, `alt-hand-title`, `alt-hand`, `alt-qwrap`, `alt-card-theme`, `alt-card-diff`, `alt-question`, `alt-options`, `alt-events-wrap`, `alt-events`, `alt-live`, `alt-confirm`.
 `screen-mp-alt-end`, `alt-end-title`, `alt-end-sub`, `alt-end-hp`, `alt-end-summary`, `alt-end-ask`, `alt-end-ask-text`, `alt-end-accept`, `alt-end-decline`, `alt-end-note`, `alt-end-rematch`, `alt-end-again`, `alt-end-menu`.
 `screen-mp-alt-msg`, `alt-msg-title`, `alt-msg-sub`, `alt-msg-spinner`, `alt-msg-actions`, `alt-msg-again`, `alt-msg-menu`.
 
