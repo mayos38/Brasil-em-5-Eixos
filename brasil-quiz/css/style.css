@@ -878,6 +878,28 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
 .bq5-cmap__arrow { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; line-height: 1; font-size: var(--bq5-fs-lg); }
 .bq5-cmap__regionname { margin: 0; font-size: 1.6rem; text-align: center; }
 
+/* Recorte geográfico da região selecionada */
+.bq5-cmap__region-art {
+  width: 100%;
+  max-width: 260px;
+  height: 160px;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+}
+
+.bq5-cmap__region-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bq5-cmap__region-art .bq5-cmap__region-slice {
+  cursor: default;
+  pointer-events: none;
+}
+
 /* ---------- 10. TELAS: TROCA DE APARELHO E SALA ---------- */
 .bq5-handoff { justify-content: center; align-items: center; text-align: center; }
 .bq5-handoff__name { font-size: var(--bq5-fs-2xl); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
