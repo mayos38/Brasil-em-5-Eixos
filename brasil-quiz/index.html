@@ -305,14 +305,17 @@
         <div class="bq5-card">
           <p id="campaign-hub-progress-text"><b id="campaign-hub-done" class="bq5-num">0</b> de <b id="campaign-hub-total" class="bq5-num">5</b> regiões concluídas em <b id="campaign-hub-tier"></b></p>
         </div>
-        <button id="campaign-continue-btn" class="bq5-btn bq5-btn--primary bq5-btn--block" type="button" data-action="campaign-continue">Continuar jornada</button>
+        <button id="campaign-continue-btn" class="bq5-btn bq5-btn--primary bq5-btn--block" type="button" data-action="campaign-continue">Iniciar campanha</button>
         <button id="campaign-restart-btn" class="bq5-btn bq5-btn--ghost bq5-btn--block" type="button" data-action="campaign-restart">Recomeçar jornada</button>
       </section>
 
       <!-- ===== CAMPANHA: mapa + região em destaque (Alpha #6) ===== -->
       <section id="screen-campaign-map" class="bq5-screen bq5-cmap" data-screen="campaign-map" aria-labelledby="campaign-title" hidden>
         <header class="bq5-screen__head">
-          <h1 id="campaign-title" class="bq5-screen__title">Campanha</h1>
+          <div class="bq5-cmap__titlerow">
+            <h1 id="campaign-title" class="bq5-screen__title">Campanha</h1>
+            <p id="campaign-progress-text" class="bq5-cmap__done"><b id="campaign-done" class="bq5-num">0</b>/<b id="campaign-total" class="bq5-num">5</b><span class="bq5-sr"> regiões</span> concluídas<span id="campaign-progress" class="bq5-meter bq5-meter--progress" role="progressbar" aria-label="Progresso da campanha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><span class="bq5-meter__fill"></span></span></p>
+          </div>
           <p id="campaign-lead" class="bq5-screen__lead"></p>
         </header>
 
@@ -364,15 +367,11 @@
           <p id="campaign-region-state" class="bq5-hint"></p>
         </div>
 
-        <section class="bq5-section" aria-labelledby="campaign-tiers-title">
+        <section id="campaign-tiers-section" class="bq5-section" aria-labelledby="campaign-tiers-title">
           <h2 id="campaign-tiers-title" class="bq5-section__title">Dificuldade</h2>
           <div id="campaign-tiers" class="bq5-choices" role="radiogroup" aria-labelledby="campaign-tiers-title"></div>
           <p id="campaign-tier-hint" class="bq5-hint"></p>
         </section>
-        <div class="bq5-card">
-          <p id="campaign-progress-text"><b id="campaign-done" class="bq5-num">0</b> de <b id="campaign-total" class="bq5-num">5</b> regiões concluídas</p>
-          <div id="campaign-progress" class="bq5-meter bq5-meter--progress" role="progressbar" aria-label="Progresso da campanha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><span class="bq5-meter__fill"></span></div>
-        </div>
         <ol id="campaign-route" class="bq5-route" aria-label="Paradas da região em destaque"></ol>
         <button id="campaign-back-menu" class="bq5-btn bq5-btn--ghost bq5-btn--block" type="button" data-action="campaign-back">Voltar ao menu principal</button>
       </section>
@@ -645,6 +644,14 @@
             <div id="mp-progress" class="bq5-question-progress" role="progressbar" aria-label="Rodadas concluídas" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"></div>
           </div>
         </div>
+        <div id="mp-cast" class="bq5-cast" data-mood="idle">
+          <figure id="mp-player-slot" class="bq5-companion" data-slot="player" data-filled="false">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
+          </figure>
+          <figure id="mp-pet-slot" class="bq5-companion" data-slot="pet" data-filled="false">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></div></div>
+          </figure>
+        </div>
         <p id="mp-opp-status" class="bq5-hint bq5-mpopp" role="status"></p>
 
         <article class="bq5-question">
@@ -721,6 +728,14 @@
             <span class="bq5-althp__name"><span id="alt-play-name-opp">Oponente</span> <b id="alt-play-hp-opp" class="bq5-num">1000</b></span>
             <div id="alt-play-bar-opp" class="bq5-hpbar" data-level="ok" role="progressbar" aria-label="HP do oponente" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span class="bq5-hpbar__fill"></span></div>
           </div>
+        </div>
+        <div id="alt-play-cast" class="bq5-cast" data-mood="idle">
+          <figure id="alt-play-player-slot" class="bq5-companion" data-slot="player" data-filled="false">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
+          </figure>
+          <figure id="alt-play-pet-slot" class="bq5-companion" data-slot="pet" data-filled="false">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></div></div>
+          </figure>
         </div>
         <p id="alt-opp-status" class="bq5-hint bq5-mpopp" role="status"></p>
         <div class="bq5-question__timer" role="group" aria-label="Tempo da rodada">
@@ -858,7 +873,7 @@
       <span class="bq5-route__badge" aria-hidden="true"></span>
       <div class="bq5-route__body">
         <button class="bq5-route__card" type="button" data-action="campaign-stage" data-value="" aria-expanded="false">
-          <span><span class="bq5-route__name"></span><br><span class="bq5-route__best"></span></span>
+          <span><span class="bq5-route__best"></span></span>
           <span class="bq5-route__state"></span>
         </button>
         <div class="bq5-route__points" hidden>
