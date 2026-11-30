@@ -1,4 +1,4 @@
-# Brasil em 5 Eixos
+# Cinco Brasis
 
 É um jogo de perguntas e respostas dedicado à Geografia do Brasil. A proposta é explorar diferentes aspectos do território brasileiro por meio de desafios, combinando conteúdo geográfico, progressão de dificuldade e uma experiência de jogo acessível — especialmente em dispositivos móveis.
 
@@ -11,7 +11,7 @@ O Brasil é abordado a partir de cinco eixos temáticos:
 * **Cultura** — manifestações culturais, patrimônio, identidade e diversidade brasileira.
 * **Economia** — atividades produtivas, circulação, trabalho e organização econômica do território.
 * **Animais** — fauna brasileira e suas relações com os diferentes ambientes.
-* **Vegetação** — formações vegetais, biomas e características ambientais: Biogeografia por essência. O clima aparece como um sub assunto relacionado a este eixo, não como um sexto eixo selecionável - Troca de nome do eixo em versão futura.
+* **Natureza** — formações vegetais, biomas e características ambientais: Biogeografia por essência. 
 * **Cidades** — urbanização, população, redes urbanas e organização do espaço urbano.
 
 A intenção é transformar esses conteúdos em uma experiência interativa, na qual o jogador possa testar o que sabe, reconhecer a diversidade regional do país e aprender também ao revisar as respostas e suas explicações. O jogo foi pensado como um recurso lúdico que pode apoiar atividades educativas, sem se limitar a um formato de avaliação tradicional.
@@ -98,24 +98,6 @@ http://localhost:8000/dev/integrated-preview.html
 ```
 
 Essa página é uma **prévia de desenvolvimento**, não a inicialização definitiva do produto. Ela reúne os módulos reais já disponíveis e permite testar o fluxo solo integrado que está em construção. Os módulos futuros não passam a existir automaticamente por estarem previstos na arquitetura.
-
-## Testes
-
-O projeto possui suítes para validar o banco, o motor, o armazenamento, a interface e os fluxos de jogo. No ambiente de desenvolvimento documentado, os testes JavaScript são executados em V8 por meio do `py-mini-racer`, com scripts Python para preparar e executar cada suíte.
-
-A partir da raiz do projeto, os principais comandos registrados são:
-
-```bash
-python tests/run\_bank.py
-python tests/run\_engine.py
-python tests/run\_storage.py
-python tests/run\_ui\_menu.py
-python tests/run\_setup\_play.py
-python tests/run\_results\_v8.py
-python tests/run\_ui\_structure.py
-```
-
-Os resultados e as pendências de cada etapa são acompanhados separadamente na documentação interna de desenvolvimento. Os números de testes registrados podem mudar conforme as suítes evoluem; consulte os próprios scripts e o registro de progresso para obter o estado mais recente.
 
 ## Estado do desenvolvimento
 
