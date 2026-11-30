@@ -176,7 +176,81 @@
   function stateText(state) {
     return state === 'locked' ? 'Bloqueada' : (state === 'done' ? 'Chefe vencido' : 'Disponível');
   }
+  function renderRegionArtwork(region) {
+  var api = ui();
+  var host = api.el('#campaign-region-art');
+  var mapWrap = api.el('#campaign-map-wrap');
 
+  if (!host || !mapWrap) return false;
+
+  clear(host);
+
+  var sourceSvg = mapWrap.querySelector('svg');
+  if (!sourceSvg) return false;
+
+  var paths = sourceSvg.querySelectorAll('path.bq5-cmap__region');
+  var ns = 'http://www.w3.org/2000/svg';
+
+  var svg = global.document.createElementNS(ns, 'svg');
+  var group = global.document.createElementNS(ns, 'g');
+
+  svg.setAttribute('width', '260');
+  svg.setAttribute('height', '160');
+  svg.setAttribute('viewBox', sourceSvg.getAttribute('viewBox') || '0 0 612 639');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Recorte geográfico da região ' + regionLabel(region));
+
+  var count = 0;
+
+  for (var i = 0; i < paths.length; i++) {
+    if (paths[i].getAttribute('data-regiao') !== region) continue;
+
+    var clone = paths[i].cloneNode(true);
+
+    // Evita IDs duplicados e reaproveitamento dos estilos interativos do mapa.
+    clone.removeAttribute('id');
+    clone.removeAttribute('data-state');
+    clone.removeAttribute('aria-label');
+    clone.setAttribute('class', 'bq5-cmap__region-slice');
+    clone.setAttribute('pointer-events', 'none');
+
+    group.appendChild(clone);
+    count++;
+  }
+
+  if (!count) return false;
+
+  svg.appendChild(group);
+  host.appendChild(svg);
+
+  // Enquadra somente os estados copiados.
+  var bounds;
+
+  try {
+    bounds = group.getBBox();
+  } catch (error) {
+    clear(host);
+    return false;
+  }
+
+  if (!bounds || !bounds.width || !bounds.height) {
+    clear(host);
+    return false;
+  }
+
+  // Margem para não cortar os contornos.
+  var padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.025);
+
+  svg.setAttribute('viewBox', [
+    bounds.x - padding,
+    bounds.y - padding,
+    bounds.width + padding * 2,
+    bounds.height + padding * 2
+  ].join(' '));
+
+  return true;
+}
   // Pinta o cabeçalho comum (tiers/lead/done/total/meter) e depois ramifica:
   // estado mapa (S.expanded === null) ou foco de região (S.expanded = chave da região).
   function renderMap() {
@@ -230,6 +304,7 @@
       // Estado foco: SVG oculto, região em destaque com nome/estado e rota só da região.
       api.hidden('#campaign-map-wrap', true);
       api.hidden('#campaign-region-head', false);
+      renderRegionArtwork(entry.region);
       api.text('#campaign-region-name', regionLabel(entry.region));
       api.text('#campaign-region-state', stateText(regionState(entry)));
       var f = renderRegion(entry, idx);
