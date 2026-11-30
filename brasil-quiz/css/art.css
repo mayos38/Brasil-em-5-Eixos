@@ -50,17 +50,20 @@
   --bq5-bg-gradient-end: #0B2638;
   --bq5-topographic-line: rgb(130 194 214 / 0.08);
 }
+/* Tema padrão = identidade M5.5/M6 atual (oliva/dourado), espelhando os tokens
+   do :root de style.css — a UI fica inalterada ao chamar BQ5.art.init().
+   cerrado e oceano continuam como variações opcionais. */
 :root[data-bq5-theme="noite-cartografica"] {
-  --bq5-bg: #0A1220;
-  --bq5-surface-1: #182440;
-  --bq5-surface-2: #233252;
-  --bq5-border: #2C3D66;
-  --bq5-border-strong: #7183A6;
-  --bq5-text-primary: #EEF2FB;
-  --bq5-text-secondary: #93A1BD;
-  --bq5-primary: #FFD23F;
+  --bq5-bg: #171B12;
+  --bq5-surface-1: #252C1C;
+  --bq5-surface-2: #343D27;
+  --bq5-border: #536044;
+  --bq5-border-strong: #7587AA;
+  --bq5-text-primary: #F2F0E5;
+  --bq5-text-secondary: #E3B65C;
+  --bq5-primary: #E3B65C;
   --bq5-primary-ink: #0A1220;
-  --bq5-focus: #FFD23F;
-  --bq5-bg-gradient-end: #121C30;
+  --bq5-focus: #E3B65C;
+  --bq5-bg-gradient-end: #252C1C;
   --bq5-topographic-line: rgb(147 161 189 / 0.055);
 }

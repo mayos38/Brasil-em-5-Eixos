@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — js/multiplayer/alt.js
+ * Cinco Brasis — js/multiplayer/alt.js
  * MODO ALTERNATIVO do Multiplayer 1x1 (variante registrada em local.js).
  * Depende de: hp.js (Módulo 18), multiplayer/local.js (conexão, nomes, saída).
  *

@@ -1,4 +1,4 @@
-# UI_CONTRACT — Brasil em 5 Eixos
+# UI_CONTRACT — Cinco Brasis
 
 **Contrato atualizado até o Módulo 11, sobre a estrutura visual consolidada no Módulo 6 e o planejamento do Módulo 5.5.**
 
@@ -11,9 +11,9 @@ Este documento descreve a estrutura e os estados visuais que os módulos futuros
 1. Os módulos 7–15 consomem os IDs, atributos, classes e templates definidos aqui. Não renomeiam elementos sem atualizar HTML, CSS, contrato e testes em conjunto.
 2. O HTML fornece a estrutura; o CSS fornece apresentação e estados; o JavaScript controla dados, navegação e comportamento.
 3. Não usar `onclick` inline, inserir texto do banco como HTML, nem escrever cores diretamente no JavaScript.
-4. O banco atual contém **508 questões**, mas a quantidade é dinâmica. A interface deve ler a contagem por meio da API real de `bank.js`; nunca fixar `508` no código.
-5. O produto possui cinco eixos selecionáveis: **Cultura, Economia, Animais, Vegetação e Cidades**. Clima é subtópico associado a Vegetação, não um sexto eixo.
-6. A identidade visual é provisória e segue `docs/IDENTIDADE_VISUAL.md`. O CSS não carrega imagens, fontes ou outros recursos remotos.
+4. O banco atual contém **648 questões**, mas a quantidade é dinâmica. A interface deve ler a contagem por meio da API real de `bank.js`; nunca fixar `648` (nem o antigo `508`) no código.
+5. O produto possui cinco eixos selecionáveis: **Cultura, Economia, Animais, Natureza e Cidades**. Clima e relevo são subtópicos associados a Natureza, não eixos independentes.
+6. A identidade visual é provisória e segue `docs/IDENTIDADE_VISUAL.md`. O CSS não carrega imagens, fontes ou outros recursos remotos — **exceção registrada (alpha #4)**: as fontes de interface *Pixeloid Sans* (arquivos locais `assets/fonts/PixeloidSans*.ttf`) e *Silkscreen* (local + `<link>` do Google Fonts no `<head>` do `index.html`, com preconnects); o CSS continua sem `@import`/`url()` remoto.
 7. O layout começa em 320 px, mantém alvos de toque mínimos de 48 px e respeita `prefers-reduced-motion`.
 8. O Módulo 9 coleta configuração; o Módulo 10 apresenta o jogo; `engine.js` continua sendo a autoridade de sorteio, respostas, pontuação, tempo e persistência. `bank.js` continua sendo a autoridade sobre disponibilidade e dados.
 9. **Regra obrigatória: não implementar pausa de partida.** Não criar botão, ação, estado, evento, atalho, API ou fluxo de pausa/retomada; não congelar o cronômetro por modal, troca de aba, `visibilitychange` ou perda de foco. Sair abandona a partida por `engine.abort()`. Esta restrição é permanente para os próximos LLMs, salvo mudança explícita de requisito pelo usuário.
@@ -32,7 +32,8 @@ Cada tela é uma `<section class="bq5-screen" data-screen="...">`. Apenas uma te
 | `play` | `screen-play` | 10 | Partida solo nesta versão; demais modos dependem de seus módulos futuros. |
 | `handoff` | `screen-handoff` | 13 | Troca de aparelho entre jogadores no grupo local. |
 | `results` | `screen-results` | 11 | Pontuação, ranking quando aplicável e revisão educativa. |
-| `campaign` | `screen-campaign` | 12 | Progresso e rota pelas cinco regiões. |
+| `campaign-hub` | `screen-campaign-hub` | 12 | Hub da jornada: progresso da dificuldade atual, continuar e recomeçar. |
+| `campaign-map` | `screen-campaign-map` | 12 | Mapa do Brasil com regiões clicáveis; região em destaque com a rota (paradas + chefe). |
 | `lan` | `screen-lan` | 21 | Esqueleto legado da "sala com amigos". Não é mais aberto pelo menu (substituído pelo Multiplayer 1x1). Pela decisão de 2026-11-22, o M14 foi fechado como transporte WebRTC; a tela permanece no HTML inerte até a implementação do Módulo 21 (sala multi-jogador). |
 | `mp-mode` | `screen-mp-mode` | 13 | Multiplayer 1x1: escolha do modo (clássico habilitado; alternativo "em breve"). |
 | `mp-setup` | `screen-mp-setup` | 13 | Criação da partida: apelido, criar/entrar em sala e troca dos códigos de conexão. |
@@ -73,6 +74,7 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `retry-boot` | Tentar novamente o carregamento inicial. |
 | `go-solo` | Abrir configuração solo. |
 | `go-campaign` | Abrir a campanha. |
+| `campaign-tier` | Escolher a dificuldade da campanha pelo `data-value` (`edu`, `normal`, `dificil`, `geografo`). |
 | `go-local` | Abrir configuração para grupo no mesmo aparelho. |
 | `go-multiplayer` | Abrir o Multiplayer 1x1 (publica `intent:multiplayer`; substitui `go-lan`). |
 | `mp-pick-mode` | Escolher o modo do duelo pelo `data-value` (`classic` | `alternative`; este último desabilitado). |
@@ -92,7 +94,6 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `mp-alt-decline` | Recusar o pedido de revanche do oponente. |
 | `mp-alt-again` | Jogar novamente: volta à criação de nova partida (nova sala). |
 | `mp-alt-menu` | Menu principal (botão vermelho). |
-| `setup-select-mode` | Selecionar modalidade pelo `data-value`; somente `solo` está disponível no Módulo 9. |
 | `setup-select-theme` | Selecionar um dos cinco eixos ou `all` (todos). |
 | `setup-select-diff` | Selecionar uma chave existente em `config.tiers`. |
 | `count-dec` | Diminuir a quantidade de perguntas, respeitando o mínimo válido. |
@@ -103,11 +104,15 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `quit-game` | Solicitar confirmação e abandonar a partida conforme as regras do motor; não oferece pausa. |
 | `next` | No estado de escolha, confirmar a alternativa selecionada; após a revelação, avançar; na última, abrir resultados. |
 | `handoff-ready` | Confirmar que o próximo participante está pronto. |
-| `to-menu` | Retornar ao menu. |
+| `to-menu` | Retornar ao menu principal (rótulo do botão: “Voltar ao menu principal”). |
 | `to-campaign` | Abrir mapa/progresso da campanha. |
 | `replay` | Repetir o modo/etapa compatível com o resultado atual. |
-| `campaign-stage` | Solicitar a etapa indicada em `data-value` (chave da região). |
-| `campaign-reset` | Solicitar confirmação e reiniciar o progresso da campanha. |
+| `campaign-stage` | Focar a região indicada em `data-value`. |
+| `campaign-continue` | Abrir o mapa da jornada a partir do hub. |
+| `campaign-restart` | Solicitar confirmação e reiniciar o progresso da dificuldade atual. |
+| `campaign-region-prev` | Focar a região anterior (ciclo Norte→Sul). |
+| `campaign-region-next` | Focar a próxima região (ciclo Norte→Sul). |
+| `campaign-back` | Voltar ao menu principal a partir do mapa. |
 | `lan-copy` | Copiar o código do campo/contexto correspondente ao botão acionado. |
 | `lan-accept` | Processar o código de resposta recebido pelo anfitrião. |
 | `lan-join` | Tentar entrar na sala com o código informado. |
@@ -118,6 +123,17 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `open-options` | Abrir opções de interface; a redução de animações vale somente na sessão. |
 | `open-customization` | Exibir o estado da personalização futura, sem fingir que ela já está disponível. |
 | `toggle-motion` | Alternar a redução de animações na sessão atual. |
+| `boss-card` | joga uma carta da mão no duelo do chefe |
+| `boss-confirm` | confirma a jogada contra o chefe |
+| `boss-retry` | recomeça o duelo após derrota |
+| `boss-finish` | encerra o desafio e volta à rota |
+| `boss-quit` | abandona o duelo e volta à campanha |
+| `campaign-boss` | inicia o desafio do chefe na rota de campanha |
+| `campaign-point` | avança a um ponto da rota de campanha |
+| `mp-qr-photo` | envia imagem do QR para decodificação (multiplayer) |
+| `mp-qr-scan` | inicia a varredura de QR pela câmera (multiplayer) |
+| `mp-qr-scan-close` | encerra a varredura de QR (multiplayer) |
+| `mp-qr-toggle` | alterna o painel de QR (multiplayer) |
 
 As alternativas **não** usam `data-action`. São os quatro botões `.bq5-option[data-index="0".."3"]` dentro de `#play-options`; delegar o clique nesse contêiner ou em ancestral estável e validar o índice.
 
@@ -148,9 +164,9 @@ Os IDs abaixo integram o contrato e devem permanecer únicos no documento. `moda
 
 ### Menu
 
-`screen-menu`, `menu-title`, `menu-record`, `menu-best-solo`, `menu-bank-info`.
+`screen-menu`, `menu-title`, `menu-record`, `menu-best-solo`.
 
-`menu-bank-info` exibe a contagem devolvida pelo banco carregado (atualmente informada como 508). Nunca escrever a quantidade literal como regra permanente.
+Alpha #4 (2026-11): a contagem do banco de questões saiu do menu principal; ela continua disponível pela API real do banco e no resumo do perfil. Nunca escrever a quantidade literal como regra permanente.
 
 Identidade inicial e progresso local: `menu-player-name`, `menu-player-rank`, `menu-progress-text`, `menu-progress-count`, `menu-progress-bar`. O nome inicial **Explorador** é provisório: os módulos-base ainda não oferecem API de perfil/nome editável. A contagem de regiões concluídas vem de `storage.getProgress()` e a barra só é atualizada quando `config.campaignStages` está disponível.
 
@@ -158,9 +174,8 @@ Ferramentas do menu: `open-profile` abre um resumo; `open-options` abre `tpl-men
 
 ### Configuração
 
-`screen-setup`, `setup-title`, `setup-lead`, `setup-section-mode`, `setup-modes-title`, `setup-modes`, `setup-mode-hint`, `setup-section-themes`, `setup-themes-title`, `setup-themes`, `setup-section-tiers`, `setup-tiers-title`, `setup-tiers`, `setup-tier-hint`, `setup-section-count`, `setup-count-title`, `setup-count-dec`, `setup-count-value`, `setup-count-inc`, `setup-count-hint`, `setup-section-rules`, `setup-rules-title`, `setup-rules`, `setup-section-players`, `setup-players-title`, `setup-players`, `setup-players-add`, `setup-players-remove`, `setup-start`.
 
-O Módulo 9 gera as opções a partir de `config.themes`, `config.themeLabels`, `config.tiers` e `config.tierLabels`, usando `#tpl-choice`; não duplica opções estáticas. Os cinco eixos selecionáveis são Cultura, Economia, Animais, Vegetação e Cidades, além de `all` (todos). A modalidade `solo` é a única habilitada; Campanha, grupo local e LAN aparecem como futuras/desabilitadas até seus módulos estarem implementados. A quantidade padrão vem de `config.soloQuestionCount` e é limitada à disponibilidade calculada a partir de `bank.list()` com a mesma regra de pool mínimo do motor; `engine.start()` é a validação definitiva. `#setup-rules` informa quatro alternativas, confirmação explícita, tempo, pontuação, bônus e ausência de pausa.
+O Módulo 9 gera as opções a partir de `config.themes`, `config.themeLabels`, `config.tiers` e `config.tierLabels`, usando `#tpl-choice`; não duplica opções estáticas. Os cinco eixos selecionáveis são Cultura, Economia, Animais, Natureza e Cidades, além de `all` (todos). A modalidade `solo` é a única habilitada; Campanha, grupo local e LAN aparecem como futuras/desabilitadas até seus módulos estarem implementados. A quantidade padrão vem de `config.soloQuestionCount` e é limitada à disponibilidade calculada a partir de `bank.list()` com a mesma regra de pool mínimo do motor; `engine.start()` é a validação definitiva. `#setup-rules` informa quatro alternativas, confirmação explícita, tempo, pontuação, bônus e ausência de pausa.
 
 ### Partida
 
@@ -168,7 +183,7 @@ O Módulo 9 gera as opções a partir de `config.themes`, `config.themeLabels`, 
 
 - `play-progress` é uma barra semântica visualizada como sequência de marcadores dinâmicos (um por questão), não como preenchimento contínuo.
 - `play-timer` é a barra fina dentro do topo de `article.bq5-question`; `play-time-left` é o numeral ao lado dela.
-- `play-tag-theme` usa um dos cinco valores de `data-theme`. Quando o conteúdo for subtópico clima, manter `data-theme="vegetacao"` e usar `data-subtopic="clima"`.
+- `play-tag-theme` usa um dos cinco valores de `data-theme`. Quando o conteúdo for subtópico clima ou relevo, manter `data-theme="natureza"` e usar `data-subtopic="clima"` ou `data-subtopic="relevo"`.
 
 ### Troca de aparelho
 
@@ -186,7 +201,11 @@ O histórico usa `storage.getJSON()`/`storage.setJSON()` com a chave `config.sto
 
 ### Campanha
 
-`screen-campaign`, `campaign-title`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-reset`.
+`screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`.
+
+Mapa inline (asset X1, §8 de `docs/ASSET_CATALOG.md`): cinco `<path>` clicáveis dentro de `#campaign-map-wrap` com ids `regiao-norte`, `regiao-nordeste`, `regiao-centro-oeste`, `regiao-sudeste` e `regiao-sul`.
+
+Alpha #6 (2026-11): hub da jornada (tela `screen-campaign-hub`) + mapa com região em destaque (tela `screen-campaign-map`). O seletor de dificuldade usa os rótulos de `config.tierLabels`; a rota é construída em runtime pelo módulo 12 (tela) a partir de `BQ5.campaign.hub()`.
 
 ### Sala com amigos (LAN)
 
@@ -215,6 +234,15 @@ Módulo 18 (`js/hp.js`): `BQ5.hp.create({ids,max})`, `damageFor(dificuldade)` (5
 `tpl-choice`, `tpl-player-field`, `tpl-roster-item`, `tpl-ranking-item`, `tpl-review-item`, `tpl-route-node`, `tpl-lan-player`, `tpl-modal`, `modal-title`, `tpl-menu-options`, `tpl-toast`.
 
 ---
+
+
+#### Telas e painéis novos (alpha #4 — campanha/MP)
+- Tela do chefe: `screen-boss`, `boss-title`, `boss-problem`, `boss-player-hp`, `boss-player-max`, `boss-player-bar`, `boss-name`, `boss-boss-hp`, `boss-boss-max`, `boss-boss-bar`, `boss-strike`, `boss-strike-count`, `boss-message`, `boss-hand`, `boss-question-box`, `boss-timer`, `boss-time-left`, `boss-question`, `boss-options`, `boss-feedback`, `boss-feedback-title`, `boss-feedback-text`, `boss-end`, `boss-end-title`, `boss-end-text`, `boss-quit`, `boss-confirm`, `boss-retry`, `boss-finish`
+- Rota de campanha: `campaign-tier-hint`, `campaign-tiers-title`, `tpl-route-point`
+- Painel QR multiplayer: `mp-host-photo`, `mp-host-qr`, `mp-host-qr-panel`, `mp-host-qr-toggle`, `mp-host-scan`, `mp-host-scan-note`, `mp-join-photo`, `mp-join-qr`, `mp-join-qr-panel`, `mp-join-qr-toggle`, `mp-join-scan`, `mp-join-scan-note`, `mp-qr-file`, `mp-qr-scan-status`, `mp-qr-scanner`, `mp-qr-video`
+
+- Setup (fluxo de configuração): `screen-setup`, `setup-title`, `setup-lead`, `setup-section-count`, `setup-count-title`, `setup-count-inc`, `setup-count-dec`, `setup-count-value`, `setup-count-hint`, `setup-section-players`, `setup-players-title`, `setup-players`, `setup-players-add`, `setup-players-remove`, `setup-section-rules`, `setup-rules-title`, `setup-rules`, `setup-section-themes`, `setup-themes-title`, `setup-themes`, `setup-section-tiers`, `setup-tiers-title`, `setup-tiers`, `setup-tier-hint`, `setup-start`
+- Painel QR (complemento): `mp-qr-scanner-title`
 
 ## 4. Grupos de rádio e seleções exclusivas
 
@@ -343,7 +371,7 @@ A identidade é provisória; os valores implementados devem seguir `docs/IDENTID
 
 - **Estrutura:** `--bq5-bg`, `--bq5-surface-1`, `--bq5-surface-2`, `--bq5-border`, `--bq5-border-strong`, `--bq5-text-primary`, `--bq5-text-secondary`.
 - **Marca/feedback:** `--bq5-primary`, `--bq5-primary-ink`, `--bq5-success`, `--bq5-success-bg`, `--bq5-error`, `--bq5-error-bg`, `--bq5-warning`, `--bq5-warning-bg`, `--bq5-info`, `--bq5-disabled-text`, `--bq5-disabled-surface`, `--bq5-focus`, `--bq5-overlay`, `--bq5-bg-gradient-end`, `--bq5-topographic-line`.
-- **Eixos:** `--bq5-theme-cultura`, `--bq5-theme-economia`, `--bq5-theme-animais`, `--bq5-theme-vegetacao`, `--bq5-theme-cidades`.
+- **Eixos:** `--bq5-theme-cultura`, `--bq5-theme-economia`, `--bq5-theme-animais`, `--bq5-theme-natureza`, `--bq5-theme-cidades`.
 - **Subtópico:** `--bq5-subtopic-clima` (não selecionável como eixo).
 - **Regiões:** `--bq5-region-norte`, `--bq5-region-nordeste`, `--bq5-region-centro-oeste`, `--bq5-region-sudeste`, `--bq5-region-sul`.
 - **Tipografia:** `--bq5-font`, `--bq5-font-mono`, `--bq5-fs-xs`, `--bq5-fs-sm`, `--bq5-fs-md`, `--bq5-fs-lg`, `--bq5-fs-xl`, `--bq5-fs-2xl`, `--bq5-fs-hero`.
@@ -353,7 +381,7 @@ A identidade é provisória; os valores implementados devem seguir `docs/IDENTID
 
 ### Semântica dos temas e subtópicos
 
-Os cinco eixos selecionáveis são **Cultura, Economia, Animais, Vegetação e Cidades**, além da opção “Todos os temas”. Não existe token `--bq5-theme-clima` nem seletor `[data-theme="clima"]`. Para um item de conteúdo climático, usar o eixo `vegetacao` e opcionalmente `data-subtopic="clima"`. O subtópico nunca entra na lista de opções de eixo.
+Os cinco eixos selecionáveis são **Cultura, Economia, Animais, Natureza e Cidades**, além da opção “Todos os temas”. Não existe token `--bq5-theme-clima` nem seletor `[data-theme="clima"]`. Para um item de conteúdo climático ou de relevo, usar o eixo `natureza` e opcionalmente `data-subtopic="clima"`/`"relevo"`. O subtópico nunca entra na lista de opções de eixo.
 
 ### Semântica das regiões
 
@@ -411,13 +439,12 @@ Módulos de interface ativos:
 4. `js/screens/play.js` (módulo 10) — fluxo de pergunta, seleção + confirmação, timer, progresso, pontos, revelação, timeout e abandono.
 5. `js/screens/results.js` (módulo 11) — resultado, revisão educativa, desempenho por eixo e histórico resumido.
 
-Ainda pendentes, e mantidos sem `<script src>` ativo até existirem:
-6. `js/screens/campaign.js` (módulo 12)
-7. `js/main.js` (módulo 15)
+Ainda pendente, e mantida sem `<script src>` ativo até existir:
+6. `js/main.js` (módulo 15)
 
-Ativos (nesta ordem, após `results.js`): `js/hp.js` (módulo 18), `js/multiplayer/lan.js` (transporte WebRTC por troca de códigos) `js/multiplayer/local.js` (telas e regras do duelo 1x1 clássico; assina `intent:multiplayer`) e `js/multiplayer/alt.js` (modo alternativo, registrado como variante).
+Ativos (nesta ordem, após `results.js`): `js/hp.js` (módulo 18), `js/multiplayer/lan.js` (transporte WebRTC por troca de códigos), `js/multiplayer/qr.js` e `js/multiplayer/qr-reader.js` (QR suplementar: geração local e leitura por câmera/foto), `js/multiplayer/local.js` (telas e regras do duelo 1x1 clássico; assina `intent:multiplayer`), `js/multiplayer/alt.js` (modo alternativo, registrado como variante), `js/campaign.js` (domínio M12) e `js/screens/campaign.js` (tela de campanha; assina `intent:campaign`).
 
-O Módulo 8 registra intenções (`intent:solo`, `intent:campaign`, `intent:local`, `intent:lan`) no barramento da UI. O Módulo 9 assina `intent:solo` e abre a configuração; as outras modalidades permanecem futuras/desabilitadas. `BQ5.screens.menu.show()` continua sendo chamado pelo bootstrap do Módulo 15 após o carregamento válido do banco; M7–M11 não contornam a tela de boot nem iniciam o menu automaticamente.
+O Módulo 8 registra intenções (`intent:solo`, `intent:campaign`, `intent:local`, `intent:lan`) no barramento da UI. O Módulo 9 assina `intent:solo` e abre a configuração; a tela de campanha (M12) assina `intent:campaign`; as demais modalidades permanecem futuras/desabilitadas. `BQ5.screens.menu.show()` continua sendo chamado pelo bootstrap do Módulo 15 após o carregamento válido do banco; M7–M11 não contornam a tela de boot nem iniciam o menu automaticamente.
 
 Não usar `async` nos scripts dependentes. Se `defer` for introduzido, validar novamente a ordem e o momento de inicialização. `../dev/ui-preview.js` é provisório de desenvolvimento e deve ser removido no Módulo 15 antes da distribuição. O carregamento de `data/questions.json` depende de HTTP local; não assumir que `fetch()` funcionará via `file://`.
 

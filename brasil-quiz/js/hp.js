@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — Módulo 18: Sistema de HP (js/hp.js)
+ * Cinco Brasis — Módulo 18: Sistema de HP (js/hp.js)
  * Responsabilidade: pontos de vida e dano por dificuldade. Lógica pura:
  * sem DOM, sem timers, sem rede, sem storage. Base do Multiplayer 1x1
  * (modo alternativo) e, no futuro, do Blitz e das Paradas de Desafio.

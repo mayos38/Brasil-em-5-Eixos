@@ -45,3 +45,7 @@ Portanto, o pacote está pronto para ser aplicado e testado localmente, mas o M1
 ## Numeração
 
 Esta entrega atribui o número **M16** a Arte. Havia uma proposta anterior de usar M16 para um motor compartilhado de desafios/chefes, ainda tratada como planejamento. Caso essa proposta continue, renumerá-la para um módulo posterior e atualizar o mapa de módulos; não manter dois M16 distintos no mesmo `PROGRESS.md`.
+
+## Registro de assets provisórios (M16+)
+
+- **X1 — Mapa do Brasil com as 5 regiões clicáveis** (`brasil-quiz/assets/art/illustrations/mapa-brasil-regioes.svg`, gerado em 2026-11-29): geometria externa amCharts geodata **5.2.0** (GeoJSON `brazilLow`), licença **CC BY 4.0**, com a atribuição "Dados geográficos © amCharts — https://www.amcharts.com/svg-maps/brazil/" preservada em comentário no próprio arquivo e no registro de §8 de `docs/ASSET_CATALOG.md`. Asset **provisório** da tela de campanha (Alpha #6): embutido inline em `brasil-quiz/index.html` (`#screen-campaign-map`, dentro de `#campaign-map-wrap`) até a pixel art própria substituí-lo; ao substituir, manter este registro e cadastrar o novo arquivo com hash próprio.

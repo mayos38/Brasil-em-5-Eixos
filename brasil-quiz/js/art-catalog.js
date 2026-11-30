@@ -15,7 +15,7 @@
 
   global.BQ5_ART_CATALOG = {
     version: 1,
-    revision: 1,
+    revision: 2,
     defaults: {
       characterId: 'explorador',
       mascotId: 'capivara-cartografica',
@@ -50,16 +50,16 @@
       {
         id: 'capivara-cartografica',
         name: 'Capivara cartográfica',
-        description: 'Mascote provisório. Substitua pela arte definitiva quando quiser.',
-        src: 'assets/art/mascots/capivara-cartografica.svg',
-        alt: 'Capivara ilustrada com pequeno mapa',
+        description: 'Mascote em pixel art (32×64, Piskel). Estados happy/sad ainda apontam para o mesmo arquivo.',
+        src: 'assets/art/mascots/capivara-cartografica.png',
+        alt: 'Capivara em pixel art com pequeno mapa',
         fit: 'contain',
         moods: {
-          idle: 'assets/art/mascots/capivara-cartografica.svg',
-          happy: 'assets/art/mascots/capivara-cartografica.svg',
-          sad: 'assets/art/mascots/capivara-cartografica.svg'
+          idle: 'assets/art/mascots/capivara-cartografica.png',
+          happy: 'assets/art/mascots/capivara-cartografica.png',
+          sad: 'assets/art/mascots/capivara-cartografica.png'
         },
-        origin: 'Arte provisória original do projeto',
+        origin: 'Criação interna — Piskel (2026-11-28)',
         license: 'Criação interna — sem dependência externa'
       }
     ],
@@ -83,7 +83,7 @@
         name: 'Marca provisória',
         description: 'Logotipo vetorial de demonstração.',
         src: 'assets/art/branding/logo-brasil5eixos.svg',
-        alt: 'Logotipo Brasil em 5 Eixos',
+        alt: 'Logotipo Cinco Brasis',
         fit: 'contain',
         origin: 'Arte provisória original do projeto',
         license: 'Criação interna — sem dependência externa'
@@ -94,7 +94,7 @@
       { id: 'cultura', name: 'Ícone — Cultura', description: 'Ícone de exemplo para o eixo Cultura.', src: 'assets/art/icons/icone-cultura.svg', alt: 'Ícone de Cultura', fit: 'contain' },
       { id: 'economia', name: 'Ícone — Economia', description: 'Ícone de exemplo para o eixo Economia.', src: 'assets/art/icons/icone-economia.svg', alt: 'Ícone de Economia', fit: 'contain' },
       { id: 'animais', name: 'Ícone — Animais', description: 'Ícone de exemplo para o eixo Animais.', src: 'assets/art/icons/icone-animais.svg', alt: 'Ícone de Animais', fit: 'contain' },
-      { id: 'vegetacao', name: 'Ícone — Vegetação', description: 'Ícone de exemplo para o eixo Vegetação.', src: 'assets/art/icons/icone-vegetacao.svg', alt: 'Ícone de Vegetação', fit: 'contain' },
+      { id: 'natureza', name: 'Ícone — Natureza', description: 'Ícone de exemplo para o eixo Natureza.', src: 'assets/art/icons/icone-natureza.svg', alt: 'Ícone de Natureza', fit: 'contain' },
       { id: 'cidades', name: 'Ícone — Cidades', description: 'Ícone de exemplo para o eixo Cidades.', src: 'assets/art/icons/icone-cidades.svg', alt: 'Ícone de Cidades', fit: 'contain' }
     ],
 

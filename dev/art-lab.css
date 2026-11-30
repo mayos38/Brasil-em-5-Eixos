@@ -37,6 +37,8 @@ button, select, input { font: inherit; }
 .art-lab__mascot { width: 100%; height: 130px; }
 .art-lab__single-frame { height: 170px; background: var(--bq5-bg, #0b1729); border: 1px dashed var(--bq5-border-strong, #50688b); border-radius: 12px; display: grid; place-items: center; overflow: hidden; margin-bottom: 10px; }
 .art-lab__single-frame .bq5-art__image { width: 100%; height: 100%; }
+/* Pixel art (sprites pequenos): pixels nítidos ao ampliar na prévia do laboratório. */
+.art-lab .bq5-art__image { image-rendering: pixelated; }
 .art-lab__description { margin: 0 0 8px; }
 .art-lab__path { display: block; overflow-wrap: anywhere; color: var(--bq5-primary, #ffd979); background: var(--bq5-bg, #0b1729); padding: 8px; border-radius: 8px; font-size: .72rem; }
 .art-lab__upload { display: inline-flex; margin: 12px 0 8px; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--bq5-border-strong, #637b9e); border-radius: 10px; color: var(--bq5-text-primary, #eef2fb); background: var(--bq5-surface-2, #1b2b45); cursor: pointer; font-size: .82rem; }

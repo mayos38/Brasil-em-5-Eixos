@@ -1,4 +1,4 @@
-# ASSET CATALOG — Brasil em 5 Eixos
+# ASSET CATALOG — Cinco Brasis
 
 > Catálogo oficial dos recursos visuais, sonoros e tipográficos do projeto.
 > Criado no **Módulo 5.5** (planejamento de assets e identidade visual).
@@ -44,8 +44,8 @@ Conclusão do inventário: o projeto hoje **não possui nenhum arquivo de asset 
 
 | # | Asset | Pasta-alvo | Formato | Prioridade | Status | Origem / licença |
 |---|-------|-----------|---------|------------|--------|------------------|
-| B1 | Logotipo provisório ("Brasil em 5 Eixos") | `assets/images/branding/` (`logo-brasil5eixos.svg`) | SVG | Alta (Beta) | **Aguardando criação** — desenhar no módulo 7 ou antes, a partir da identidade de `docs/IDENTIDADE_VISUAL.md`; sem download externo | Interna / por definir na criação |
-| B2 | Ícones dos cinco temas: cultura, economia, animais, vegetação, cidades (5 arquivos) | `assets/icons/` (`icone-tema-cultura.svg`, …) | SVG | Alta (Beta) | **Aguardando criação** — silhuetas simples de 1 linha, preenchimento `currentColor` para herdar a cor do tema | Interna / por definir na criação |
+| B1 | Logotipo provisório ("Cinco Brasis") | `assets/images/branding/` (`logo-brasil5eixos.svg`) | SVG | Alta (Beta) | **Aguardando criação** — desenhar no módulo 7 ou antes, a partir da identidade de `docs/IDENTIDADE_VISUAL.md`; sem download externo | Interna / por definir na criação |
+| B2 | Ícones dos cinco temas: cultura, economia, animais, natureza, cidades (5 arquivos) | `assets/icons/` (`icone-tema-cultura.svg`, …) | SVG | Alta (Beta) | **Aguardando criação** — silhuetas simples de 1 linha, preenchimento `currentColor` para herdar a cor do tema | Interna / por definir na criação |
 | B3 | Ícones básicos de navegação: início, partida/jogar, configuração, resultados, campanha (mapa), voltar | `assets/icons/` (`icone-nav-inicio.svg`, …) | SVG | Alta (Beta) | **Aguardando criação** — mesma família visual dos ícones de tema (traço 2px, cantos arredondados) | Interna / por definir na criação |
 | B4 | Elementos visuais de botões e cartões (bordas, raios, sombras, estados) | — (CSS em `brasil-quiz/css/style.css`) | CSS puro | Alta (Beta) | **Implementado no Módulo 6** — sem arquivo de asset independente | n/a (código próprio) |
 | B5 | Fundo principal e elementos decorativos essenciais (gradiente navy, linhas topográficas sutis) | — (CSS em `brasil-quiz/css/style.css`); textura opcional futura em `assets/images/backgrounds/` | CSS (+ WebP se necessário) | Alta (Beta) | **Implementado em CSS no Módulo 6** — arquivo raster continua opcional e não existe | Interna / código próprio |
@@ -55,7 +55,7 @@ Conclusão do inventário: o projeto hoje **não possui nenhum arquivo de asset 
 
 | # | Asset | Pasta-alvo | Formato | Status | Origem / licença |
 |---|-------|-----------|---------|--------|------------------|
-| F1 | Mapas regionais ilustrados das 5 regiões (norte, nordeste, centro-oeste, sudeste, sul) para a tela de campanha | `assets/maps/` (`mapa-regiao-norte.svg`, …) | SVG com `data-regiao` | **Planejado** — módulo 12; base: extrair e evoluir o E1 | Interna / por definir na criação |
+| F1 | Mapas regionais ilustrados das 5 regiões (norte, nordeste, centro-oeste, sudeste, sul) para a tela de campanha | `assets/maps/` (`mapa-regiao-norte.svg`, …) | SVG com `data-regiao` | **Planejado** — módulo 12; base: extrair e evoluir o E1. Desde 2026-11-29 existe mapa provisório único em disco (ver §8, X1), usado pela tela de campanha até a pixel art | Interna / por definir na criação |
 | F2 | Mapa da campanha mundial (expansão futura) | `assets/maps/` (`mapa-campanha-mundial.svg`) | SVG | **Planejado** — depende do escopo da expansão "campanha mundial" | Interna / por definir na criação |
 | F3 | Ilustrações específicas de conteúdo (ex.: fauna/região em revisões educativas) | `assets/images/illustrations/` | WebP/AVIF ou SVG | **Planejado** — pós-Beta, conforme necessidade editorial do banco | Interna / por definir na criação |
 | F4 | Elementos visuais para cartas (multiplayer/batalhas com cartas) | `assets/images/illustrations/` + moldura em CSS | WebP/SVG + CSS | **Planejado** — módulos 13–14 e expansão "batalhas com cartas" | Interna / por definir na criação |
@@ -81,3 +81,14 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 1. Registrar **novamente** cada asset ao ser criado/adquirido: mover a linha da categoria correspondente para "Existe", com hash SHA-256 do arquivo, autor/origem e licença.
 2. Não marcar como concluído nenhum asset que ainda não exista em disco.
 3. Este catálogo é lido antes de qualquer módulo que consuma assets (módulos 6–12).
+
+## 8. Assets registrados após o inventário M5.5 (M16+)
+
+| # | Recurso | Localização | Formato | Origem / licença | Atribuição exigida | SHA-256 |
+|---|---------|-------------|---------|------------------|--------------------|---------|
+| X1 | Mapa do Brasil com as 5 regiões como blocos clicáveis (tela de campanha) | `brasil-quiz/assets/art/illustrations/mapa-brasil-regioes.svg` | SVG (`<path data-regiao>` por região) | Externa — geometria amCharts geodata **5.2.0** (GeoJSON `brazilLow`, 27 estados), **CC BY 4.0** | "Dados geográficos © amCharts — https://www.amcharts.com/svg-maps/brazil/" (também em comentário no próprio arquivo) | `ed72cbcef73fd8bdfff0cbc86080c764d2067554fb8312dbc9183eaadee949a9` |
+
+Notas do X1:
+- Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
+- É asset **provisório** da tela de campanha (Update Alpha #6), a ser substituído pela pixel art própria quando criada; ao substituir, manter este registro e cadastrar o novo arquivo com hash próprio.
+- Desde 2026-11-29 também embutido **inline** em `brasil-quiz/index.html` (`#screen-campaign-map`, dentro de `#campaign-map-wrap`) — o próprio SVG do arquivo, com os `<path>` ganhando `class="bq5-cmap__region"`; ao substituir o asset, manter as duas cópias sincronizadas.

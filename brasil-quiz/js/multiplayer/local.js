@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — Módulo 13: Multiplayer 1x1 (js/multiplayer/local.js)
+ * Cinco Brasis — Módulo 13: Multiplayer 1x1 (js/multiplayer/local.js)
  * Responsabilidade: telas e regras do duelo 1x1 entre dois aparelhos.
  * Substitui o botão "Sala com amigos" do menu (intent:multiplayer).
  *
@@ -605,7 +605,7 @@
       setStatus('QR Code lido. Confira o campo e toque em ' + (target === 'host' ? 'Conectar.' : 'Entrar.'), 'ok');
       return true;
     }, function () {
-      return 'QR reconhecido, mas não contém um código válido do Brasil em 5 Eixos.';
+      return 'QR reconhecido, mas não contém um código válido do jogo Cinco Brasis.';
     });
   }
 
@@ -777,7 +777,7 @@
         title: 'Conexão encerrada',
         message: 'A conexão com o oponente foi perdida' + (reason === 'timeout' ? ' (sem resposta da rede)' : '') +
           '. A partida foi cancelada e não será registrada no histórico.',
-        confirmLabel: 'Voltar ao menu',
+        confirmLabel: 'Voltar ao menu principal',
         showCancel: false,
         dismissible: false,
         onConfirm: function () { ui().showScreen('menu', { history: false, clearHistory: true }); }
@@ -1422,7 +1422,7 @@
     ui().openModal({
       title: outcome === 'win' ? 'Vitória' : (outcome === 'loss' ? 'Você perdeu' : 'Empate'),
       message: 'Acertos: você ' + myRight() + ' × ' + oppRight() + ' ' + displayOpp() + '.',
-      confirmLabel: 'Voltar ao menu',
+      confirmLabel: 'Voltar ao menu principal',
       showCancel: false,
       onConfirm: function () { ui().showScreen('menu', { history: false, clearHistory: true }); }
     });

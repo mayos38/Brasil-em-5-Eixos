@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — Módulo 7: camada central de interface
+ * Cinco Brasis — Módulo 7: camada central de interface
  * Responsabilidade: DOM, navegação, eventos de interface, templates,
  * diálogos, avisos e foco/acessibilidade.
  * NÃO contém regras de pontuação, seleção de questões ou persistência.

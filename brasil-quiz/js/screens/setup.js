@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — Módulo 9: configuração da partida
+ * Cinco Brasis — Módulo 9: configuração da partida
  * Responsabilidade: coletar preferências de uma partida solo e
  * encaminhá-las ao motor. Não seleciona questões nem implementa regras.
  *

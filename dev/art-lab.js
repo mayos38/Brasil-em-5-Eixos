@@ -14,6 +14,26 @@
   var GROUP_KEY = { characters: 'characterId', mascots: 'mascotId', backgrounds: 'backgroundId', logos: 'logoId', icons: 'iconId', illustrations: 'illustrationId' };
   var BASE = '../brasil-quiz/';
 
+  // Pixel art pequena (sprites de 16–48 px): na prévia do laboratório ela renderizaria no
+  // tamanho natural e ficaria "minúscula". Zoom inteiro (máx. 8×) só quando necessário;
+  // imagens grandes/vetoriais seguem o object-fit: contain da regra .bq5-art__image.
+  function zoomPixel(img, target) {
+    if (!img || !target) return;
+    var maxPx = Math.min(target.clientWidth || 0, target.clientHeight || 0);
+    function apply() {
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw || !nh || !maxPx) return;
+      var z = Math.floor(maxPx / Math.max(nw, nh));
+      if (z < 2) return;
+      if (z > 8) z = 8;
+      img.style.width = nw * z + 'px';
+      img.style.height = nh * z + 'px';
+    }
+    if (img.complete && img.naturalWidth) apply();
+    else img.addEventListener('load', apply);
+  }
+  function isSpriteType(type) { return type === 'characters' || type === 'mascots' || type === 'icons'; }
+
   function text(node, value) { if (node) node.textContent = value == null ? '' : String(value); }
   function make(tag, className, content) {
     var node = document.createElement(tag);
@@ -35,16 +55,18 @@
     document.documentElement.setAttribute('data-bq5-theme', draft.themeId || 'noite-cartografica');
     api.render($('preview-background'), 'backgrounds', draft.backgroundId, 'idle', { basePath: BASE });
     api.render($('preview-logo'), 'logos', draft.logoId, 'idle', { basePath: BASE });
-    api.render($('preview-character'), 'characters', draft.characterId, mood.value, { basePath: BASE });
-    api.render($('preview-mascot'), 'mascots', draft.mascotId, mood.value, { basePath: BASE });
+    var charRes = api.render($('preview-character'), 'characters', draft.characterId, mood.value, { basePath: BASE });
+    if (charRes && charRes.ok) zoomPixel(charRes.element, $('preview-character'));
+    var mascRes = api.render($('preview-mascot'), 'mascots', draft.mascotId, mood.value, { basePath: BASE });
+    if (mascRes && mascRes.ok) zoomPixel(mascRes.element, $('preview-mascot'));
     if (temporaryUrl && temporaryTarget) {
       var selectedPreview = $('preview-current-art');
       var selectedImage = selectedPreview && selectedPreview.querySelector('img');
-      if (selectedImage) selectedImage.src = temporaryUrl;
+      if (selectedImage) { selectedImage.src = temporaryUrl; zoomPixel(selectedImage, selectedPreview); }
       if (temporaryTarget === 'characters' || temporaryTarget === 'mascots') {
         var target = temporaryTarget === 'characters' ? $('preview-character') : $('preview-mascot');
         var image = target && target.querySelector('img');
-        if (image) image.src = temporaryUrl;
+        if (image) { image.src = temporaryUrl; zoomPixel(image, target); }
       }
     }
   }
@@ -63,7 +85,8 @@
     var statePath = item.moods && item.moods[mood.value];
     if (statePath && typeof statePath === 'object') statePath = statePath.src || statePath.image;
     text($('selected-path'), typeof statePath === 'string' ? statePath : item.src);
-    api.render($('preview-current-art'), type, item.id, mood.value, { basePath: BASE });
+    var selRes = api.render($('preview-current-art'), type, item.id, mood.value, { basePath: BASE });
+    if (selRes && selRes.ok && isSpriteType(type)) zoomPixel(selRes.element, $('preview-current-art'));
     drawPreview();
   }
   function renderLibrary() {
@@ -85,7 +108,8 @@
       button.setAttribute('aria-pressed', item.id === selectedId ? 'true' : 'false');
       button.setAttribute('data-asset-id', item.id);
       var picture = make('span', 'art-lab__asset-art');
-      api.render(picture, type, item.id, mood.value, { basePath: BASE });
+      var picRes = api.render(picture, type, item.id, mood.value, { basePath: BASE });
+      if (picRes && picRes.ok && isSpriteType(type)) zoomPixel(picRes.element, picture);
       var copy = make('span', 'art-lab__asset-copy');
       copy.appendChild(make('span', 'art-lab__asset-name', item.name));
       copy.appendChild(make('span', 'art-lab__asset-desc', item.description || 'Sem descrição.'));
@@ -207,7 +231,7 @@
     drawPreview();
     var target = temporaryTarget === 'characters' ? $('preview-character') : $('preview-mascot');
     var image = target && target.querySelector('img');
-    if (image) image.src = temporaryUrl;
+    if (image) { image.src = temporaryUrl; zoomPixel(image, target); }
   });
   window.addEventListener('beforeunload', function () { if (temporaryUrl) URL.revokeObjectURL(temporaryUrl); });
 })();

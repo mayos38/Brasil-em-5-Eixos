@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — Módulo 16: Arte
+ * Cinco Brasis — Módulo 16: Arte
  * Responsabilidade: catálogo, seleção visual, renderização de artes,
  * temas visuais e preferências locais.
  *
@@ -34,6 +34,9 @@
   };
   var current = null;
   var initialized = false;
+  // Base de resolução dos caminhos do catálogo (relativos a brasil-quiz/).
+  // Páginas servidas fora da raiz do jogo (ex.: dev/) passam basePath no init().
+  var basePath = '';
   var listeners = [];
 
   function own(object, key) { return Object.prototype.hasOwnProperty.call(object || {}, key); }
@@ -127,7 +130,7 @@
     var img = global.document.createElement('img');
     var path = assetPath(item, mood || 'idle');
     img.className = 'bq5-art__image' + ((opts.fit || item.fit) === 'cover' ? ' bq5-art__image--cover' : '');
-    img.alt = item.alt || item.name || 'Arte do Brasil em 5 Eixos';
+    img.alt = item.alt || item.name || 'Arte do jogo Cinco Brasis';
     img.loading = 'lazy';
     img.decoding = 'async';
     img.draggable = false;
@@ -165,20 +168,20 @@
       if (!group) continue;
       var id = node.getAttribute('data-bq5-art-id') || selectedId(group);
       var mood = node.getAttribute('data-bq5-art-mood') || 'idle';
-      if (render(node, group, id, mood, { basePath: '' }).ok) count++;
+      if (render(node, group, id, mood, { basePath: basePath }).ok) count++;
     }
     /* Compatibilidade com os espaços já previstos no Módulo 6/M11. */
     var legacyCharacter = base.querySelectorAll('.bq5-player-card__avatar');
     for (var c = 0; c < legacyCharacter.length; c++) {
       if (legacyCharacter[c].getAttribute('data-bq5-art-slot')) continue;
-      if (render(legacyCharacter[c], 'characters', selectedId('characters'), 'idle').ok) count++;
+      if (render(legacyCharacter[c], 'characters', selectedId('characters'), 'idle', { basePath: basePath }).ok) count++;
     }
     var companions = base.querySelectorAll('.bq5-companion__art');
     for (var j = 0; j < companions.length; j++) {
       var parent = companions[j].closest ? companions[j].closest('.bq5-companion') : null;
       var slot = parent && parent.getAttribute('data-slot');
       var kind = slot === 'companion' || slot === 'mascot' ? 'mascots' : (slot === 'player' ? 'characters' : null);
-      if (kind && render(companions[j], kind, selectedId(kind), parent.getAttribute('data-mood') || 'idle').ok) count++;
+      if (kind && render(companions[j], kind, selectedId(kind), parent.getAttribute('data-mood') || 'idle', { basePath: basePath }).ok) count++;
     }
     return { ok: true, applied: count };
   }
@@ -238,6 +241,7 @@
   function init(options) {
     var opts = options || {};
     if (initialized && !opts.force) return { ok: true, alreadyInitialized: true, selection: selection() };
+    basePath = typeof opts.basePath === 'string' ? opts.basePath : '';
     var store = storage();
     var saved = store && typeof store.getJSON === 'function' ? store.getJSON(STORAGE_KEY, null) : null;
     current = validSelection(saved);

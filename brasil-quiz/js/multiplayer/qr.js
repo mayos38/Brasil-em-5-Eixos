@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — gerador local de QR Code para o M14.
+ * Cinco Brasis — gerador local de QR Code para o M14.
  * Codificação QR Model 2, byte mode, correção L (padrão) ou M. Sem CDN,
  * câmera, serviço remoto ou envio do conteúdo para terceiros.
  * L gera QR com menos módulos (mais fácil de ler na tela de um celular);

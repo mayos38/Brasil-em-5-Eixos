@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — js/multiplayer/lan.js (camada de transporte)
+ * Cinco Brasis — js/multiplayer/lan.js (camada de transporte)
  * Responsabilidade: ligar DOIS aparelhos na mesma rede (Wi-Fi/LAN) por WebRTC,
  * sem servidor e sem internet, trocando dois códigos de texto:
  *   1) o anfitrião gera o CÓDIGO DA SALA;

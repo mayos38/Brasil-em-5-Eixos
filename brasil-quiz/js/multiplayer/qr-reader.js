@@ -1,5 +1,5 @@
 /* ============================================================
- * Brasil em 5 Eixos — leitor local de QR Code (js/multiplayer/qr-reader.js)
+ * Cinco Brasis — leitor local de QR Code (js/multiplayer/qr-reader.js)
  *
  * Duas formas de ler, ambas 100% locais (nenhum dado sai do aparelho):
  *   1) câmera ao vivo  -> exige HTTPS ou localhost (regra dos navegadores)
