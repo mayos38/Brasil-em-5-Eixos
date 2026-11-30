@@ -144,12 +144,58 @@
       img.src = (opts.basePath || '') + FALLBACK + '?v=' + (Number(CATALOG.revision) || 1);
     };
     img.src = (opts.basePath || '') + path;
+    applySprite(img, item);
     clear(node);
     node.appendChild(img);
     node.setAttribute('data-art-rendered', groupName(type) || 'unknown');
     node.removeAttribute('data-art-error');
     node.setAttribute('aria-label', item.alt || item.name || 'Arte');
     return { ok: true, item: copy(item), src: img.src, element: img };
+  }
+  // Sprites pixel art pequenos: renderização sem interpolação e ampliação do
+  // conteúdo útil (descontada a margem transparente) dentro do contêiner circular.
+  var SPRITE_FILL = 0.78; // fração do diâmetro ocupada pela maior dimensão do conteúdo
+  function spriteStyle(size, b) {
+    var scale = SPRITE_FILL * size / Math.max(b.w, b.h);
+    scale = Math.max(1, Math.round(scale * 100) / 100);
+    var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return {
+      s: scale,
+      x: Math.round(-(cx - size / 2) / size * scale * 1000) / 1000,
+      y: Math.round(-(cy - size / 2) / size * scale * 1000) / 1000
+    };
+  }
+  function setSprite(img, size, bounds) {
+    img.classList.add('bq5-art__image--pixel');
+    var v = spriteStyle(size, bounds);
+    img.style.setProperty('--bq5-sprite-s', String(v.s));
+    img.style.setProperty('--bq5-sprite-x', String(v.x));
+    img.style.setProperty('--bq5-sprite-y', String(v.y));
+  }
+  function measureBounds(img) {
+    try {
+      var c = global.document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      var d = g.getImageData(0, 0, c.width, c.height).data;
+      var x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+        if (d[(y * c.width + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    } catch (error) { return null; } // canvas "tainted" (file://): usa só pixelated
+  }
+  function applySprite(img, item) {
+    var declared = item && item.sprite && item.sprite.size > 0 && item.sprite.bounds ? item.sprite : null;
+    if (declared) { setSprite(img, declared.size, declared.bounds); return; }
+    // Sem metadados: sprite raster 32×32 recebe nitidez e, se possível, auto-medição.
+    img.addEventListener('load', function () {
+      var raster = /\.(png|gif|webp)(\?|$)/i.test(img.getAttribute('src') || '');
+      if (!raster || img.naturalWidth !== 32 || img.naturalHeight !== 32) return;
+      var b = measureBounds(img);
+      if (b) setSprite(img, 32, b); else img.classList.add('bq5-art__image--pixel');
+    });
   }
   function selectedId(group) {
     var key = SELECTION_KEYS[group];

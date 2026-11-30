@@ -54,6 +54,8 @@
         src: 'assets/art/mascots/capivara-cartografica.png',
         alt: 'Capivara em pixel art com pequeno mapa',
         fit: 'contain',
+        /* Sprite 32×32; bounds = área não transparente (px). Só afeta a exibição. */
+        sprite: { size: 32, bounds: { x: 5, y: 6, w: 16, h: 16 } },
         moods: {
           idle: 'assets/art/mascots/capivara-cartografica.png',
           happy: 'assets/art/mascots/capivara-cartografica.png',
