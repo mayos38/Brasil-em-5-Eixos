@@ -62,4 +62,25 @@ test('progresso persiste entre leituras (mesma origem de dados)', function(){
   assert(p.done.norte === true && p.best.norte === 40, 'estado inconsistente: '+JSON.stringify(p));
 });
 
+test('campanha v2: progresso salvo com o eixo antigo "vegetacao" migra para "natureza" (alpha #5)', function(){
+  BQ5.storage.resetCampaignV2();
+  BQ5.storage.saveCampaignV2({ tiers: { edu: { points: {
+    'norte:vegetacao': { score: 120, maxRight: 7 },
+    'norte:cultura':   { score: 80,  maxRight: 5 },
+    'sul:vegetacao':   { score: 50,  maxRight: 3 },
+    'sul:natureza':    { score: 90,  maxRight: 6 }
+  }, bosses: { norte: true } } } });
+  const v = BQ5.storage.getCampaignV2();
+  const pts = v.tiers.edu.points;
+  assert(!pts['norte:vegetacao'] && !pts['sul:vegetacao'], 'chave antiga não deveria sobrar: ' + Object.keys(pts).join(','));
+  assert(pts['norte:natureza'] && pts['norte:natureza'].score === 120 && pts['norte:natureza'].maxRight === 7, 'norte:natureza migrado: ' + JSON.stringify(pts['norte:natureza']));
+  assert(pts['norte:cultura'].score === 80, 'outros eixos intactos');
+  assert(pts['sul:natureza'].score === 90 && pts['sul:natureza'].maxRight === 6, 'conflito mantém o maior de cada campo: ' + JSON.stringify(pts['sul:natureza']));
+  assert(v.tiers.edu.bosses.norte === true, 'chefes preservados');
+  // regravado já migrado (idempotente)
+  const raw = BQ5.storage.getJSON('bq5_campaign_v2', null);
+  assert(raw.tiers.edu.points['norte:natureza'] && !raw.tiers.edu.points['norte:vegetacao'], 'storage deveria ter sido regravado migrado');
+  BQ5.storage.resetCampaignV2();
+});
+
 function _memSet(k,v){ /* usado apenas se localStorage lançar; no contexto com stub funcional não é chamado */ }

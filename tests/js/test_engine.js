@@ -439,7 +439,7 @@ test('banco pequeno: total limitado ao pool disponível e a partida termina', fu
 
 test('tema sem questões no banco => NO_QUESTIONS', function () {
   // mesmo banco pequeno anterior (apenas animais/cidades)
-  var r = BQ5.engine.start({ mode: 'solo', theme: 'vegetacao' });
+  var r = BQ5.engine.start({ mode: 'solo', theme: 'natureza' });
   assert(r.ok === false && r.code === 'NO_QUESTIONS', JSON.stringify(r));
 });
 

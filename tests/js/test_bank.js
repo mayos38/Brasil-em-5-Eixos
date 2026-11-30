@@ -17,7 +17,7 @@ function throws(fn, msg) {
   assert(threw, msg || 'deveria lançar erro');
 }
 
-var FIX5 = mkBank([['cultura','norte',1],['economia','sul',2],['animais','centro-oeste',3],['vegetacao','nordeste',1],['cidades','sudeste',2]]);
+var FIX5 = mkBank([['cultura','norte',1],['economia','sul',2],['animais','centro-oeste',3],['natureza','nordeste',1],['cidades','sudeste',2]]);
 
 // ---------- validate() — função pura ----------
 
