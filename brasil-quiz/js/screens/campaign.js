@@ -125,7 +125,6 @@
     node.setAttribute('data-region', entry.region);
     var badge = node.querySelector('.bq5-route__badge');
     if (badge) badge.textContent = entry.bossDone ? '✓' : String(index + 1);
-    node.querySelector('.bq5-route__name').textContent = entry.label;
     var bp = entry.bossProgress;
     node.querySelector('.bq5-route__best').textContent = entry.unlocked
       ? 'Acertos nas paradas: ' + bp.right + '/' + bp.total
@@ -280,6 +279,10 @@
         if (hub.regions[i].region === S.expanded) { entry = hub.regions[i]; idx = i; break; }
       }
     }
+    // Seletor de dificuldade e título "Campanha" só existem na visão do mapa;
+    // no foco da região o cabeçalho próprio da região já identifica a tela.
+    api.hidden('#campaign-tiers-section', !!entry);
+    api.hidden('#campaign-title', !!entry);
 
     var route = api.el('#campaign-route');
     clear(route);
@@ -313,10 +316,27 @@
     return { ok: true, hub: hub };
   }
 
+  // Jornada ativa e recuperável: alguma dificuldade desbloqueada, ainda não
+  // concluída, com progresso salvo (parada com acertos ou chefe vencido).
+  // Lê apenas o progresso já persistido pelo módulo da campanha.
+  function hasActiveJourney() {
+    var c = C();
+    if (!c) return false;
+    return c.tiersOrder().some(function (tier) {
+      if (!c.tierUnlocked(tier)) return false;
+      var h = c.hub(tier);
+      if (h.allDone) return false;
+      return h.regions.some(function (r) {
+        return r.bossDone || r.points.some(function (p) { return p.best > 0; });
+      });
+    });
+  }
+
   function renderHub() {
     var api = ui();
     var c = C();
     if (!c) return { ok: false, code: 'NO_CAMPAIGN' };
+    api.text('#campaign-continue-btn', hasActiveJourney() ? 'Continuar jornada' : 'Iniciar campanha');
     if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
     var hub = c.hub(S.tier);
     var done = 0;
