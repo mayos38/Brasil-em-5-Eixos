@@ -83,3 +83,40 @@ Mudanças:
   - opções do nível Geógrafo ampliadas e equilibradas, para a resposta certa não ser a mais longa.
 
 Status: Implementado, dia 28-11-2026; suíte da campanha 29/29 em V8 (com novos testes de regressão para a mistura de dificuldades), migração de progresso testada, e varredura de 240 paradas em Chromium sem nenhuma pergunta fora do nível ou do tema.
+Update alpha #7: interfaces da campanha, personagem e mascote, chefe e correções.
+
+Campanha — interface:
+- O seletor de dificuldade aparece somente no mapa do Brasil; ao abrir uma região ele some.
+- O botão principal da campanha mostra "Iniciar campanha" (sem jornada ativa) ou "Continuar jornada" (há progresso salvo em uma dificuldade ainda não concluída). Campanha concluída não conta como em andamento.
+- Tela de foco da região: removidos o nome repetido na parte de baixo e o título "Campanha"; o nome continua no cabeçalho da região.
+- Regiões concluídas viraram um indicador pequeno ("0/5 concluídas" com barra fina) ao lado do título "Campanha".
+- O botão "Sair da campanha" foi para o topo da tela, em tamanho bem pequeno (antes era um botão grande no fim da tela). Novo botão "Mapa do Brasil", também no topo, para voltar do foco da região ao mapa.
+
+Personagem e mascote:
+- Removidos os emojis de fundo (🙂 e 🐾) atrás dos ícones.
+- Personagem e mascote ficam lado a lado em todos os modos: Solo, paradas da Campanha, Multiplayer 1x1 (as telas de duelo ganharam o mesmo par) e troca de aparelho/placar do grupo. O balão de fala fica à direita da dupla.
+- Sprites pequenos (ex.: 32x32 com margem transparente) são ampliados com nitidez (pixel art, sem borrar e sem distorcer). O ajuste funciona com qualquer tamanho de imagem (ex.: 100x100): a área visível é medida, centralizada e encaixada; configuração de tamanho incompatível no catálogo é ignorada. Os arquivos originais não são alterados.
+- Dentro das partidas, personagem e mascote não ficam mais em círculo: sem borda, sem fundo e sem recorte redondo, apenas limites de tamanho.
+- Removida a animação de flutuar dos personagens durante a partida. As reações breves de acerto e erro foram mantidas.
+
+Campanha — chefe:
+- Tela do chefe reorganizada: barras de HP menores e lado a lado, com espaço reservado para o jogador (personagem e mascote, com o nome acima) e para o chefe (com o nome acima). A área do chefe ainda não tem arte e mostra só o espaço reservado.
+
+Correção de bugs:
+- Sair de uma parada da campanha pelo botão "Sair" agora volta à tela anterior (a região, com as paradas e o desafio do chefe), em vez de ir ao menu principal. Sair do solo continua indo ao menu.
+- O recorte da região às vezes ficava invisível ao voltar para a tela da região: a medida do desenho era feita com a tela ainda oculta. Agora é medida fora da tela e guardada; se a medida falhar, o recorte continua visível.
+
+Status: Implementado, dia 30-11-2026; verificado em Chromium (390 e 320 px) nos modos Solo, Campanha e Multiplayer 1x1 e na tela do chefe. Testes automatizados: run_results.js 9/9 e e2e_alt.js 43/43; run_ui_structure.py, run_setup_play.js, e2e_multiplayer.js e e2e_campaign_browser.py mantêm falhas que já existiam antes da Alpha #7 (IDs do mapa SVG, texto da tela LAN e seletores antigos).
+
+Update alpha #8: remoção do cabeçalho global e guia dos botões de navegação.
+
+Interface:
+- Removida a faixa fixa do topo que aparecia em todas as telas (fundo, borda, título "Cinco Brasis" repetido e um espaço auxiliar que nenhum código usava). A única função real, o botão Voltar (←), continua, agora pequeno e sem fundo no canto superior esquerdo, e só aparece nas telas em que já aparecia. No menu e nas partidas o topo fica livre; sem o botão, o cabeçalho não ocupa linha nenhuma.
+- O Voltar e as setas ‹ › das regiões da campanha passaram a compartilhar o tamanho --bq5-nav-size (44 px), ajustável em um só lugar.
+- O cronômetro fixo da partida agora gruda no topo da tela (antes ficava abaixo da faixa removida).
+
+Documentação:
+- Novo arquivo docs/NAVEGACAO_BOTOES.md: inventário dos botões de voltar e avançar, como o Voltar global funciona, ganchos de CSS (tamanho, cor, estados, tema), como trocar os glifos por sprites em pixel art (tamanhos recomendados) e como aplicar moldura 9-slice.
+- docs/UI_CONTRACT.md atualizado (removidos os IDs da faixa e do espaço auxiliar).
+
+Status: Implementado, dia 30-11-2026; verificado em Chromium (390 e 320 px): menu sem faixa, Voltar na configuração do solo e na campanha, Voltar oculto na partida, sem erros de JS. run_ui_structure.py mantém apenas as 2 falhas anteriores ao alpha #7 (IDs do mapa SVG).

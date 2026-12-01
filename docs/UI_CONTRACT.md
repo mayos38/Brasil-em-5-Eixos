@@ -112,7 +112,8 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `campaign-restart` | Solicitar confirmação e reiniciar o progresso da dificuldade atual. |
 | `campaign-region-prev` | Focar a região anterior (ciclo Norte→Sul). |
 | `campaign-region-next` | Focar a próxima região (ciclo Norte→Sul). |
-| `campaign-back` | Voltar ao menu principal a partir do mapa. |
+| `campaign-back` | Sair da campanha (botão pequeno no topo): volta ao menu principal a partir do mapa. |
+| `campaign-map-back` | Voltar ao mapa do Brasil (a partir do foco de uma região) |
 | `lan-copy` | Copiar o código do campo/contexto correspondente ao botão acionado. |
 | `lan-accept` | Processar o código de resposta recebido pelo anfitrião. |
 | `lan-join` | Tentar entrar na sala com o código informado. |
@@ -156,7 +157,7 @@ Os IDs abaixo integram o contrato e devem permanecer únicos no documento. `moda
 
 ### Casca da aplicação
 
-`bq5-app`, `bq5-topbar`, `bq5-back`, `bq5-topbar-aux`, `bq5-main`, `bq5-modal-root`, `bq5-toast-root`.
+`bq5-app`, `bq5-topbar`, `bq5-back`, `bq5-main`, `bq5-modal-root`, `bq5-toast-root`.
 
 ### Boot
 
@@ -201,7 +202,7 @@ O histórico usa `storage.getJSON()`/`storage.setJSON()` com a chave `config.sto
 
 ### Campanha
 
-`screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`.
+`screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`, `campaign-back-map`.
 
 Mapa inline (asset X1, §8 de `docs/ASSET_CATALOG.md`): cinco `<path>` clicáveis dentro de `#campaign-map-wrap` com ids `regiao-norte`, `regiao-nordeste`, `regiao-centro-oeste`, `regiao-sudeste` e `regiao-sul`.
 
@@ -237,7 +238,7 @@ Módulo 18 (`js/hp.js`): `BQ5.hp.create({ids,max})`, `damageFor(dificuldade)` (5
 
 
 #### Telas e painéis novos (alpha #4 — campanha/MP)
-- Tela do chefe: `screen-boss`, `boss-title`, `boss-problem`, `boss-player-hp`, `boss-player-max`, `boss-player-bar`, `boss-name`, `boss-boss-hp`, `boss-boss-max`, `boss-boss-bar`, `boss-strike`, `boss-strike-count`, `boss-message`, `boss-hand`, `boss-question-box`, `boss-timer`, `boss-time-left`, `boss-question`, `boss-options`, `boss-feedback`, `boss-feedback-title`, `boss-feedback-text`, `boss-end`, `boss-end-title`, `boss-end-text`, `boss-quit`, `boss-confirm`, `boss-retry`, `boss-finish`
+- Tela do chefe: `screen-boss`, `boss-title`, `boss-player-slot`, `boss-pet-slot`, `boss-boss-slot`, `boss-problem`, `boss-player-hp`, `boss-player-max`, `boss-player-bar`, `boss-name`, `boss-boss-hp`, `boss-boss-max`, `boss-boss-bar`, `boss-strike`, `boss-strike-count`, `boss-message`, `boss-hand`, `boss-question-box`, `boss-timer`, `boss-time-left`, `boss-question`, `boss-options`, `boss-feedback`, `boss-feedback-title`, `boss-feedback-text`, `boss-end`, `boss-end-title`, `boss-end-text`, `boss-quit`, `boss-confirm`, `boss-retry`, `boss-finish`
 - Rota de campanha: `campaign-tier-hint`, `campaign-tiers-title`, `tpl-route-point`
 - Painel QR multiplayer: `mp-host-photo`, `mp-host-qr`, `mp-host-qr-panel`, `mp-host-qr-toggle`, `mp-host-scan`, `mp-host-scan-note`, `mp-join-photo`, `mp-join-qr`, `mp-join-qr-panel`, `mp-join-qr-toggle`, `mp-join-scan`, `mp-join-scan-note`, `mp-qr-file`, `mp-qr-scan-status`, `mp-qr-scanner`, `mp-qr-video`
 
