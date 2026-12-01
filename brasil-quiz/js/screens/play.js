@@ -369,10 +369,18 @@
       cancelLabel: 'Não sair',
       confirmLabel: 'Sair da partida',
       onConfirm: function () {
+        var st = engine() && typeof engine().state === 'function' ? engine().state() : null;
+        var fromCampaign = !!(st && st.mode === 'stage');
         stopTimer();
         if (engine() && typeof engine().abort === 'function') engine().abort();
         stage = 'idle';
         currentQuestion = null;
+        // Parada da campanha: volta à tela anterior (região com paradas/chefe).
+        var campaign = BQ5.screens && BQ5.screens.campaign;
+        if (fromCampaign && campaign && typeof campaign.openMap === 'function') {
+          var back = campaign.openMap();
+          if (back && back.ok !== false) return;
+        }
         ui().showScreen('menu', { history: false, clearHistory: true });
       }
     });

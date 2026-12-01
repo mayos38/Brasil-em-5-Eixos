@@ -100,6 +100,7 @@
   /* layout */
   --bq5-w-app: 60rem;                    /* menus/campanha até 960px */
   --bq5-w-question: 45rem;              /* fluxo de questão até 720px */
+  --bq5-nav-size: 2.75rem;               /* botões de navegação: voltar, ‹ e › (docs/NAVEGACAO_BOTOES.md) */
   --bq5-tap: 3rem;                       /* mínimo 48px */
   --bq5-option-min: 3.5rem;              /* mínimo 56px */
   --bq5-avatar: clamp(3.5rem, 18vw, 5.5rem);
@@ -183,43 +184,23 @@ code {
   display: flex;
   flex-direction: column;
 }
+/* Alpha #8: sem faixa global. O cabeçalho só abriga o botão Voltar (ui.js: updateBackButton),
+   sem fundo, borda ou título; sem o botão, ocupa apenas a área segura do topo. */
 .bq5-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
-  gap: var(--bq5-sp-2);
-  min-height: calc(var(--bq5-tap) + var(--bq5-safe-t));
-  padding: var(--bq5-safe-t) var(--bq5-sp-3) 0;
-  background: color-mix(in srgb, var(--bq5-bg) 94%, transparent);
-  border-bottom: 1px solid var(--bq5-border);
-  backdrop-filter: blur(8px);
+  padding: var(--bq5-safe-t) var(--bq5-sp-2) 0;
 }
 .bq5-topbar__back {
   display: inline-grid;
   place-items: center;
-  width: var(--bq5-tap);
-  height: var(--bq5-tap);
+  width: var(--bq5-nav-size);
+  height: var(--bq5-nav-size);
   background: none;
   border: 0;
   border-radius: var(--bq5-r-md);
   font-size: var(--bq5-fs-lg);
   color: var(--bq5-text-primary);
-}
-.bq5-topbar__brand {
-  flex: 1;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  font-size: var(--bq5-fs-sm);
-  color: var(--bq5-text-secondary);
-}
-.bq5-topbar__aux {
-  display: flex;
-  align-items: center;
-  gap: var(--bq5-sp-2);
-  min-width: var(--bq5-tap);
-  justify-content: flex-end;
 }
 .bq5-main { flex: 1; display: flex; flex-direction: column; outline: none; }
 
@@ -628,13 +609,9 @@ code {
   overflow: hidden;
   width: var(--bq5-avatar);
   height: var(--bq5-avatar);
-  border-radius: 50%;
-  background: var(--bq5-surface-2);
-  border: 2px dashed var(--bq5-border-strong);
 }
 .bq5-companion__art { position: absolute; inset: 0; display: grid; place-items: center; }
 .bq5-companion__art > * { max-width: 100%; max-height: 100%; object-fit: contain; }
-.bq5-companion[data-filled="true"] .bq5-companion__frame { border-style: solid; border-color: var(--bq5-primary); }
 .bq5-companion__name {
   font-size: var(--bq5-fs-xs);
   color: var(--bq5-text-secondary);
@@ -647,14 +624,14 @@ code {
 /* lado a lado: o nome não invade o vizinho */
 .bq5-cast .bq5-companion__name { max-width: calc(var(--bq5-avatar) + var(--bq5-sp-2)); }
 .bq5-companion--sm { width: var(--bq5-avatar-sm); }
-.bq5-companion--sm .bq5-companion__frame { width: var(--bq5-avatar-sm); height: var(--bq5-avatar-sm); border-width: 1.5px; }
+.bq5-companion--sm .bq5-companion__frame { width: var(--bq5-avatar-sm); height: var(--bq5-avatar-sm); }
 .bq5-companion--sm .bq5-companion__name { display: none; }
 .bq5-companion--lg { width: var(--bq5-avatar-lg); }
 .bq5-companion--lg .bq5-companion__frame { width: var(--bq5-avatar-lg); height: var(--bq5-avatar-lg); }
 
-/* humor: data-mood pode estar no elenco ou em cada personagem */
+/* humor: o personagem não flutua em repouso; só reage (alegre/triste) ao resultado */
 [data-mood="idle"] > .bq5-companion .bq5-companion__frame,
-.bq5-companion[data-mood="idle"] .bq5-companion__frame { animation: bq5-float 3.2s ease-in-out infinite; }
+.bq5-companion[data-mood="idle"] .bq5-companion__frame { animation: none; }
 [data-mood="happy"] > .bq5-companion .bq5-companion__frame,
 .bq5-companion[data-mood="happy"] .bq5-companion__frame { animation: bq5-bounce 0.6s var(--bq5-ease) 2; }
 [data-mood="sad"] > .bq5-companion .bq5-companion__frame,
@@ -688,7 +665,7 @@ code {
 }
 .bq5-question__timer {
   position: sticky;
-  top: calc(var(--bq5-safe-t) + var(--bq5-tap));
+  top: var(--bq5-safe-t);
   z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -867,6 +844,10 @@ code {
 /* ---------- Mapa da campanha (Alpha #6: hub + mapa) ---------- */
 #screen-campaign-hub .bq5-btn--block + .bq5-btn--block { margin-top: var(--bq5-sp-2); }
 .bq5-cmap { --cmap-map-max: 420px; }
+.bq5-cmap__probe { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; }
+.bq5-cmap__toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--bq5-sp-2); }
+.bq5-cmap__toolbar .bq5-btn { min-height: 1.75rem; padding: 0 var(--bq5-sp-2); font-size: var(--bq5-fs-xs); }
+.bq5-cmap__toolbar [data-action="campaign-back"] { margin-left: auto; }
 .bq5-cmap__titlerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--bq5-sp-1) var(--bq5-sp-3); }
 .bq5-cmap__done { display: inline-flex; align-items: center; gap: var(--bq5-sp-2); margin: 0; color: var(--bq5-text-secondary); font-size: var(--bq5-fs-xs); }
 .bq5-cmap__done .bq5-meter { width: 2.5rem; height: 0.25rem; flex: none; }
@@ -878,7 +859,7 @@ path.bq5-cmap__region[data-state="locked"] { opacity: 0.5; cursor: default; }
 path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
 .bq5-cmap__regionhead { display: grid; gap: var(--bq5-sp-1); justify-items: center; text-align: center; }
 .bq5-cmap__nav { display: flex; align-items: center; justify-content: center; gap: var(--bq5-sp-2); }
-.bq5-cmap__arrow { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; line-height: 1; font-size: var(--bq5-fs-lg); }
+.bq5-cmap__arrow { flex: none; width: var(--bq5-nav-size); height: var(--bq5-nav-size); padding: 0; line-height: 1; font-size: var(--bq5-fs-lg); }
 .bq5-cmap__regionname { margin: 0; font-size: 1.6rem; text-align: center; }
 
 /* Recorte geográfico da região selecionada */
@@ -1678,10 +1659,16 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
 .bq5-route__boss { margin-top: var(--bq5-sp-1); }
 
 .bq5-meter--danger .bq5-meter__fill { background: var(--bq5-error); }
-.bq5-boss__bars { gap: var(--bq5-sp-3); }
-.bq5-boss__bar { display: grid; gap: var(--bq5-sp-1); }
-.bq5-boss__bar .bq5-meter { height: 0.75rem; }
-.bq5-boss__label { display: flex; flex-wrap: wrap; gap: var(--bq5-sp-1); align-items: baseline; font-size: var(--bq5-fs-sm); font-family: var(--bq5-font-display); }
+.bq5-boss__bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bq5-sp-2) var(--bq5-sp-3); }
+.bq5-boss__side { display: grid; justify-items: center; align-content: start; gap: var(--bq5-sp-1); min-width: 0; }
+.bq5-boss__who { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bq5-font-display); font-size: var(--bq5-fs-sm); }
+.bq5-boss__cast { display: flex; align-items: flex-end; justify-content: center; gap: var(--bq5-sp-2); height: clamp(3.25rem, 17vw, 4.5rem); --bq5-avatar: clamp(2.5rem, 13vw, 3.5rem); } /* mesma altura nos dois lados: barras alinhadas */
+.bq5-boss__side[data-side="boss"] .bq5-boss__cast { --bq5-avatar: clamp(3.25rem, 17vw, 4.5rem); }
+.bq5-companion[data-slot="boss"] .bq5-companion__frame { border: 1px dashed var(--bq5-border-strong); border-radius: var(--bq5-r-md); }
+.bq5-boss__bar { width: 100%; display: grid; justify-items: center; gap: 2px; }
+.bq5-boss__bar .bq5-meter { width: 100%; height: 0.5rem; }
+.bq5-boss__strike { grid-column: 1 / -1; margin: 0; text-align: center; }
+.bq5-boss__label { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--bq5-sp-1); align-items: baseline; font-size: var(--bq5-fs-xs); font-family: var(--bq5-font-display); }
 .bq5-boss__hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bq5-sp-2); }
 .bq5-boss__card { display: grid; align-content: center; justify-items: center; gap: var(--bq5-sp-1); min-height: 5.5rem; padding: var(--bq5-sp-2); text-align: center; background: var(--bq5-surface-2); border: 2px solid var(--bq5-border-strong); border-radius: var(--bq5-r-md); transition: transform var(--bq5-dur-fast) var(--bq5-ease), border-color var(--bq5-dur-fast); }
 .bq5-boss__card-theme { font-family: var(--bq5-font-display); font-size: var(--bq5-fs-sm); overflow-wrap: anywhere; }

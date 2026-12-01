@@ -38,8 +38,6 @@
 
     <header id="bq5-topbar" class="bq5-topbar">
       <button id="bq5-back" class="bq5-topbar__back" type="button" data-action="back" aria-label="Voltar" hidden>←</button>
-      <span class="bq5-topbar__brand">Cinco Brasis</span>
-      <div id="bq5-topbar-aux" class="bq5-topbar__aux"></div>
     </header>
 
     <main id="bq5-main" class="bq5-main" tabindex="-1">
@@ -311,6 +309,10 @@
 
       <!-- ===== CAMPANHA: mapa + região em destaque (Alpha #6) ===== -->
       <section id="screen-campaign-map" class="bq5-screen bq5-cmap" data-screen="campaign-map" aria-labelledby="campaign-title" hidden>
+        <div class="bq5-cmap__toolbar">
+          <button id="campaign-back-map" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-map-back" hidden>&#8249; Mapa do Brasil</button>
+          <button id="campaign-back-menu" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-back">Sair da campanha</button>
+        </div>
         <header class="bq5-screen__head">
           <div class="bq5-cmap__titlerow">
             <h1 id="campaign-title" class="bq5-screen__title">Campanha</h1>
@@ -373,7 +375,6 @@
           <p id="campaign-tier-hint" class="bq5-hint"></p>
         </section>
         <ol id="campaign-route" class="bq5-route" aria-label="Paradas da região em destaque"></ol>
-        <button id="campaign-back-menu" class="bq5-btn bq5-btn--ghost bq5-btn--block" type="button" data-action="campaign-back">Voltar ao menu principal</button>
       </section>
 
       <!-- ===== CAMPANHA: desafio do chefe (módulo 12) ===== -->
@@ -383,15 +384,34 @@
           <p id="boss-problem" class="bq5-screen__lead"></p>
         </header>
         <div class="bq5-card bq5-boss__bars">
-          <div class="bq5-boss__bar">
-            <span class="bq5-boss__label">Você <b id="boss-player-hp" class="bq5-num">0</b>/<span id="boss-player-max" class="bq5-num">0</span></span>
-            <div id="boss-player-bar" class="bq5-meter bq5-meter--progress" role="progressbar" aria-label="Pontos de vida do jogador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--p:1"><span class="bq5-meter__fill"></span></div>
+          <div class="bq5-boss__side" data-side="player">
+            <span class="bq5-boss__who">Você</span>
+            <div class="bq5-boss__cast">
+              <figure id="boss-player-slot" class="bq5-companion" data-slot="player" data-filled="false">
+                <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
+              </figure>
+              <figure id="boss-pet-slot" class="bq5-companion" data-slot="pet" data-filled="false">
+                <div class="bq5-companion__frame"><div class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></div></div>
+              </figure>
+            </div>
+            <div class="bq5-boss__bar">
+              <span class="bq5-boss__label"><b id="boss-player-hp" class="bq5-num">0</b>/<span id="boss-player-max" class="bq5-num">0</span></span>
+              <div id="boss-player-bar" class="bq5-meter bq5-meter--progress" role="progressbar" aria-label="Pontos de vida do jogador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--p:1"><span class="bq5-meter__fill"></span></div>
+            </div>
           </div>
-          <div class="bq5-boss__bar" data-side="boss">
-            <span class="bq5-boss__label"><span id="boss-name">Chefe</span> <b id="boss-boss-hp" class="bq5-num">0</b>/<span id="boss-boss-max" class="bq5-num">0</span></span>
-            <div id="boss-boss-bar" class="bq5-meter bq5-meter--danger" role="progressbar" aria-label="Pontos de vida do chefe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--p:1"><span class="bq5-meter__fill"></span></div>
+          <div class="bq5-boss__side" data-side="boss">
+            <span id="boss-name" class="bq5-boss__who">Chefe</span>
+            <div class="bq5-boss__cast">
+              <figure id="boss-boss-slot" class="bq5-companion" data-slot="boss" data-filled="false">
+                <div class="bq5-companion__frame"><div class="bq5-companion__art" aria-hidden="true"></div></div>
+              </figure>
+            </div>
+            <div class="bq5-boss__bar">
+              <span class="bq5-boss__label"><b id="boss-boss-hp" class="bq5-num">0</b>/<span id="boss-boss-max" class="bq5-num">0</span></span>
+              <div id="boss-boss-bar" class="bq5-meter bq5-meter--danger" role="progressbar" aria-label="Pontos de vida do chefe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--p:1"><span class="bq5-meter__fill"></span></div>
+            </div>
           </div>
-          <p id="boss-strike" class="bq5-hint">Sequência de acertos: <b id="boss-strike-count" class="bq5-num">0</b></p>
+          <p id="boss-strike" class="bq5-hint bq5-boss__strike">Sequência de acertos: <b id="boss-strike-count" class="bq5-num">0</b></p>
         </div>
 
         <p id="boss-message" class="bq5-hint" role="status" aria-live="polite"></p>

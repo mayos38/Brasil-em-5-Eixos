@@ -154,10 +154,11 @@
   }
   // Sprites pixel art pequenos: renderização sem interpolação e ampliação do
   // conteúdo útil (descontada a margem transparente) dentro do contêiner circular.
-  var SPRITE_FILL = 0.78; // fração do diâmetro ocupada pela maior dimensão do conteúdo
-  function spriteStyle(size, b) {
-    var scale = SPRITE_FILL * size / Math.max(b.w, b.h);
-    scale = Math.max(1, Math.round(scale * 100) / 100);
+  var SPRITE_FILL = 0.96; // fração da moldura ocupada pela maior dimensão do conteúdo
+  var SPRITE_FILL_ROUND = 0.78; // contêineres circulares (ex.: avatar do menu)
+  function spriteStyle(size, b, fill) {
+    var scale = fill * size / Math.max(b.w, b.h);
+    scale = Math.min(4, Math.max(1, Math.round(scale * 100) / 100));
     var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     return {
       s: scale,
@@ -166,8 +167,8 @@
     };
   }
   function setSprite(img, size, bounds) {
-    img.classList.add('bq5-art__image--pixel');
-    var v = spriteStyle(size, bounds);
+    var inFrame = img.closest && img.closest('.bq5-companion');
+    var v = spriteStyle(size, bounds, inFrame ? SPRITE_FILL : SPRITE_FILL_ROUND);
     img.style.setProperty('--bq5-sprite-s', String(v.s));
     img.style.setProperty('--bq5-sprite-x', String(v.x));
     img.style.setProperty('--bq5-sprite-y', String(v.y));
@@ -186,15 +187,25 @@
       return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
     } catch (error) { return null; } // canvas "tainted" (file://): usa só pixelated
   }
+  // Vale para qualquer imagem raster do personagem/mascote, de qualquer tamanho:
+  // ao carregar, usa os limites declarados no catálogo (só se o tamanho declarado
+  // bater com o da imagem real) ou mede a área não transparente, e então centraliza
+  // e amplia o conteúdo no círculo. Se não for possível medir, mantém o padrão
+  // (imagem inteira, contida e centralizada). Imagens vetoriais não são alteradas.
   function applySprite(img, item) {
-    var declared = item && item.sprite && item.sprite.size > 0 && item.sprite.bounds ? item.sprite : null;
-    if (declared) { setSprite(img, declared.size, declared.bounds); return; }
-    // Sem metadados: sprite raster 32×32 recebe nitidez e, se possível, auto-medição.
+    var sprite = item && item.sprite && typeof item.sprite === 'object' ? item.sprite : null;
     img.addEventListener('load', function () {
-      var raster = /\.(png|gif|webp)(\?|$)/i.test(img.getAttribute('src') || '');
-      if (!raster || img.naturalWidth !== 32 || img.naturalHeight !== 32) return;
-      var b = measureBounds(img);
-      if (b) setSprite(img, 32, b); else img.classList.add('bq5-art__image--pixel');
+      var raster = /\.(png|gif|webp|jpe?g)(\?|$)/i.test(img.getAttribute('src') || '');
+      var nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!raster || !nw || !nh) return;
+      var side = Math.max(nw, nh); // a imagem é contida num quadrado de lado = maior dimensão
+      var declared = sprite && sprite.size === side && sprite.bounds ? sprite.bounds : null;
+      var pixel = sprite && typeof sprite.pixel === 'boolean' ? sprite.pixel : side <= 64;
+      var bounds = declared || measureBounds(img);
+      if (pixel) img.classList.add('bq5-art__image--pixel');
+      if (!bounds) return;
+      // desloca para o quadrado de contenção (imagens não quadradas ficam centradas)
+      setSprite(img, side, { x: bounds.x + (side - nw) / 2, y: bounds.y + (side - nh) / 2, w: bounds.w, h: bounds.h });
     });
   }
   function selectedId(group) {

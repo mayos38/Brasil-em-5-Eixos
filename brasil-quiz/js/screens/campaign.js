@@ -223,33 +223,47 @@
   svg.appendChild(group);
   host.appendChild(svg);
 
-  // Enquadra somente os estados copiados.
-  var bounds;
-
-  try {
-    bounds = group.getBBox();
-  } catch (error) {
-    clear(host);
-    return false;
+  // Enquadra somente os estados copiados. A medida é feita num SVG auxiliar sempre
+  // renderizado (fora da tela): a tela da campanha pode ainda estar oculta aqui e
+  // getBBox() devolveria 0 ou lançaria erro, deixando o recorte invisível.
+  var bounds = regionBounds(region, paths);
+  if (bounds) {
+    var padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.025);
+    svg.setAttribute('viewBox', [
+      bounds.x - padding,
+      bounds.y - padding,
+      bounds.width + padding * 2,
+      bounds.height + padding * 2
+    ].join(' '));
   }
-
-  if (!bounds || !bounds.width || !bounds.height) {
-    clear(host);
-    return false;
-  }
-
-  // Margem para não cortar os contornos.
-  var padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.025);
-
-  svg.setAttribute('viewBox', [
-    bounds.x - padding,
-    bounds.y - padding,
-    bounds.width + padding * 2,
-    bounds.height + padding * 2
-  ].join(' '));
-
+  // Sem medida válida o recorte continua visível, no enquadramento do mapa inteiro.
   return true;
 }
+  var regionBoundsCache = {};
+  function regionBounds(region, paths) {
+    if (regionBoundsCache[region]) return regionBoundsCache[region];
+    var ns = 'http://www.w3.org/2000/svg';
+    var doc = global.document;
+    var probe = doc.createElementNS(ns, 'svg');
+    probe.setAttribute('width', '10');
+    probe.setAttribute('height', '10');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.setAttribute('class', 'bq5-cmap__probe');
+    var g = doc.createElementNS(ns, 'g');
+    for (var i = 0; i < paths.length; i++) {
+      if (paths[i].getAttribute('data-regiao') === region) g.appendChild(paths[i].cloneNode(true));
+    }
+    probe.appendChild(g);
+    doc.body.appendChild(probe);
+    var box = null;
+    try {
+      var b = g.getBBox();
+      if (b && b.width > 0 && b.height > 0) box = { x: b.x, y: b.y, width: b.width, height: b.height };
+    } catch (error) { box = null; }
+    doc.body.removeChild(probe);
+    if (box) regionBoundsCache[region] = box;
+    return box;
+  }
   // Pinta o cabeçalho comum (tiers/lead/done/total/meter) e depois ramifica:
   // estado mapa (S.expanded === null) ou foco de região (S.expanded = chave da região).
   function renderMap() {
@@ -283,6 +297,7 @@
     // no foco da região o cabeçalho próprio da região já identifica a tela.
     api.hidden('#campaign-tiers-section', !!entry);
     api.hidden('#campaign-title', !!entry);
+    api.hidden('#campaign-back-map', !entry);
 
     var route = api.el('#campaign-route');
     clear(route);
@@ -846,6 +861,7 @@
     unsubscribers.push(api.onAction('campaign-restart', restartCampaign));
     unsubscribers.push(api.onAction('campaign-region-prev', function () { cycleRegion(-1); }));
     unsubscribers.push(api.onAction('campaign-region-next', function () { cycleRegion(1); }));
+    unsubscribers.push(api.onAction('campaign-map-back', function () { S.expanded = null; renderMap(); }));
     unsubscribers.push(api.onAction('campaign-back', function () { return ui().showScreen('menu', { history: false, clearHistory: true }); }));
     unsubscribers.push(api.onAction('boss-card', function (d) { selectCard(Number(d.value)); }));
     unsubscribers.push(api.onAction('boss-confirm', confirm));
