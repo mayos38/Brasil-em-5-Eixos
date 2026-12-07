@@ -120,3 +120,73 @@ Documentação:
 - docs/UI_CONTRACT.md atualizado (removidos os IDs da faixa e do espaço auxiliar).
 
 Status: Implementado, dia 30-11-2026; verificado em Chromium (390 e 320 px): menu sem faixa, Voltar na configuração do solo e na campanha, Voltar oculto na partida, sem erros de JS. run_ui_structure.py mantém apenas as 2 falhas anteriores ao alpha #7 (IDs do mapa SVG).
+
+Update alpha #9: sistema de crítico no combate contra os chefes (modo campanha).
+
+Campanha — combate:
+- Acerto crítico: cada acerto contra o chefe tem 5% de chance de ser crítico. O dano crítico vale 1,5x o dano esperado daquele acerto (já com sequência, bônus de pergunta vulnerável e o teto de 1,8x aplicados), isto é, até 2,7x o dano base.
+- Dano crítico ao jogador: ao errar (ou esgotar o tempo) numa pergunta vulnerável ao chefe, há 5% de chance de o dano sofrido ser crítico (1,5x o dano fixo). Erro em pergunta comum nunca é crítico, e acerto nunca fere o jogador.
+- A tela do chefe avisa: "Acerto crítico!" ou "Errou. Dano crítico!", com "(crítico, 1,5x)" na mensagem de dano; o título do aviso ganha a cor de alerta.
+- Os danos continuam inteiros e nunca passam do HP restante (ex.: no modo Fácil, 113 normal vira 169 crítico).
+- O sorteio do crítico usa um gerador próprio: as mãos, as cartas e as perguntas sorteadas ficam exatamente como antes.
+- Chances e multiplicador ficam em config.js (campaignV2.boss.crit: chancePct 5, vulnChancePct 5, takenChancePct 5, mult 1.5); 0% desliga.
+
+Testes:
+- tests/js/test_campaign.js ganhou 9 testes (limites exatos de 5%, perguntas comuns e vulneráveis, teto 1,8x, erro/tempo esgotado, HP, independência do sorteio das mãos, frequência com 4.000 respostas e configuração).
+- Novo executor em Node, tests/run_campaign.js, para essa suíte (não depende de py-mini-racer).
+
+Status: Implementado, dia 02-12-2026; suíte de campanha 38/38 (29 anteriores + 9 novas); verificado no navegador nos cenários de acerto/erro, comum/vulnerável. test_campaign_runtime.js e 2 verificações de run_ui_structure.py seguem falhando como antes (já falhavam no projeto original).
+
+Update alpha #10: Atualização de perfil.
+
+Perfil — identidade em pop-up:
+- A seção "Personagem e mascote" saiu do rodapé e virou um botão pequeno no topo da tela; ao apertar, abre pop-up com as duas listas (personagem e mascote) e botão Voltar, esmaecendo o resto da tela de perfil.
+- O botão "Editar" virou um lápis no canto superior da borda da imagem do personagem; abre pop-up próprio para editar o apelido (Salvar fecha e persiste via BQ5.profile.setName()).
+
+Perfil — estatísticas por tema:
+- Novo cartão abaixo das últimas partidas: tema em que mais errou (número bruto de erros) e tema em que mais acertou (número bruto + porcentagem + menção da dificuldade predominante), além do detalhe de cada um dos cinco temas (acertos/total, % e barra).
+- Tudo é agregação de apresentação sobre o desempenho já gravado no histórico oficial; nenhuma regra de jogo nova.
+
+Perfil — histórico completo:
+- Botão "+" no canto inferior das últimas partidas abre outra tela com o histórico total (até 60 partidas) e botão de voltar ao perfil.
+- Cada partida do histórico agora é clicável: abre a tela de detalhes daquela partida em específico (pontuação, acertos, erros, aproveitamento, contexto e desempenho por tema), no formato da tela de resultados, com botão de voltar ao perfil.
+- Exibição por modo: solo mostra apenas pontuação; campanha mostra número de acertos/total de questões; duelos com desfecho oficial exibem selo Vitória/Derrota/Empate (vitória/derrota nunca são inventadas onde não há desfecho gravado).
+
+Campanha:
+- A tela de resultados do modo campanha não mostra mais as respostas: permanecem enunciado e sua escolha; resposta certa, explicação e cores de acerto/erro ficam ocultos, com aviso discreto.
+
+Documentação: docs/UI_CONTRACT.md atualizado (2 telas novas, 6 ações novas, IDs e parágrafo alpha #10 no perfil); tests/run_ui_structure.py registra as telas profile-history e match-detail.
+
+Status: Implementado, dia 05-12-2026; testes: run_profile.py 12/12 + estáticas, run_results_v8.py 9/9 (V8 real), run_ui_structure.py 438 verificações OK — falhas remanescentes apenas as 2 pré-existentes do mapa SVG da campanha (regiao-*/mapa-*), já registradas nos alpha #7–#9.
+
+Update alpha #10.1: hotfix de navegação e ajustes de perfil/menu.
+
+Botão voltar:
+- A barra global no topo da interface foi removida; cada tela que usa voltar ganhou o próprio botão "← Voltar" no cabeçalho (mesma ação data-action="back"): jogar sozinho, resultados, sala com amigos (LAN), modo e criação de partida multiplayer e passagem de aparelho.
+- Perfil, histórico, detalhe de partida e mapa da campanha mantêm seus botões dedicados; partida, chefe e duelos seguem sem voltar no meio do jogo.
+
+Perfil (correções do alpha #10):
+- Lápis corrigido: o formulário de apelido ficou "hidden" ao entrar no pop-up e impedia a edição; agora abre, edita e salva normalmente. A bolinha escura ao redor do lápis ficou significativamente menor.
+- Botão "Personagem e mascote" renomeado para "Personalização".
+- Removido o cabeçalho escrito "Perfil" da tela (considerado desnecessário).
+
+Menu inicial:
+- Removida a menção de regiões concluídas (texto, contador e barra) — essa informação vive só no perfil real; também removida a frase logo abaixo do nome do jogador e da foto.
+
+Documentação: docs/UI_CONTRACT.md e docs/NAVEGACAO_BOTOES.md atualizados para o modelo de voltar por tela; os 27 IDs de estado do mapa (mapa-*) foram documentados no contrato, resolvendo as falhas pré-existentes desde os alpha #7–#9.
+
+Status: Implementado, dia 06-12-2026; testes: run_ui_structure.py OK (todas as verificações), run_profile.py 12/12, run_results_v8.py 9/9, run_setup_play.py, run_campaign.py e run_ui_menu.py — todos passando.
+Update alpha #11: Módulo 15 (Integração) concluído — o jogo inicializa de ponta a ponta.
+
+Bootstrap oficial (js/main.js):
+- O index.html agora carrega o módulo 15 como último script: ao abrir, ele valida os módulos obrigatórios, inicializa a interface e as camadas de arte/áudio (quando existirem), carrega o banco oficial data/questions.json e exibe o menu automaticamente.
+- Em caso de falha, a tela de boot mostra detalhes objetivos (incluindo aviso quando a página foi aberta via file://) e o botão "Tentar de novo" funciona em qualquer caminho de erro — no fluxo anterior à integração esse botão podia ficar sem efeito.
+- Recursos: sem timers no bootstrap; listeners registrados uma única vez; listas de erro substituem o conteúdo anterior (sem acúmulo de memória).
+
+Dispositivos Android (Capacitor):
+- O botão físico "voltar" foi mapeado com segurança: em partida/duelo/chefe ele aciona a mesma saída com confirmação dos botões da tela (nunca encerra a partida sem confirmar nem deixa cronômetros rodando em segundo plano); no menu ele encerra o app; nas demais telas navega para trás. Fora do aplicativo, esse mapeamento é inativo.
+
+Pré-visualizações de desenvolvimento:
+- O preview temporário do menu (?preview=menu) foi desativado na distribuição (regra 9 do PROGRESS); o arquivo permanece apenas em dev/. A prévia integrada passou a usar o mesmo bootstrap oficial, sem lógica duplicada.
+
+Status: Implementado, dia 06-12-2026; testes: nova suíte run_main.py 9/9 + 9 estáticas, run_ui_structure.py 447 verificações OK, verify_integrated_preview.py 24/24 (F9b corrigido e resumo agora reporta a seção V8), regressão agregadora com as 10 suítes — todas verdes.

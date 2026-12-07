@@ -50,6 +50,14 @@
   --bq5-bg-gradient-end: #252C1C;
   --bq5-topographic-line: rgb(147 161 189 / 0.055);
 
+  /* overlays do cartão de perfil (M20 Parte C) */
+  --bq5-profile-tint: rgb(227 182 92 / 0.16);   /* brilho dourado suave no herói */
+  --bq5-profile-shade: rgb(10 18 32 / 0.40);    /* fundo escuro de retratos/mosaicos/linhas */
+  --bq5-profile-hero-art: 7rem;                 /* cartão herói: lado do retrato do personagem */
+  --bq5-profile-hero-mascot: 5rem;              /* cartão herói: lado do mascote (coluna própria à direita) */
+  --bq5-border-soft: rgb(83 96 68 / 0.50);      /* divisória interna suave */
+  --bq5-sheen: rgb(255 255 255 / 0.06);         /* realce interno de cartões */
+
   /* cores dos cinco eixos selecionáveis */
   --bq5-theme-cultura: #C97B5A;
   --bq5-theme-economia: #4E8FD1;
@@ -186,22 +194,9 @@ code {
 }
 /* Alpha #8: sem faixa global. O cabeçalho só abriga o botão Voltar (ui.js: updateBackButton),
    sem fundo, borda ou título; sem o botão, ocupa apenas a área segura do topo. */
-.bq5-topbar {
-  display: flex;
-  align-items: center;
-  padding: var(--bq5-safe-t) var(--bq5-sp-2) 0;
-}
-.bq5-topbar__back {
-  display: inline-grid;
-  place-items: center;
-  width: var(--bq5-nav-size);
-  height: var(--bq5-nav-size);
-  background: none;
-  border: 0;
-  border-radius: var(--bq5-r-md);
-  font-size: var(--bq5-fs-lg);
-  color: var(--bq5-text-primary);
-}
+/* Alpha #10.1: a barra global de voltar (#bq5-topbar/#bq5-back) foi removida;
+   cada tela traz o próprio botão no cabeçalho (data-action="back"). */
+.bq5-screen__head > .bq5-btn { justify-self: start; }
 .bq5-main { flex: 1; display: flex; flex-direction: column; outline: none; }
 
 .bq5-screen {
@@ -559,13 +554,13 @@ code {
   text-align: left;
   transition: transform var(--bq5-dur-fast) var(--bq5-ease), border-color var(--bq5-dur-fast), background-color var(--bq5-dur-fast);
 }
-.bq5-menu__item:first-child { background: var(--bq5-primary); color: var(--bq5-primary-ink); border-color: var(--bq5-primary); }
-.bq5-menu__item:first-child .bq5-menu__hint { color: var(--bq5-primary-ink); }
+/* Parte A (M20): nenhum item do menu é destacado por posição. */
 .bq5-menu__text { display: grid; gap: 0.125rem; }
 .bq5-menu__title { font-weight: 800; font-size: var(--bq5-fs-md); }
+.bq5-menu__note { margin-left: var(--bq5-sp-2); color: var(--bq5-text-secondary); font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 .bq5-menu__hint { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }
 .bq5-menu__item:active { transform: scale(0.98); }
-@media (hover: hover) { .bq5-menu__item:not(:first-child):hover { border-color: var(--bq5-primary); background: var(--bq5-surface-2); } }
+@media (hover: hover) { .bq5-menu__item:hover { border-color: var(--bq5-primary); background: var(--bq5-surface-2); } }
 .bq5-record { text-align: center; color: var(--bq5-text-secondary); }
 .bq5-record b { color: var(--bq5-primary); font-size: var(--bq5-fs-lg); }
 
@@ -733,6 +728,7 @@ code {
   animation: bq5-slide-up var(--bq5-dur) var(--bq5-ease);
 }
 .bq5-feedback[data-kind="correct"] { border-left-color: var(--bq5-success); background: var(--bq5-success-bg); }
+.bq5-feedback[data-crit="true"] .bq5-feedback__title { color: var(--bq5-warning); }
 .bq5-feedback[data-kind="wrong"], .bq5-feedback[data-kind="timeout"] { border-left-color: var(--bq5-error); background: var(--bq5-error-bg); }
 .bq5-feedback__title { font-weight: 800; }
 .bq5-feedback__points { font-family: var(--bq5-font-mono); font-weight: 700; }
@@ -918,14 +914,6 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
 /* TELAS MUITO ESTREITAS (<= 360px) */
 /* Partida em celulares: quatro alternativas visíveis em grade 2x2. */
 @media (max-width: 39.999rem) {
-  /* A barra superior é dispensável durante a partida:
-     já existe o botão Sair no HUD. */
-  #bq5-app:has(#screen-play:not([hidden])) .bq5-topbar,
-  #bq5-app:has(#screen-mp-play:not([hidden])) .bq5-topbar,
-  #bq5-app:has(#screen-mp-alt-play:not([hidden])) .bq5-topbar {
-    display: none;
-  }
-
   .bq5-screen[data-screen="play"] ,
 
   .bq5-screen[data-screen="mp-play"]  ,
@@ -1718,3 +1706,309 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
   image-rendering: pixelated;
   transform: translate(calc(var(--bq5-sprite-x) * 100%), calc(var(--bq5-sprite-y) * 100%)) scale(var(--bq5-sprite-s));
 }
+
+
+
+/* ============================================================
+   MÓDULO 20 (Parte C) — Tela de perfil (#screen-profile)
+   Visual de "cartão de jogador": herói com retrato + emblema do
+   mascote, posição derivada do progresso, trilha de estatísticas e
+   histórico das últimas partidas. Os números vêm só das APIs
+   oficiais (BQ5.storage / BQ5.screens.results.getHistory); a
+   posição ("rank") é cosmética, calculada na tela a partir das
+   regiões concluídas — nenhuma regra de jogo vive aqui.
+   Fundo próprio: a tela herda --bq5-bg; para um fundo dedicado por
+   tema, sobrescreva --profile-hero-bg no bloco [data-bq5-theme="..."]
+   (mesmo mecanismo de troca do M16; nenhum JS novo é necessário).
+   ============================================================ */
+.bq5-profile { gap: var(--bq5-sp-4); }
+.bq5-profile__head { display: flex; align-items: center; gap: var(--bq5-sp-3); }
+.bq5-profile__title { font-size: var(--bq5-fs-xl); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+
+/* ---------- cartão herói ---------- */
+.bq5-profile__hero {
+  /* Fix cp-52: 3 colunas proprias (retrato | identidade | mascote). O mascote saiu
+     de dentro do wrapper do retrato: nao divide mais caixa com o personagem nem
+     com o lapis (que agora ancora so no retrato). */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "portrait identity mascot";
+  align-items: center; column-gap: var(--bq5-sp-4);
+  padding: var(--bq5-sp-4);
+  border: 1px solid var(--bq5-border);
+  border-radius: var(--bq5-r-md);
+  background:
+    radial-gradient(130% 150% at 88% -20%, var(--bq5-profile-tint), transparent 55%),
+    linear-gradient(160deg, var(--bq5-surface-2), var(--bq5-surface-1));
+  box-shadow: inset 0 1px 0 var(--bq5-sheen);
+}
+.bq5-profile__portrait { grid-area: portrait; position: relative; width: var(--bq5-profile-hero-art); height: var(--bq5-profile-hero-art); }
+.bq5-profile__portrait > .bq5-profile__portrait-art {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  border: 2px solid var(--bq5-primary);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+  overflow: hidden;
+}
+.bq5-profile__portrait-art img { width: 100%; height: 100%; object-fit: contain; }
+/* mascote: espaco proprio (moldura igual a do personagem), lado direito do cartao */
+.bq5-profile__hero > .bq5-profile__mascot {
+  grid-area: mascot; position: static;
+  width: var(--bq5-profile-hero-mascot); align-self: center; justify-self: end;
+}
+.bq5-profile__mascot .bq5-companion__frame {
+  width: var(--bq5-profile-hero-mascot);
+  height: var(--bq5-profile-hero-mascot);
+  border: 2px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+}
+.bq5-profile__identity { grid-area: identity; display: grid; gap: var(--bq5-sp-2); min-width: 0; }
+.bq5-profile__name {
+  margin: 0; font-size: var(--bq5-fs-xl); font-weight: 800;
+  letter-spacing: -0.01em; overflow-wrap: anywhere;
+}
+.bq5-profile__rank {
+  justify-self: start; margin: 0;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--bq5-primary);
+  border-radius: var(--bq5-r-pill);
+  color: var(--bq5-primary);
+  font-size: var(--bq5-fs-xs); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.bq5-profile__hero-actions { display: flex; gap: var(--bq5-sp-2); flex-wrap: wrap; }
+
+/* ---------- editor de identidade (recolhido) ---------- */
+.bq5-profile__editor { display: grid; gap: var(--bq5-sp-2); }
+.bq5-profile__hint { margin: 0; font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }
+
+/* ---------- cartões de conteúdo ---------- */
+.bq5-profile__card {
+  display: grid; gap: var(--bq5-sp-3);
+  padding: var(--bq5-sp-3) var(--bq5-sp-4);
+  border: 1px solid var(--bq5-border);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-surface-1);
+}
+.bq5-profile__card--tools { gap: var(--bq5-sp-2); }
+.bq5-profile__card-title {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin: 0; font-size: var(--bq5-fs-sm); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--bq5-primary);
+}
+.bq5-profile__card-title::before {
+  content: ""; width: 0.3rem; height: 1.05em;
+  border-radius: 2px; background: var(--bq5-primary);
+}
+
+/* trilha de estatísticas (rótulo à esquerda, valor à direita) */
+.bq5-profile__stats { margin: 0; display: grid; }
+.bq5-profile__stat {
+  display: flex; align-items: baseline; gap: var(--bq5-sp-2);
+  padding: 0.4rem 0;
+}
+.bq5-profile__stat + .bq5-profile__stat { border-top: 1px solid var(--bq5-border-soft); }
+.bq5-profile__stat dt { font-size: var(--bq5-fs-sm); color: var(--bq5-text-secondary); }
+.bq5-profile__stat dd { margin: 0 0 0 auto; font-weight: 800; font-size: var(--bq5-fs-md); }
+
+/* histórico das últimas partidas */
+.bq5-profile__history { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--bq5-sp-2); }
+.bq5-profile__match {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "meta score" "meter meter";
+  align-items: center; gap: 0.3rem var(--bq5-sp-2);
+  padding: var(--bq5-sp-2) var(--bq5-sp-3);
+  border: 1px solid var(--bq5-border-soft);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+}
+.bq5-profile__match-meta { grid-area: meta; font-size: var(--bq5-fs-sm); }
+.bq5-profile__match-meta b { color: var(--bq5-text-primary); }
+.bq5-profile__match-score { grid-area: score; font-weight: 800; }
+.bq5-profile__match-side { display: flex; align-items: center; gap: 0.4rem; justify-content: flex-end; }
+.bq5-profile__meter {
+  grid-area: meter; display: block; height: 0.4rem;
+  border-radius: var(--bq5-r-pill);
+  background: var(--bq5-profile-shade);
+  overflow: hidden;
+}
+.bq5-profile__meter-fill {
+  display: block; width: 100%; height: 100%;
+  border-radius: inherit;
+  background: var(--bq5-primary);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+}
+.bq5-profile__empty { margin: 0; font-size: var(--bq5-fs-sm); color: var(--bq5-text-secondary); }
+
+/* seleção de personagem e mascote (mosaicos com arte) */
+.bq5-profile__loadout { display: grid; gap: var(--bq5-sp-3); }
+.bq5-profile__pickgroup { display: grid; gap: var(--bq5-sp-2); }
+.bq5-profile__subtitle { margin: 0; font-size: var(--bq5-fs-sm); font-weight: 700; color: var(--bq5-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+.bq5-profile__picks { display: flex; gap: var(--bq5-sp-2); flex-wrap: wrap; }
+.bq5-profile__tile {
+  display: grid; justify-items: center; gap: 0.4rem;
+  width: 6.75rem; padding: var(--bq5-sp-2);
+  border: 1px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+  color: inherit; font: inherit; cursor: pointer;
+}
+.bq5-profile__tile:hover { border-color: var(--bq5-primary); }
+.bq5-profile__tile:focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
+.bq5-profile__tile[aria-pressed="true"] {
+  border-color: var(--bq5-primary);
+  box-shadow: 0 0 0 1px var(--bq5-primary), 0 0 14px var(--bq5-profile-tint);
+}
+.bq5-profile__tile-art {
+  display: flex; align-items: center; justify-content: center;
+  width: 4rem; height: 4rem;
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+  overflow: hidden;
+}
+.bq5-profile__tile-art img { width: 100%; height: 100%; object-fit: contain; }
+.bq5-profile__tile-name { font-size: var(--bq5-fs-xs); text-align: center; line-height: 1.2; }
+
+/* controles compartilhados (editor, importar) */
+.bq5-profile__label { font-size: var(--bq5-fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bq5-text-secondary); }
+.bq5-profile__row { display: flex; gap: var(--bq5-sp-2); align-items: center; flex-wrap: wrap; }
+.bq5-profile__input {
+  flex: 1; min-width: 10rem;
+  padding: var(--bq5-sp-2) var(--bq5-sp-3);
+  background: transparent; color: inherit;
+  border: 1px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-md);
+  font: inherit;
+}
+.bq5-profile__input:focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
+.bq5-profile__import { display: grid; gap: var(--bq5-sp-2); }
+.bq5-profile__textarea {
+  width: 100%; resize: vertical;
+  padding: var(--bq5-sp-2) var(--bq5-sp-3);
+  background: transparent; color: inherit;
+  border: 1px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-md);
+  font-family: var(--bq5-font-mono); font-size: var(--bq5-fs-xs);
+}
+.bq5-profile__status { margin: 0; font-size: var(--bq5-fs-sm); }
+.bq5-profile__status[data-kind="success"] { color: var(--bq5-primary); }
+.bq5-profile__status[data-kind="error"] { color: var(--bq5-error); }
+
+@media (max-width: 26rem) {
+  /* estreito: retrato e mascote lado a lado na 1a linha, identidade abaixo */
+  .bq5-profile__hero {
+    --bq5-profile-hero-art: 5.5rem; --bq5-profile-hero-mascot: 4rem;
+    grid-template-columns: 1fr 1fr; column-gap: var(--bq5-sp-3);
+    grid-template-areas: "portrait mascot" "identity identity";
+    row-gap: var(--bq5-sp-3); text-align: center;
+  }
+  .bq5-profile__portrait { justify-self: end; }
+  .bq5-profile__hero > .bq5-profile__mascot { justify-self: start; align-self: end; }
+  .bq5-profile__identity { justify-items: center; }
+}
+
+/* ---------- alpha #10: lápis de edição, pop-ups e histórico ampliado ---------- */
+/* Lápis no canto superior da borda do retrato do personagem. */
+.bq5-profile__edit-pin {
+  position: absolute; top: -0.4rem; right: -0.4rem; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  /* Alpha #10.1: bolinha bem menor (o min-height global dos botões era o vilão). */
+  width: 1.35rem; height: 1.35rem; min-height: 0; padding: 0;
+  border-radius: var(--bq5-r-pill);
+  font-size: var(--bq5-fs-xs); line-height: 1;
+}
+
+/* Pop-ups dentro da tela de perfil: o restante esmaece enquanto estão abertos. */
+.bq5-profile > * { transition: opacity var(--bq5-dur) var(--bq5-ease); }
+.bq5-profile--popup-open > :not(.bq5-profile__popup) {
+  opacity: 0.18;
+  pointer-events: none;
+}
+.bq5-profile__popup {
+  position: fixed; inset: 0; z-index: 45;
+  display: grid; place-items: center;
+  padding: var(--bq5-sp-4);
+  animation: bq5-fade-in var(--bq5-dur) var(--bq5-ease);
+}
+.bq5-profile__popup-backdrop {
+  position: absolute; inset: 0;
+  background: var(--bq5-overlay);
+}
+.bq5-profile__popup-panel {
+  position: relative;
+  width: min(100%, 26rem);
+  max-height: calc(100vh - var(--bq5-sp-4) - var(--bq5-sp-4));
+  max-height: calc(100dvh - var(--bq5-sp-4) - var(--bq5-sp-4));
+  overflow-y: auto; overscroll-behavior: contain;
+  display: grid; gap: var(--bq5-sp-3);
+  background: var(--bq5-surface-1);
+  border: 1px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-lg);
+  padding: var(--bq5-sp-5);
+  box-shadow: var(--bq5-shadow-2);
+  animation: bq5-pop var(--bq5-dur-slow) var(--bq5-ease);
+}
+.bq5-profile__popup-title {
+  margin: 0; font-size: var(--bq5-fs-lg); font-weight: 800;
+  color: var(--bq5-primary);
+}
+
+/* Botão "+" no canto inferior do cartão "Últimas partidas". */
+.bq5-profile__more {
+  justify-self: end; align-self: center;
+  min-width: 2.5rem;
+  font-size: var(--bq5-fs-lg); font-weight: 800; line-height: 1;
+}
+
+/* Entradas de histórico clicáveis (viram <button> a partir da alpha #10). */
+button.bq5-profile__match {
+  width: 100%; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+}
+button.bq5-profile__match:hover { border-color: var(--bq5-primary); }
+button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
+
+/* Selo de desfecho (vitória/derrota/empate) nas entradas do histórico. */
+.bq5-profile__badge {
+  justify-self: start;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--bq5-border-strong);
+  border-radius: var(--bq5-r-pill);
+  font-size: var(--bq5-fs-xs); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--bq5-text-secondary);
+}
+.bq5-profile__badge[data-outcome="win"] {
+  border-color: var(--bq5-success);
+  background: var(--bq5-success-bg);
+  color: var(--bq5-success);
+}
+.bq5-profile__badge[data-outcome="loss"] {
+  border-color: var(--bq5-error);
+  background: var(--bq5-error-bg);
+  color: var(--bq5-error);
+}
+
+/* Destaques "tema em que mais errou/acertou" + lista por tema. */
+.bq5-profile__theme-highlights {
+  display: grid; gap: var(--bq5-sp-2);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.bq5-profile__highlight {
+  display: grid; gap: 0.15rem;
+  padding: var(--bq5-sp-3);
+  border: 1px solid var(--bq5-border-soft);
+  border-radius: var(--bq5-r-md);
+  background: var(--bq5-profile-shade);
+}
+.bq5-profile__highlight-label {
+  font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.bq5-profile__highlight-value { font-size: var(--bq5-fs-md); font-weight: 800; }
+.bq5-profile__highlight-note { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }

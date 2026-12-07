@@ -38,7 +38,6 @@
   var PROTOCOL = 1;
   var MP_SCREENS = ['mp-mode', 'mp-setup', 'mp-theme', 'mp-wait', 'mp-play',
     'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg'];
-  var HIDE_BACK = ['mp-theme', 'mp-wait', 'mp-play', 'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg'];
   var NICK_KEY = 'bq5_mp_nickname';
   var DEFAULT_NAME = 'Explorador';
   var OPTION_LABELS = ['A', 'B', 'C', 'D'];
@@ -1550,7 +1549,6 @@
     if (!detail) return;
     var to = detail.to, from = detail.from;
     if (from === 'mp-setup' && to !== 'mp-setup') stopQrScanner(false);
-    if (HIDE_BACK.indexOf(to) !== -1) ui().hidden('#bq5-back', true);
     if (from === 'results') dropReplay();
     if (S.phase === 'idle' && !S.transport && !S.link) return;
     if (to === 'results') return;

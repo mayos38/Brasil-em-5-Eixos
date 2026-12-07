@@ -526,7 +526,6 @@
     S.selected = null;
     S.lastOutcome = null;
     var opened = api.showScreen('boss', { history: false, clearHistory: true });
-    api.hidden('#bq5-back', true);
     if (!opened || opened.ok === false) { c.abortFight(); S.inFight = false; return opened || { ok: false, code: 'SCREEN_FAILED' }; }
     renderBoss(res.fight);
     startTimer();
@@ -733,11 +732,15 @@
     if (fb) {
       fb.hidden = false;
       fb.setAttribute('data-kind', res.timedOut ? 'timeout' : (res.correct ? 'correct' : 'wrong'));
+      fb.setAttribute('data-crit', res.critToBoss || res.critToPlayer ? 'true' : 'false');
     }
-    api.text('#boss-feedback-title', res.timedOut ? 'Tempo esgotado!' : (res.correct ? 'Acerto!' : 'Errou.'));
+    var title = res.timedOut ? 'Tempo esgotado!' : (res.correct ? 'Acerto!' : 'Errou.');
+    if (res.critToBoss) title = 'Acerto crítico!';
+    else if (res.critToPlayer) title += ' Dano crítico!';
+    api.text('#boss-feedback-title', title);
     var line = res.correct
-      ? 'Você causou ' + Math.round(res.dealtToBoss) + ' de dano ao chefe. Sequência: ' + res.strike + '.'
-      : 'Você perdeu ' + Math.round(res.dealtToPlayer) + ' de HP. A sequência foi zerada.';
+      ? 'Você causou ' + Math.round(res.dealtToBoss) + ' de dano ao chefe' + (res.critToBoss ? ' (crítico, 1,5x)' : '') + '. Sequência: ' + res.strike + '.'
+      : 'Você perdeu ' + Math.round(res.dealtToPlayer) + ' de HP' + (res.critToPlayer ? ' (crítico, 1,5x)' : '') + '. A sequência foi zerada.';
     if (q && !res.correct) line += ' Resposta correta: ' + q.o[q.a] + '.';
     if (q && q.e) line += ' ' + q.e;
     api.text('#boss-feedback-text', line);

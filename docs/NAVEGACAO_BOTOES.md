@@ -6,7 +6,7 @@ Criado na Alpha #8, junto com a remoção da faixa global do topo. Este guia diz
 
 | Função | Onde | Elemento / classe | `data-action` | Como aparece |
 |---|---|---|---|---|
-| Voltar (global) | canto superior esquerdo, fora do menu | `#bq5-back` · `.bq5-topbar__back` (dentro de `#bq5-topbar`) | `back` | Glifo de texto `←` |
+| Voltar (por tela) | cabeçalho das telas que oferecem retorno | botão `.bq5-btn.bq5-btn--ghost.bq5-btn--sm` no `<header>` da tela | `back` | Texto `← Voltar` |
 | Região anterior / próxima | foco de uma região da campanha | `#campaign-region-prev` / `#campaign-region-next` · `.bq5-btn.bq5-btn--ghost.bq5-cmap__arrow` | `campaign-region-prev` / `campaign-region-next` | Glifos `‹` e `›` |
 | Voltar ao mapa do Brasil | barra pequena no topo da campanha | `#campaign-back-map` · `.bq5-btn--ghost.bq5-btn--sm` | `campaign-map-back` | Texto com `‹` |
 | Sair da campanha | idem | `#campaign-back-menu` | `campaign-back` | Texto |
@@ -15,12 +15,12 @@ Criado na Alpha #8, junto com a remoção da faixa global do topo. Este guia diz
 
 Não existe seta "avançar" global: avançar é sempre uma ação da tela (botão com texto).
 
-## 2. Como funciona o Voltar global
+## 2. Como funciona o Voltar por tela (alpha #10.1)
 
-- `ui.js` mantém a pilha de telas (`history`). `updateBackButton()` mostra o `#bq5-back` (atributo `hidden`) quando há histórico ou a tela atual não é o menu; `goBack()` desempilha.
-- Algumas telas escondem o botão de propósito: partida e desafio (`play.js`, `campaign.js`) e telas de duelo (`HIDE_BACK` em `multiplayer/local.js`). Para esconder em uma tela nova use `ui().hidden('#bq5-back', true)`; **não** remova o elemento.
-- Sem o botão visível, `#bq5-topbar` fica só com a área segura do topo (`env(safe-area-inset-top)`), isto é, não ocupa linha nenhuma.
-- Regra de acessibilidade: o botão continua sendo um `<button>` com `aria-label="Voltar"`. A arte é só aparência; o nome acessível não pode ficar na imagem.
+- Cada tela que oferece retorno traz botão próprio no `<header>` (`data-action="back"`). `ui.js` mantém a pilha de telas (`history`) e `goBack()` desempilha.
+- A alpha #10.1 removeu a barra global (`#bq5-topbar`/`#bq5-back`) e as chamadas `hidden('#bq5-back')` que ficaram mortas em `play.js`, `campaign.js` e `local.js`. Partida, chefe e duelos seguem sem botão Voltar.
+- Os botões de cabeçalho usam `.bq5-btn--ghost.bq5-btn--sm`; o CSS os alinha à esquerda via `.bq5-screen__head > .bq5-btn { justify-self: start; }`.
+- Regra de acessibilidade: Voltar continua sendo um `<button>`; se a arte trocar o glifo por sprite, o nome acessível não pode ficar só na imagem.
 
 ## 3. Ganchos de CSS (o que mexer)
 
@@ -35,8 +35,8 @@ Exemplo mínimo (cor e tamanho, sem imagens):
 
 ```css
 :root { --bq5-nav-size: 3rem; }
-.bq5-topbar__back { background: var(--bq5-surface-1); border: 2px solid var(--bq5-border-strong); }
-.bq5-topbar__back:active { transform: translateY(2px); }
+.bq5-screen__head > .bq5-btn { background: var(--bq5-surface-1); border: 2px solid var(--bq5-border-strong); }
+.bq5-screen__head > .bq5-btn:active { transform: translateY(2px); }
 ```
 
 ## 4. Trocar o glifo por pixel art
@@ -48,8 +48,8 @@ Os glifos `←`, `‹`, `›` são texto. Para usar um sprite sem mexer no HTML:
 1. Esconda o texto e desenhe o sprite como `::before` com `image-rendering: pixelated`:
 
 ```css
-.bq5-topbar__back { font-size: 0; }                /* o texto some, o aria-label permanece */
-.bq5-topbar__back::before {
+.bq5-screen__head > .bq5-btn { font-size: 0; }
+.bq5-screen__head > .bq5-btn::before {
   content: "";
   width: calc(var(--bq5-px, 2px) * 16);            /* sprite 16×16 */
   height: calc(var(--bq5-px, 2px) * 16);

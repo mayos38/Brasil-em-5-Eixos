@@ -418,8 +418,6 @@
     if (!snapshot || snapshot.finished) return { ok: false, code: 'NO_ACTIVE_GAME' };
     var opened = ui().showScreen('play', { history: false, clearHistory: true });
     if (!opened || opened.ok === false) return opened || { ok: false, code: 'SCREEN_FAILED' };
-    // O botão global Voltar não deve oferecer uma saída que deixe o relógio ativo.
-    ui().hidden('#bq5-back', true);
     return renderQuestion();
   }
 

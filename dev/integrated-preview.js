@@ -2,7 +2,8 @@
  * Cinco Brasis — M15 INTERMEDIÁRIO · preview integrado (DEV)
  * Arquivo : dev/integrated-preview.js   |   Carregado por: dev/integrated-preview.html
  *
- * Responsabilidade (bootstrap provisório do Módulo 15, apenas para testes):
+ * Responsabilidade (arquitetura de testes da interface real; o bootstrap oficial
+ * agora é js/main.js — este preview apenas injeta a shell e delega para BQ5.main.boot):
  *   1. Busca a interface REAL (brasil-quiz/index.html) via fetch — sem cópias;
  *   2. Injeta o conteúdo real no documento (body E links do head, ex.: Google
  *      Fonts) e executa os módulos reais na ordem declarada em index.html
@@ -195,7 +196,7 @@
     var bases = ['config', 'util', 'storage', 'bank', 'engine', 'ui'];
     for (var i = 0; i < bases.length; i++) if (!global.BQ5[bases[i]]) missing.push('BQ5.' + bases[i]);
     var screens = global.BQ5.screens || {};
-    var names = ['menu', 'setup', 'play', 'results'];
+    var names = ['menu', 'profile', 'setup', 'play', 'results'];
     for (var j = 0; j < names.length; j++) if (!screens[names[j]]) missing.push('BQ5.screens.' + names[j]);
     return missing;
   }
@@ -309,6 +310,20 @@
   function boot() {
     var missing = missingModules();
     if (missing.length) { showBootError(['módulo(s) ausente(s): ' + missing.join(', ')]); return false; }
+    // M15 FINAL: quando js/main.js está ativo no index.html, ele é carregado pela
+    // lista de scripts injetados e assume o bootstrap (autoStart é no-op aqui por causa
+    // da guarda __BQ5_IP_BOOTED__). O preview apenas passa seu contexto de caminhos;
+    // o fallback legacy abaixo permanece para cenários sem main.js (ex.: verify em cp antigo).
+    if (global.BQ5 && global.BQ5.main && typeof global.BQ5.main.boot === 'function') {
+      log('delegando ao bootstrap oficial BQ5.main.boot()…');
+      try {
+        var res = global.BQ5.main.boot({ basePath: '../brasil-quiz/', bankUrl: BANK_URL, onError: addImportControl });
+        if (!res || res.ok === false) log('main.js respondeu: ' + String((res && res.code) || '?'));
+      } catch (e) {
+        showBootError(['erro no bootstrap principal (js/main.js): ' + String((e && e.message) || e)]);
+      }
+      return true;
+    }
     bindRetry();
     // Módulo 16-V: inicia a seleção de artes uma única vez (init é idempotente).
     // Migra para js/main.js quando o M15 existir.

@@ -51,6 +51,12 @@
  *     maxStrikeMult (1,8x): strike 1→1.0, 2→1.1, 3→1.2, ≥4→1.3; carta do tema
  *     vulnerável soma +0.5 (vulnBonus). Erro/tempo esgotado: dano FIXO ao
  *     jogador (danoAoJogador[tier]) e strike zera. HP nunca fica < 0 nem > máx.
+ *   - CRÍTICOS (alpha #9), sorteados a cada resposta com gerador próprio (setCritRng):
+ *       acerto: 5% (crit.chancePct) de ser crítico; 5% (crit.vulnChancePct, valor próprio para
+ *       poder diferir) se a pergunta é do tema vulnerável ao chefe. O dano crítico é crit.mult (1,5x) do dano esperado, já com
+ *       strike, bônus vulnerável e teto aplicados.
+ *       erro/tempo esgotado em pergunta VULNERÁVEL: 5% (crit.takenChancePct) de o dano ao
+ *       jogador ser crítico (1,5x do dano fixo). Erro em pergunta comum nunca é crítico.
  *   - checkpoint por SEQUÊNCIA (§8.6): se em qualquer tentativa o chefe chegar
  *     a <= checkpointPct[tier]% do HP máximo, as tentativas seguintes da MESMA
  *     sequência começam com o chefe EXATAMENTE nesse % (não acumula); sair do
@@ -67,6 +73,7 @@
   var BQ5 = global.BQ5 = global.BQ5 || {};
   var _clock = null;
   var _rng = Math.random; // gerador aleatório injetável (testes determinísticos)
+  var _critRng = Math.random; // gerador SÓ dos críticos: não consome _rng (mãos/sorteios ficam idênticos)
   var F = null;      // luta ativa (uma por sessão)
   var _seq = null;   // estado TEMPORÁRIO da sequência de tentativas do chefe:
                      // { region, tier, checkpointHit } — NUNCA persistido (§8.6)
@@ -110,6 +117,11 @@
     if (isNum(tbl[idx]) && tbl[idx] > 0) return tbl[idx];
     return STRIKE_DEFAULTS[idx];
   }
+
+  // Críticos: chances (%) e multiplicador vêm de cfg.campaignV2.boss.crit, com padrões do GDD.
+  function critNum(key, dflt, min, max) { var v = (bossCfg().crit || {})[key]; return isNum(v) && v >= min && v <= max ? v : dflt; }
+  function critMult() { return critNum('mult', 1.5, 1, 10); }
+  function rollCrit(pct) { return pct > 0 && _critRng() * 100 < pct; }
 
   function vulnBonus() { var v = bossCfg().vulnBonus; return isNum(v) && v > 0 ? v : 0.5; }
   function maxStrikeMult() { var v = bossCfg().maxStrikeMult; return isNum(v) && v > 1 ? v : 1.8; }
@@ -469,7 +481,8 @@
   /** Responde à pergunta revelada. choice = índice da alternativa (0..3) ou -1
    * para tempo esgotado. Acerto: strike++ e dano ao chefe com multiplicador
    * (teto maxStrikeMult; +vulnBonus se carta do tema vulnerável). Erro/tempo:
-   * dano fixo ao jogador e strike zera (§8.4/§8.5). */
+   * dano fixo ao jogador e strike zera (§8.4/§8.5). Críticos (alpha #9): ver cabeçalho —
+   * res.critToBoss / res.critToPlayer indicam se o dano foi crítico (1,5x). */
   C.answer = function (choice) {
     if (!F) return { ok: false, code: 'NO_FIGHT', errors: ['nenhuma luta ativa'] };
     if (F.over) return { ok: false, code: 'OVER', errors: ['luta já decidida — use completeFight() ou retry()'] };
@@ -492,6 +505,7 @@
     var correct = !timedOut && choice === q.a;
     var b = bossCfg();
     var dealtToBoss = 0, dealtToPlayer = 0;
+    var critToBoss = false, critToPlayer = false;
 
     if (correct) {
       F.strike++;
@@ -499,7 +513,11 @@
       if (F.currentVuln) mult += vulnBonus();
       if (mult > maxStrikeMult()) mult = maxStrikeMult(); // teto 1,8x (§8.4/§8.5)
       var baseB = isNum(b.danoBaseAoChefe[F.tier]) ? b.danoBaseAoChefe[F.tier] : 100;
-      var db = F.boss.damage('boss', baseB * F.damageScale * mult);
+      var expectedB = baseB * F.damageScale * mult;
+      // Crítico: 5% (chancePct; vulnChancePct na pergunta vulnerável); 1,5x do dano esperado, depois de strike/bônus/teto.
+      critToBoss = rollCrit(critNum(F.currentVuln ? 'vulnChancePct' : 'chancePct', 5, 0, 100));
+      if (critToBoss) expectedB *= critMult();
+      var db = F.boss.damage('boss', expectedB);
       dealtToBoss = db.dealt;
       // Checkpoint da sequência (§8.6): chefe <= checkpointPct% do HP máximo.
       var threshold = Math.max(1, Math.round(F.bossFullMax * F.cpPct / 100));
@@ -507,7 +525,11 @@
     } else {
       F.strike = 0; // sequência de acertos zera com erro/tempo esgotado (§8.4)
       var baseP = isNum(b.danoAoJogador[F.tier]) ? b.danoAoJogador[F.tier] : 75;
-      var dp = F.player.damage('player', baseP * F.damageScale);
+      var expectedP = baseP * F.damageScale;
+      // Só erros em pergunta vulnerável ao chefe podem sofrer crítico (5%).
+      if (F.currentVuln) critToPlayer = rollCrit(critNum('takenChancePct', 5, 0, 100));
+      if (critToPlayer) expectedP *= critMult();
+      var dp = F.player.damage('player', expectedP);
       dealtToPlayer = dp.dealt;
     }
 
@@ -525,6 +547,7 @@
     return {
       ok: true, correct: correct, timedOut: timedOut,
       dealtToBoss: dealtToBoss, dealtToPlayer: dealtToPlayer,
+      critToBoss: critToBoss, critToPlayer: critToPlayer,
       strike: F.strike, bossHp: F.boss.get('boss'), playerHp: F.player.get('player'),
       checkpointHit: _seq ? !!_seq.checkpointHit : false, over: over,
       fight: C.fightSnapshot()
@@ -639,6 +662,14 @@
   C.setRng = function (fn) {
     if (fn !== null && typeof fn !== 'function') throw new Error('setRng: função ou null');
     _rng = fn === null ? Math.random : fn;
+    return true;
+  };
+
+  /** Injeta o gerador dos críticos (função ou null => Math.random). Separado de setRng
+   * para que sortear críticos nunca altere as mãos/cartas sorteadas. */
+  C.setCritRng = function (fn) {
+    if (fn !== null && typeof fn !== 'function') throw new Error('setCritRng: função ou null');
+    _critRng = fn === null ? Math.random : fn;
     return true;
   };
 

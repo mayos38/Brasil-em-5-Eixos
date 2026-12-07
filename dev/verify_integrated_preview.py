@@ -110,10 +110,16 @@ DOM_PATCH_JS = r"""
   document.querySelector = function (sel) { var el = origQs(sel); patch(el); return el; };
   var origCreate = document.createElement.bind(document);
   document.createElement = function (tag) { var el = origCreate(tag); patch(el); return el; };
+  // createElementNS existe em navegadores reais e é usado por renderRegionArtwork
+  // (recorte SVG da região no mapa da campanha). Sem ele, o erro seria engolido
+  // pelo try/catch do ui.emit() e #campaign-region-name ficaria vazio (F9b).
+  if (!document.createElementNS) {
+    document.createElementNS = function (ns, tag) { var el = origCreate(tag); patch(el); return el; };
+  }
   // seções reconhecidas por BQ5.ui.showScreen() no stub
   var app = document.querySelector('#bq5-app');
   if (app && app.querySelector) {
-    var names = ['boot', 'menu', 'setup', 'play', 'results', 'campaign-hub', 'campaign-map'];
+    var names = ['boot', 'menu', 'profile', 'setup', 'play', 'results', 'campaign-hub', 'campaign-map'];
     for (var i = 0; i < names.length; i++) {
       var s = app.querySelector('screen-' + names[i]);
       if (s && s.classList) s.classList.add('bq5-screen');
@@ -277,12 +283,24 @@ def run_v8():
 
     ctx = make_ctx()  # stub de DOM básico do harness (BOOT_JS)
     ctx.eval(DOM_PATCH_JS)  # completa o stub para os módulos reais de interface
+    # shim de localStorage: profile.js (M20) persiste via BQ5.storage, que usa
+    # window.localStorage; o stub do harness não traz esse objeto.
+    ctx.eval("""
+    window.localStorage = {
+      _d: {},
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
+      setItem: function (k, v) { this._d[k] = String(v); },
+      removeItem: function (k) { delete this._d[k]; }
+    };
+    """)
     # Ordem real de index.html. bootstrap_setup_play.js NÃO entra aqui: ele é um
     # adaptador fake BQ5.ui das suítes M9/M10 e sobrescreveria a UI real que esta
     # seção valida (o bug antigo era carregá-lo ANTES do config, sem BQ5.config).
     modules = [
         "brasil-quiz/js/config.js", "brasil-quiz/js/util.js", "brasil-quiz/js/storage.js",
         "brasil-quiz/js/bank.js", "brasil-quiz/js/engine.js", "brasil-quiz/js/ui.js",
+        "brasil-quiz/js/profile.js",                  # M20 (API de perfil) — declarada em index.html
+        "brasil-quiz/js/screens/profile.js",          # M20 (tela de perfil)
         "brasil-quiz/js/screens/menu.js", "brasil-quiz/js/screens/setup.js",
         "brasil-quiz/js/screens/play.js", "brasil-quiz/js/screens/results.js",
         "brasil-quiz/js/campaign.js",                # M12 (domínio) — declarado em index.html
@@ -312,6 +330,9 @@ def run_v8():
     results = json.loads(ctx.eval("JSON.stringify(__tests)"))
     for name, ok, err in results:
         print(("  PASS " if ok else "  FAIL ") + name + ("" if ok else ("   -> " + str(err))))
+        # Integridade do RESUMO: falhas da seção B também contam para o exit code
+        # (antes só A/C entravam em RESULTS e uma falha em B passava despercebida).
+        RESULTS.append((name, bool(ok), str(err) if not ok else ""))
     return sum(1 for _, ok, _ in results if ok), len(results)
 
 # ---------------------------------------------------------------- C) HTTP local

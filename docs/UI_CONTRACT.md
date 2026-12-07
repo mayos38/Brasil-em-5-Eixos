@@ -28,6 +28,9 @@ Cada tela é uma `<section class="bq5-screen" data-screen="...">`. Apenas uma te
 |---|---|---:|---|
 | `boot` | `screen-boot` | 15 | Inicialização; `data-state="loading"` ou `data-state="error"`. |
 | `menu` | `screen-menu` | 8 | Menu, recorde solo e quantidade carregada no banco. |
+| `profile` | `screen-profile` | 20 | Perfil local: apelido, avatar/mascote (M16) e exportar/importar. Alpha #10: pop-ups de identidade, estatísticas por tema e acesso ao histórico completo. |
+| `profile-history` | `screen-profile-history` | 20 | Alpha #10: histórico completo de partidas (até 60), com entrada clicável para os detalhes. |
+| `match-detail` | `screen-match-detail` | 20 | Alpha #10: estatísticas de uma partida específica do histórico, com botão de voltar ao perfil. |
 | `setup` | `screen-setup` | 9 | Configuração da partida; somente solo individual está habilitado nesta versão. |
 | `play` | `screen-play` | 10 | Partida solo nesta versão; demais modos dependem de seus módulos futuros. |
 | `handoff` | `screen-handoff` | 13 | Troca de aparelho entre jogadores no grupo local. |
@@ -49,7 +52,7 @@ Cada tela é uma `<section class="bq5-screen" data-screen="...">`. Apenas uma te
 
 - `#bq5-app[data-screen]` reflete a tela ativa.
 - Ao trocar de tela, ocultar a anterior e revelar a nova sem deixar duas telas visíveis simultaneamente.
-- Atualizar `#bq5-back` conforme a navegação permitir retorno.
+- Alpha #10.1: não há mais botão global de voltar; cada tela que oferece retorno traz o próprio botão no cabeçalho (`data-action="back"`, ação registrada em ui.js).
 - Mover o foco para o `h1` da tela aberta. Se não for adequado, focar `#bq5-main` (`tabindex="-1"`). Títulos focados programaticamente devem receber `tabindex="-1"`; nunca usar `tabindex` positivo.
 - `bq5-is-entering` é opcional e só deve ser aplicado se a preferência de movimento permitir.
 - `screen-boot` começa visível e com `data-state="loading"`.
@@ -70,12 +73,13 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 
 | Ação | Uso esperado |
 |---|---|
-| `back` | Voltar conforme a pilha/estado de navegação. |
+| `back` | Voltar (botão no cabeçalho das telas que oferecem retorno); desempilha a pilha via `ui.back()`. |
 | `retry-boot` | Tentar novamente o carregamento inicial. |
 | `go-solo` | Abrir configuração solo. |
 | `go-campaign` | Abrir a campanha. |
+| `go-blitz` | Placeholder do Blitz (Módulo 17): publica `intent:blitz`; sem assinante, o aviso padrão de "em breve". O botão `#menu-item-blitz` começa oculto e é revelado de forma permanente após os 5 chefes das regiões de `config.campaignStages` derrotados no tier `normal` da campanha v2 (flag `bq5_blitz_unlocked`, persistida via `BQ5.storage`). Exibe a marca discreta "Em breve" (`.bq5-menu__note`). |
 | `campaign-tier` | Escolher a dificuldade da campanha pelo `data-value` (`edu`, `normal`, `dificil`, `geografo`). |
-| `go-local` | Abrir configuração para grupo no mesmo aparelho. |
+| `go-local` | Abrir configuração para grupo no mesmo aparelho. Botão mantido oculto (`hidden`) no menu; a ordem dos modos visíveis é Campanha, Solo, Blitz (placeholder), Multiplayer 1x1 — nenhum item é destacado por posição. |
 | `go-multiplayer` | Abrir o Multiplayer 1x1 (publica `intent:multiplayer`; substitui `go-lan`). |
 | `mp-pick-mode` | Escolher o modo do duelo pelo `data-value` (`classic` | `alternative`; este último desabilitado). |
 | `mp-role` | Escolher `host` (criar sala) ou `join` (entrar em sala) na criação da partida. |
@@ -120,10 +124,27 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `lan-start` | Iniciar partida LAN quando as condições forem satisfeitas. |
 | `modal-cancel` | Fechar/cancelar o diálogo ativo. |
 | `modal-confirm` | Confirmar a ação apresentada no diálogo ativo. |
-| `open-profile` | Abrir o resumo do perfil local, recorde e progresso disponível. |
+| `open-profile` | Abrir a tela de perfil local (`screen-profile`, Módulo 20). |
 | `open-options` | Abrir opções de interface; a redução de animações vale somente na sessão. |
 | `open-customization` | Exibir o estado da personalização futura, sem fingir que ela já está disponível. |
 | `toggle-motion` | Alternar a redução de animações na sessão atual. |
+| `toggle-audio` | Módulo 21: alternar música/efeitos sonoros via `BQ5.audio.toggleMuted()`; a preferência é persistida no dispositivo (`bq5_audio_prefs_v1`). |
+| `profile-back` | Voltar do perfil ao menu principal. |
+| `profile-edit-name` | Alpha #10: lápis (`#profile-edit-pin`) no canto superior da borda do retrato; alterna o pop-up de edição de apelido (`#profile-popup-name`). |
+| `profile-save-name` | Salvar o apelido digitado em `#profile-name-input` via `BQ5.profile.setName()` e fechar o pop-up. |
+| `profile-achievements` | Placeholder oficial: avisa "Em breve — conquistas e marcos chegam no Módulo 19" (sem dados, sem tela). |
+| `profile-pick-character` | Selecionar avatar; o id vem de `data-value` e é validado pelo catálogo do M16. |
+| `profile-pick-mascot` | Selecionar mascote; o id vem de `data-value` e é validado pelo catálogo do M16. |
+| `profile-export` | Gerar o texto JSON do perfil (`BQ5.profile.exportProfile()`) e copiar; sem Clipboard API, exibe modal com o texto. |
+| `profile-import-toggle` | Mostrar/ocultar a área de importação (`#profile-import-area`). |
+| `profile-import-confirm` | Importar o texto colado via `BQ5.profile.importProfile()`; falhas mostram o código no status. |
+| `profile-import-cancel` | Fechar a área de importação sem aplicar nada. |
+| `profile-loadout-open` | Alpha #10: botão pequeno "Personagem e mascote" no topo do perfil; abre o pop-up com as duas listas (avatar e mascote), esmaecendo o resto da tela. |
+| `profile-popup-close` | Alpha #10: fecha o pop-up ativo (`#profile-popup`) e devolve a tela de perfil à intensidade normal. |
+| `profile-history-open` | Alpha #10: botão "+" no canto inferior do cartão "Últimas partidas"; abre a tela completa do histórico. |
+| `profile-history-back` | Alpha #10: voltar da tela de histórico completo (`screen-profile-history`) ao perfil. |
+| `profile-match-open` | Alpha #10: entrada clicável do histórico; o índice da partida vem de `data-value` e abre `screen-match-detail`. |
+| `profile-match-back` | Alpha #10: voltar do detalhe da partida (`screen-match-detail`) ao perfil. |
 | `boss-card` | joga uma carta da mão no duelo do chefe |
 | `boss-confirm` | confirma a jogada contra o chefe |
 | `boss-retry` | recomeça o duelo após derrota |
@@ -157,7 +178,7 @@ Os IDs abaixo integram o contrato e devem permanecer únicos no documento. `moda
 
 ### Casca da aplicação
 
-`bq5-app`, `bq5-topbar`, `bq5-back`, `bq5-main`, `bq5-modal-root`, `bq5-toast-root`.
+`bq5-app`, `bq5-main`, `bq5-modal-root`, `bq5-toast-root`. (Alpha #10.1: a barra global do topo e seu botão de voltar foram removidos; o voltar vive no cabeçalho de cada tela.)
 
 ### Boot
 
@@ -167,11 +188,19 @@ Os IDs abaixo integram o contrato e devem permanecer únicos no documento. `moda
 
 `screen-menu`, `menu-title`, `menu-record`, `menu-best-solo`.
 
+### Perfil (Módulo 20)
+
+`screen-profile`, `profile-hero-name`, `profile-hero-rank`, `profile-editor`, `profile-name-input`, `profile-stats-title`, `profile-stat-best`, `profile-stat-regions`, `profile-stat-matches`, `profile-stat-pct`, `profile-history-title`, `profile-history-list`, `profile-history-empty`, `profile-loadout-title`, `profile-avatar-title`, `profile-avatar-list`, `profile-mascot-title`, `profile-mascot-list`, `profile-transfer-title`, `profile-import-area`, `profile-import-text`, `profile-status`. A tela é um cartão de jogador: o herói mostra o retrato do personagem (slot `data-bq5-art-slot="character"`) e o emblema do mascote (slot existente `data-bq5-art-slot="mascot"`), preenchidos por `BQ5.art.apply()`; as listas de avatar/mascote são mosaicos com miniatura gerados por `js/screens/profile.js` a partir de `BQ5.art.list()`/`BQ5.art.render()`. A "Trilha do explorador" lê apenas APIs oficiais: recorde solo (`storage.getJSON(config.storageKeys.bestSolo)`), regiões concluídas (`config.campaignStages` + `storage.getProgress()`) e histórico (`BQ5.screens.results.getHistory()`); a posição em `#profile-hero-rank` é cosmética (Explorador → Viajante → Cartógrafo → Mestre Cartógrafo, derivada das regiões concluídas) e nenhuma regra de jogo vive na tela. As barras de aproveitamento usam a convenção `--p` do restante da interface. O fundo da tela é trocável pelos mesmos mecanismos do M16 (temas via `data-bq5-theme` no `<html>`); nenhum JS adicional é necessário para trocar o fundo.
+
+Alpha #10 (2026-12): identidade em pop-up + estatísticas por tema + histórico completo. Novos IDs do perfil: `profile-edit-pin` (lápis sobre a borda do retrato), `profile-popup`, `profile-popup-loadout`, `profile-popup-name`, `profile-editor-title`, `profile-theme-title`, `profile-stat-worst-theme`, `profile-stat-worst-note`, `profile-stat-best-theme`, `profile-stat-best-note`, `profile-theme-list`, `profile-theme-empty` e `profile-history-more` (botão "+" sob as últimas partidas). Com um pop-up aberto, a raiz da tela recebe a classe dinâmica bq5-profile--popup-open (definida no CSS) e o restante esmaece. O cartão "Estatísticas por tema" agrega apenas dados já gravados no histórico (`performance` por eixo): destaque de maior erro (nº bruto), maior acerto (bruto + % + dificuldade predominante via `config.tierLabels`) e uma linha por eixo. Cada entrada do histórico vira botão: solo mostra só pontuação, campanha mostra acertos/total e duelos com desfecho oficial ganham selo `data-outcome` (win/loss/draw). Telas novas: `screen-profile-history` (`profile-full-title`, `profile-full-history-list`, `profile-full-empty`) e `screen-match-detail` (`profile-md-title`, `profile-md-context`, `profile-md-score-title`, `profile-md-score`, `profile-md-right`, `profile-md-wrong`, `profile-md-pct`, `profile-md-perf-title`, `profile-md-performance`, `profile-md-empty`). Nenhuma regra de jogo nova: vitória/derrota só aparece quando o desfecho oficial existe no registro.
+
 Alpha #4 (2026-11): a contagem do banco de questões saiu do menu principal; ela continua disponível pela API real do banco e no resumo do perfil. Nunca escrever a quantidade literal como regra permanente.
 
-Identidade inicial e progresso local: `menu-player-name`, `menu-player-rank`, `menu-progress-text`, `menu-progress-count`, `menu-progress-bar`. O nome inicial **Explorador** é provisório: os módulos-base ainda não oferecem API de perfil/nome editável. A contagem de regiões concluídas vem de `storage.getProgress()` e a barra só é atualizada quando `config.campaignStages` está disponível.
+Identidade inicial local: `menu-player-name`. Alpha #10.1: a frase sob o nome e o bloco de regiões concluídas (texto, contador e barra de progresso) saíram do menu — essa informação vive só no perfil; as escritas do menu.js nesses IDs antigos são no-ops inofensivos. Placeholder do Blitz (M17): `menu-item-blitz`, oculto por padrão (`hidden`) até o desbloqueio permanente descrito na ação `go-blitz`. O nome exibido vem do perfil local (`BQ5.profile.get().name`, Módulo 20) e cai no padrão **Explorador** enquanto o apelido não for editado. Alpha #10.1: `js/screens/menu.js` ainda lê `storage.getProgress()`, mas as escritas nos IDs removidos do menu são no-ops inofensivos.
 
-Ferramentas do menu: `open-profile` abre um resumo; `open-options` abre `tpl-menu-options`; `open-customization` informa que a personalização está planejada. Não inventar persistência de preferências nem gravar diretamente no `localStorage`. O controle de movimento reduzido altera somente `#bq5-app[data-motion="reduced"]` durante a sessão.
+Ferramentas do menu: `open-profile` navega para `screen-profile` (Módulo 20); `open-options` abre `tpl-menu-options`; `open-customization` informa que a personalização está planejada. Não inventar persistência de preferências nem gravar diretamente no `localStorage`. O controle de movimento reduzido altera somente `#bq5-app[data-motion="reduced"]` durante a sessão.
+
+Áudio (Módulo 21): o botão `data-action="toggle-audio"` dentro de `tpl-menu-options` é a única superfície de mute do alpha. Ele lê `BQ5.audio.isMuted()` para rotular-se (`aria-pressed`) e desativa-se quando `BQ5.audio.isAvailable()` for falso. A música por tela é conduzida pelo próprio módulo a partir dos eventos `screen:change`; nenhum módulo de tela chama o áudio diretamente. Efeitos usam o evento existente `sfx:play` (cues `correct`, `wrong`, `timeout`) e, sem arquivos cadastrados em `BQ5_AUDIO_CATALOG.sfx`, permanecem silenciosos.
 
 ### Configuração
 
@@ -204,7 +233,7 @@ O histórico usa `storage.getJSON()`/`storage.setJSON()` com a chave `config.sto
 
 `screen-campaign-hub`, `campaign-hub-title`, `campaign-hub-progress-text`, `campaign-hub-done`, `campaign-hub-total`, `campaign-hub-tier`, `campaign-continue-btn`, `campaign-restart-btn`, `screen-campaign-map`, `campaign-title`, `campaign-lead`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`, `campaign-back-map`.
 
-Mapa inline (asset X1, §8 de `docs/ASSET_CATALOG.md`): cinco `<path>` clicáveis dentro de `#campaign-map-wrap` com ids `regiao-norte`, `regiao-nordeste`, `regiao-centro-oeste`, `regiao-sudeste` e `regiao-sul`.
+Mapa (Alpha #10, asset X1, §8 de `docs/ASSET_CATALOG.md`): SVG inline dentro de `#campaign-map-wrap`, com 27 paths clicaveis por estado (`class="bq5-cmap__region"`, atributos `data-regiao` e `data-estado`) e ids: `mapa-norte-ac`; `mapa-norte-am`; `mapa-norte-ap`; `mapa-norte-pa`; `mapa-norte-ro`; `mapa-norte-rr`; `mapa-norte-to`, `mapa-nordeste-al`; `mapa-nordeste-ba`; `mapa-nordeste-ce`; `mapa-nordeste-ma`; `mapa-nordeste-pb`; `mapa-nordeste-pe`; `mapa-nordeste-pi`; `mapa-nordeste-rn`; `mapa-nordeste-se`; `mapa-centro-oeste-df`; `mapa-centro-oeste-go`; `mapa-centro-oeste-ms`; `mapa-centro-oeste-mt`, `mapa-sudeste-es`; `mapa-sudeste-mg`; `mapa-sudeste-rj`; `mapa-sudeste-sp`, `mapa-sul-pr`; `mapa-sul-rs`; `mapa-sul-sc`. A arte da região em destaque vive no elemento `campaign-region-art` (seletor `#campaign-region-art`).
 
 Alpha #6 (2026-11): hub da jornada (tela `screen-campaign-hub`) + mapa com região em destaque (tela `screen-campaign-map`). O seletor de dificuldade usa os rótulos de `config.tierLabels`; a rota é construída em runtime pelo módulo 12 (tela) a partir de `BQ5.campaign.hub()`.
 
@@ -440,14 +469,14 @@ Módulos de interface ativos:
 4. `js/screens/play.js` (módulo 10) — fluxo de pergunta, seleção + confirmação, timer, progresso, pontos, revelação, timeout e abandono.
 5. `js/screens/results.js` (módulo 11) — resultado, revisão educativa, desempenho por eixo e histórico resumido.
 
-Ainda pendente, e mantida sem `<script src>` ativo até existir:
-6. `js/main.js` (módulo 15)
+Ativo desde o M15 final (alpha #11), sempre como último script do `<body>`:
+6. `js/main.js` (módulo 15) — bootstrap oficial (`BQ5.main.boot()`): valida módulos, inicializa UI/arte/áudio (guardado), carrega `data/questions.json`, exibe o menu, publica a ação `retry-boot` e mapeia o botão físico "voltar" quando empacotado via Capacitor. Auto-inicia no `DOMContentLoaded`; sem timers; listeners registrados uma única vez.
 
 Ativos (nesta ordem, após `results.js`): `js/hp.js` (módulo 18), `js/multiplayer/lan.js` (transporte WebRTC por troca de códigos), `js/multiplayer/qr.js` e `js/multiplayer/qr-reader.js` (QR suplementar: geração local e leitura por câmera/foto), `js/multiplayer/local.js` (telas e regras do duelo 1x1 clássico; assina `intent:multiplayer`), `js/multiplayer/alt.js` (modo alternativo, registrado como variante), `js/campaign.js` (domínio M12) e `js/screens/campaign.js` (tela de campanha; assina `intent:campaign`).
 
 O Módulo 8 registra intenções (`intent:solo`, `intent:campaign`, `intent:local`, `intent:lan`) no barramento da UI. O Módulo 9 assina `intent:solo` e abre a configuração; a tela de campanha (M12) assina `intent:campaign`; as demais modalidades permanecem futuras/desabilitadas. `BQ5.screens.menu.show()` continua sendo chamado pelo bootstrap do Módulo 15 após o carregamento válido do banco; M7–M11 não contornam a tela de boot nem iniciam o menu automaticamente.
 
-Não usar `async` nos scripts dependentes. Se `defer` for introduzido, validar novamente a ordem e o momento de inicialização. `../dev/ui-preview.js` é provisório de desenvolvimento e deve ser removido no Módulo 15 antes da distribuição. O carregamento de `data/questions.json` depende de HTTP local; não assumir que `fetch()` funcionará via `file://`.
+Não usar `async` nos scripts dependentes. Se `defer` for introduzido, validar novamente a ordem e o momento de inicialização. `../dev/ui-preview.js` foi DESATIVADO no M15 final (regra 9): a tag saiu do `index.html`; o arquivo permanece apenas em `dev/` para ferramentas locais. O carregamento de `data/questions.json` depende de HTTP local; não assumir que `fetch()` funcionará via `file://`. A prévia integrada (`dev/integrated-preview.*`) agora delega o bootstrap para `BQ5.main.boot()` com contexto de caminhos próprio, mantendo fallback legacy.
 
 ---
 

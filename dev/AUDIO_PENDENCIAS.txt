@@ -1,0 +1,65 @@
+AUDIO — O QUE FALTA (estado em 2026-12-06, pós checkpoint cp-48)
+================================================================================
+
+Já pronto (não precisa de você)
+--------------------------------------------------------------------------------
+assets/audio/music/musica-menu-1.ogg        174,9 s (2:55)  1,61 MB  -20,31 LUFS-I  pico -4,52 dBFS
+assets/audio/music/musica-lobby-1.ogg        56,8 s          0,51 MB  -20,35 LUFS-I  pico -3,77 dBFS
+assets/audio/music/musica-chefe-sudeste.ogg  92,3 s (1:32)  1,94 MB  -20,29 LUFS-I  pico -0,3 dBFS
+  -> as tres faixas agora estao no MESMO padrao de loudness (-20,3 LUFS-I), conforme
+     sua decisao de usar o volume do chefe como referencia para todos os arquivos.
+
+Fontes editaveis preservadas (exigencia do GDD 6/7)
+--------------------------------------------------------------------------------
+dev/audio-src/menu/musica-menu-1.{wav,mid}          master WAV 14,71 MB + MIDI (SMF1, 6 faixas)
+dev/audio-src/multiplayer/musica-lobby-1.{wav,mid}  master WAV 4,77 MB  + MIDI
+dev/audio-src/chefes/musica-chefe-sudeste.{wav,mid} master WAV 7,76 MB  + MIDI (SMF1, 4 faixas, 104 BPM)
+
+Ajustes que eu fiz nos seus arquivos (so avisando)
+--------------------------------------------------------------------------------
+1. Nomes fora da convencao do docs/ASSET_CATALOG.md (linha 23: so minusculas, numeros e
+   hifens) foram renomeados:
+     menu_tema_1_1_.ogg  -> musica-menu-1.ogg
+     Lobby_de_partida.*  -> musica-lobby-1.{ogg,mid,wav}
+     "menu tema1.wav"    -> dev/audio-src/menu/musica-menu-1.wav
+2. O lobby estava solto em dev/audio-src/menu/ e assets/ com nome antigo; movi para
+   dev/audio-src/multiplayer/ (e nao menu/) porque a faixa eh de pre-partida do
+   multiplayer, nao de menu. Se voce preferir tudo junto em menu/, eu desaco.
+3. Menu e lobby foram re-normalizados a partir dos WAVs masters (perda unica), nao por
+   cima dos OGGs que ja estavam em assets/. Os OGG antigos fora da convencao foram apagados.
+
+FALTA COM VOCE — 4 itens (responda em uma linha cada)
+--------------------------------------------------------------------------------
+[1] Origem do "remix padrao" que serviu de base para as faixas:
+    (a) starter/padrao embutido do Nightloop  -> nada a declarar, termos da ferramenta cobrem;
+    (b) loop de exemplo publicado por terceiro (ex.: os creditados a "Nene" no OpenGameArt)
+        -> preciso da licenca daquele material (GDD 6 exige verificacao individual) e
+           provavelmente uma linha de atribuição.
+[2] Nome/handle para o campo "Autoria" do catalogo (ex.: "Lucas <sobrenome>").
+[3] Licença do projeto de áudio:
+    A = todos os direitos reservados (RECOMENDADO: nada exige crédito e o jogo nao tem
+        tela de créditos hoje); B = CC BY 4.0 (obriga exibir crédito em jogo/site); C = outra.
+[4] Voce ainda tem o MIDI que voce fez ANTES do claude.ai mexer nele? Se sim, jogue em
+    dev/audio-src/menu/ e eu guardo como musica-menu-1-v1-pre-ia.mid — é a prova de autoria
+    mais forte que existe (cadeia pre-IA -> pos-IA -> final, com datas nos checkpoints).
+
+FALTA COMIGO (posso executar assim que voce destravar [3])
+--------------------------------------------------------------------------------
+[5] Gravar as linhas X2/X3/X4 no docs/ASSET_CATALOG.md (chefe sudeste, menu 1, lobby 1)
+    com SHA-256, duracao, loudness, origem e fontes editaveis.
+[6] Atualizar F6/F7 do catalogo: remover o teto de "OGG <= 1,5 MB/faixa" (sua decisao 1:
+    sem restricao de tamanho nem duracao) e trocar o status "Aguardando aquisicao ou
+    criacao — somente com licenca clara" por "Interna, autoria propria".
+[7] Escrever o GDD de audio em docs/ (secoes 4-7 que voce colou: parametros de duracao,
+    producao/ferramentas, organizacao do catalogo) e reescrever a Trilha B do plano M16.
+[8] Criar assets/audio/audio-catalog.js + js/audio.js (motor de playback/loop/crossfade) —
+    ainda nao existe codigo de audio no repo; hoje as faixas estao paradas em disco.
+[9] Decidir o ponto de loop das tres faixas quando o codigo entrar (menu 2:55, lobby 0:57,
+    chefe 1:32). O lobby com 57 s eh bem curto para repetir numa partida inteira — vale
+    estender ou aceitar o repeat.
+
+OBSERVACAO DE PRODUCAO (nao bloqueia nada)
+--------------------------------------------------------------------------------
+- Lobby 0:57 e chefe 1:32 ficam abaixo da referencia de 2-3 min do GDD 5, mas com a decisao
+  [1] isso eh apenas referencia, nao limite.
+- Chefes faltam 4 regioes (norte, nordeste, centro-oeste, sul) e blitz/multiplayer tem so o lobby.

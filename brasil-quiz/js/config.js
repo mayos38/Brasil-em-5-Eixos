@@ -84,7 +84,14 @@
         vulnChancePct: 20,     // chance POR MÃO de conter a carta do tema vulnerável (§8.3)
         strikeMults: { 1: 1.0, 2: 1.1, 3: 1.2, 4: 1.3 }, // acertos consecutivos; ≥4 = teto (§8.4)
         vulnBonus: 0.5,        // somado ao strike na carta vulnerável (§8.3/§8.5)
-        maxStrikeMult: 1.8     // teto do multiplicador resultante (strike + bônus) (§8.5)
+        maxStrikeMult: 1.8,    // teto do multiplicador resultante (strike + bônus) (§8.5)
+        // Críticos (alpha #9): sorteados a cada resposta, com gerador próprio (setCritRng).
+        crit: {
+          chancePct: 5,        // chance de o acerto numa pergunta comum ser crítico (dano ao chefe)
+          vulnChancePct: 5,    // idem, numa pergunta do tema vulnerável ao chefe
+          takenChancePct: 5,   // chance de o erro/tempo esgotado numa pergunta vulnerável ser crítico (dano ao jogador)
+          mult: 1.5            // dano crítico = mult × o dano esperado
+        }
       },
       bosses: {
         // Identidade regional do chefe — MESMA nas quatro dificuldades (§8).
@@ -98,7 +105,7 @@
     },
 
     // Chaves de persistência (localStorage)
-    storageKeys: { progress: 'bq5_prog', bestSolo: 'bq5_best_solo', campaignV2: 'bq5_campaign_v2' }
+    storageKeys: { progress: 'bq5_prog', bestSolo: 'bq5_best_solo', campaignV2: 'bq5_campaign_v2', profile: 'bq5_profile_v1' }
   };
 
   globalThis.BQ5 = globalThis.BQ5 || {};

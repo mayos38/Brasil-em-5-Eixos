@@ -11,6 +11,9 @@
   var initialized = false;
   var unsubscribers = [];
   var DEFAULT_PLAYER = 'Explorador';
+  // Parte A (M20): placeholder do Blitz (M17). Desbloqueio permanente por aparelho:
+  // o botão aparece após derrotar os 5 chefes do tier "normal" da campanha v2.
+  var BLITZ_KEY = 'bq5_blitz_unlocked';
 
   function ui() { return BQ5.ui || null; }
   function config() { return BQ5.config || {}; }
@@ -39,8 +42,11 @@
     var bankCount = BQ5.bank && typeof BQ5.bank.count === 'function' ? integer(BQ5.bank.count()) : 0;
     var bankLoaded = BQ5.bank && typeof BQ5.bank.loaded === 'function' ? BQ5.bank.loaded() : bankCount > 0;
 
+    // Parte C (M20): apelido real do perfil local, quando o módulo existir.
+    var profileApi = BQ5.profile && typeof BQ5.profile.get === 'function' ? BQ5.profile.get() : null;
+
     return {
-      playerName: DEFAULT_PLAYER,
+      playerName: profileApi && profileApi.name ? profileApi.name : DEFAULT_PLAYER,
       bestSolo: bestSolo,
       stagesDone: done,
       stagesTotal: stages.length,
@@ -48,6 +54,32 @@
       bankCount: bankCount,
       bankLoaded: !!bankLoaded
     };
+  }
+
+  // Condição de desbloqueio do Blitz: todos os chefes das regiões de
+  // config.campaignStages derrotados no tier "normal" (campanha v2).
+  function normalBossesDone() {
+    var store = storage();
+    if (!store || typeof store.getCampaignV2 !== 'function') return false;
+    var v2 = store.getCampaignV2();
+    var tier = v2 && v2.tiers ? v2.tiers.normal : null;
+    if (!tier || !tier.bosses) return false;
+    var stages = Array.isArray(config().campaignStages) ? config().campaignStages : [];
+    if (!stages.length) return false;
+    for (var i = 0; i < stages.length; i++) if (tier.bosses[stages[i]] !== true) return false;
+    return true;
+  }
+
+  function updateBlitzButton() {
+    var btn = ui().el('#menu-item-blitz');
+    if (!btn) return;
+    var store = storage();
+    var unlocked = !!(store && typeof store.getJSON === 'function' && store.getJSON(BLITZ_KEY, false));
+    if (!unlocked && normalBossesDone()) {
+      unlocked = true; // permanente: gravado uma única vez via BQ5.storage
+      if (store && typeof store.setJSON === 'function') store.setJSON(BLITZ_KEY, true);
+    }
+    btn.hidden = !unlocked;
   }
 
   function setProgressBar(data) {
@@ -80,6 +112,7 @@
       : 'Progresso da campanha ficará disponível quando os dados forem carregados.');
     /* Alpha #4: a contagem do banco saiu do menu principal (mantida na API readProfileData). */
     setProgressBar(data);
+    updateBlitzButton();
 
     return { ok: true, profile: data };
   }
@@ -93,28 +126,15 @@
     if (!handled) showNotReady(label, moduleNumber);
   }
 
+  // Parte C (M20): o botão Perfil abre a tela própria (#screen-profile).
+  // O resumo em modal foi substituído; mantém-se fallback caso a tela suma.
   function openProfile() {
-    var data = readProfileData();
-    var progressText = data.stagesTotal > 0
-      ? data.stagesDone + ' de ' + data.stagesTotal + ' regiões concluídas'
-      : 'Progresso de campanha ainda indisponível';
-    var bankText = data.bankLoaded
-      ? data.bankCount.toLocaleString('pt-BR') + ' questões carregadas'
-      : 'Banco de questões ainda não carregado';
-    var message = [
-      'Identidade: ' + data.playerName + ' (perfil local provisório).',
-      'Recorde solo: ' + data.bestSolo.toLocaleString('pt-BR') + ' pontos.',
-      'Campanha: ' + progressText + '.',
-      'Banco: ' + bankText + '.',
-      '',
-      'A edição do nome e do avatar será integrada à personalização futura.'
-    ].join('\n');
-    ui().openModal({
-      title: 'Perfil do explorador',
-      message: message,
-      confirmLabel: 'Fechar',
-      showCancel: false
-    });
+    var api = ui();
+    if (api && typeof api.showScreen === 'function') {
+      var result = api.showScreen('profile');
+      if (result && result.ok) return;
+    }
+    toast('A tela de perfil está indisponível nesta versão.', 'error');
   }
 
   function openOptions() {
@@ -126,6 +146,38 @@
       showCancel: false
     });
     updateMotionControl();
+    updateAudioControl();
+  }
+
+  // Módulo 21 (áudio): o botão de mute vive nas opções do menu principal.
+  function audio() { return BQ5.audio || null; }
+
+  function updateAudioControl() {
+    var button = ui().el('[data-action="toggle-audio"]');
+    if (!button) return;
+    var api = audio();
+    var muted = !!(api && typeof api.isMuted === 'function' && api.isMuted());
+    var available = !api || typeof api.isAvailable !== 'function' || api.isAvailable();
+    button.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    if (!available) {
+      button.textContent = 'Música e efeitos sonoros: indisponíveis neste dispositivo';
+      button.disabled = true;
+      return;
+    }
+    button.disabled = false;
+    button.textContent = 'Música e efeitos sonoros: ' + (muted ? 'desativados' : 'ativados');
+  }
+
+  function toggleAudio() {
+    var api = audio();
+    if (!api || typeof api.toggleMuted !== 'function') {
+      toast('O áudio ainda não está disponível nesta versão.', 'error');
+      return;
+    }
+    var res = api.toggleMuted();
+    updateAudioControl();
+    var muted = !!(res && res.muted);
+    ui().toast(muted ? 'Áudio desativado.' : 'Áudio ativado.', 'success');
   }
 
   function updateMotionControl() {
@@ -165,10 +217,14 @@
     unsubscribers.push(ui().onAction('go-multiplayer', function () {
       requestIntent('multiplayer', 'O multiplayer 1x1', 13);
     }));
+    unsubscribers.push(ui().onAction('go-blitz', function () {
+      requestIntent('blitz', 'O modo Blitz', 17);
+    }));
     unsubscribers.push(ui().onAction('open-profile', openProfile));
     unsubscribers.push(ui().onAction('open-options', openOptions));
     unsubscribers.push(ui().onAction('open-customization', openCustomization));
     unsubscribers.push(ui().onAction('toggle-motion', toggleMotion));
+    unsubscribers.push(ui().onAction('toggle-audio', toggleAudio));
     unsubscribers.push(ui().on('screen:change', function (detail) {
       if (detail && detail.to === 'menu') render();
     }));

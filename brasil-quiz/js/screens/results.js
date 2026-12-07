@@ -278,6 +278,12 @@
     api.hidden('#results-ranking-wrap', root.children.length === 0);
   }
 
+  // Alpha #10: no modo campanha (paradas v2 usam mode 'stage') a tela de
+  // resultados não pode mostrar as respostas — só enunciado e sua escolha.
+  function isCampaignResult() {
+    return !!(currentResult && (currentResult.mode === 'stage' || currentResult.mode === 'campaign'));
+  }
+
   function renderReview(review) {
     var api = ui();
     var root = api.el('#results-review');
@@ -286,6 +292,10 @@
     if (!review.length) {
       appendText(root, 'p', 'bq5-hint', 'A revisão detalhada não foi disponibilizada para esta partida.');
       return;
+    }
+    var hideAnswers = isCampaignResult();
+    if (hideAnswers) {
+      appendText(root, 'p', 'bq5-hint', 'No modo campanha as respostas não são exibidas.');
     }
     review.forEach(function (entry, index) {
       var fragment = api.cloneTemplate('tpl-review-item');
@@ -299,15 +309,22 @@
       var correctText = options[correctIndex] != null ? String(options[correctIndex]) : String(entry && entry.correctAnswer || 'Não informada');
       var questionText = q.txt || q.question || entry && entry.questionText || 'Questão sem enunciado disponível';
       var explanation = q.e || q.explanation || entry && entry.explanation || 'Esta questão não possui explicação cadastrada.';
-      item.setAttribute('data-ok', isCorrect(entry) ? 'true' : 'false');
+      item.setAttribute('data-ok', hideAnswers ? 'none' : (isCorrect(entry) ? 'true' : 'false'));
       var heading = item.querySelector('.bq5-review__q');
       var chosen = item.querySelector('[data-role="chosen"]');
       var correct = item.querySelector('[data-role="correct"]');
       var expl = item.querySelector('.bq5-review__expl');
       if (heading) heading.textContent = (index + 1) + '. ' + String(questionText);
       if (chosen) chosen.textContent = chosenText;
-      if (correct) correct.textContent = correctText;
-      if (expl) expl.textContent = 'Explicação: ' + String(explanation);
+      if (hideAnswers) {
+        // Oculta a linha da resposta certa e a explicação sem recalcular nada.
+        var correctLine = correct && typeof correct.parentNode === 'object' ? correct.parentNode : null;
+        if (correctLine) correctLine.hidden = true;
+        if (expl) expl.hidden = true;
+      } else {
+        if (correct) correct.textContent = correctText;
+        if (expl) expl.textContent = 'Explicação: ' + String(explanation);
+      }
       root.appendChild(fragment);
     });
   }
