@@ -17,7 +17,7 @@ O Brasil é abordado a partir de cinco eixos temáticos:
 A intenção é transformar esses conteúdos em uma experiência interativa, na qual o jogador possa testar o que sabe, reconhecer a diversidade regional do país e aprender também ao revisar as respostas e suas explicações. O jogo foi pensado como um recurso lúdico que pode apoiar atividades educativas, sem se limitar a um formato de avaliação tradicional.
 Também tem o propósito de ser um jogo divertido para aqueles que procuram algo casual, seja adquirindo conhecimentos novos, competindo ou passando o tempo.
 
-**Testar o jogo:** [Abrindo a prévia](https://mayos38.github.io/Brasil-em-5-Eixos/dev/integrated-preview.html)
+**Aperte para testar:** [Abrir o jogo](https://mayos38.github.io/Brasil-em-5-Eixos/brasil-quiz/index.html)
 
 ## Como o jogo funciona
 
@@ -39,9 +39,9 @@ Entre os recursos já implementados estão:
 
 ## Os cinco eixos e o banco de questões
 
-O banco oficial está em `brasil-quiz/data/questions.json` e em 18 de novembro de 2026, contém **508 questões** distribuídas entre os cinco eixos e quatro níveis de dificuldade.
+O banco oficial está em `brasil-quiz/data/questions.json` e em 07 de dezembro de 2026, contém **843 questões** distribuídas entre os cinco eixos e quatro níveis de dificuldade.
 
-O número de questões é consultado dinamicamente pelo próprio sistema. Portanto, 508 é a quantidade registrada nessa versão do banco, não um valor fixo usado pelas regras do jogo. O arquivo JSON é a fonte única dos enunciados e não deve ser duplicado em outros módulos.
+O número de questões é consultado dinamicamente pelo próprio sistema. Portanto, 843 é a quantidade registrada nessa versão do banco, não um valor fixo usado pelas regras do jogo. O arquivo JSON é a fonte única dos enunciados e não deve ser duplicado em outros módulos.
 
 A respeito da curadoria do banco, ela está sendo revisada por um acadêmico da área de Geografia, para a veracidade dos fatos, em especial, das dificuldade "Geógrafo"
 
@@ -77,13 +77,13 @@ O projeto não depende de um framework JavaScript ou de um processo de build par
 |M12 — Campanha|Mapa do Brasil, pontos de parada temáticos e ponto de batalhas de chefe|
 |M13 — Multiplayer|Modos de jogo pvp 1x1, modo tradicional e alternativo|
 |M14 — LAN|Parte funcional da conexão via Wi-fi/LAN|
-|M15 — Integração|Realiza a integração entre os módulos diferentes e torna o primeiro release viável|
-|M16 — Arte|Assets, interface|
+|M15 — Integração|Realiza a integração entre os módulos diferentes|
+|M16 — Arte|Assets, interface e áudio|
 |M17 — Blitz|Modo de jogo continuo de Pontos de Desafio/Batalhas contra chefes|
 |M18 — HP|módulo base para os 3 modos de jogo principais|
 |M19 — Perfil|Personalização, histórico de partidas, estatísticas|
 
-## Executar a prévia integrada
+## Como executar o jogo legalmente?
 
 Como o banco é carregado com `fetch()`, abrir os arquivos diretamente pelo endereço `file://` pode bloquear o carregamento. Para testar a prévia integrada, inicie um servidor HTTP simples na raiz do projeto:
 
@@ -94,10 +94,10 @@ python -m http.server 8000
 Em seguida, acesse no navegador:
 
 ```text
-http://localhost:8000/dev/integrated-preview.html
+http://localhost:8000/brasil-quiz/index.html
 ```
 
-Essa página é uma **prévia de desenvolvimento**, não a inicialização definitiva do produto. Ela reúne os módulos reais já disponíveis e permite testar o fluxo solo integrado que está em construção. Os módulos futuros não passam a existir automaticamente por estarem previstos na arquitetura.
+Essa página é uma **prévia em desenvolvimento**, não a inicialização definitiva do produto. Ela reúne os módulos reais já disponíveis e permite testar o fluxo solo integrado que está em construção. Os módulos futuros não passam a existir automaticamente por estarem previstos na arquitetura.
 
 ## Estado do desenvolvimento
 
@@ -105,17 +105,14 @@ Essa página é uma **prévia de desenvolvimento**, não a inicialização defin
 **Implementado, parcialmente:** Multiplayer local, via Wi-fi/LAN: partidas entre jogadores, incluindo dois modos de jogo 1×1;
 **Em desenvolvimento / etapas futuras:**
 
-* **Campanha:** percurso pelas cinco regiões brasileiras, com progressão própria.
-* **Integração final:** inicialização e conexão definitiva de todos os módulos, substituindo as ferramentas intermediárias de prévia, que estão disponíveis para testes da fase atual.
 * **Personagens** para personalização e individualização dos jogadores, com mascotes desbloqueáveis através de conquistas e marcos de gameplay; bem como perfil do jogador com histórico de partidas e sua personalização.
-A interface e a arquitetura seguem uma direção **mobile-first**: a experiência deve funcionar bem em telas pequenas e também se adaptar a telas maiores. 
+* **Áudio** : tanto para os efeitos básicos, quanto para a trilha sonora do jogo.
 
 ## Documentação
 
 * `docs/UI\_CONTRACT.md` — contrato da interface: telas, identificadores, estados e ações.
 * `docs/IDENTIDADE\_VISUAL.md` — referências da identidade visual e dos componentes.
 * `docs/ASSET\_CATALOG.md` — catálogo de recursos visuais e sonoros existentes ou planejados.
-
 \---
 
 
