@@ -42,11 +42,22 @@
 
   function host() { return doc.getElementById('bq5-app') || doc.body; }
 
-  // remove no animationend, com rede de segurança por tempo
+  // Remove no animationend do próprio nó, com rede de segurança por tempo.
+  // animationend borbulha: ignorar eventos dos filhos evita que a primeira
+  // partícula/bloco encerrado remova a camada inteira antes das demais.
   function autoRemove(node, ms) {
     var done = false;
-    function kill() { if (done) return; done = true; if (node.parentNode) node.parentNode.removeChild(node); }
-    node.addEventListener('animationend', kill, { once: true });
+    function onEnd(ev) {
+      if (ev.target !== node) return;
+      kill();
+    }
+    function kill() {
+      if (done) return;
+      done = true;
+      node.removeEventListener('animationend', onEnd);
+      if (node.parentNode) node.parentNode.removeChild(node);
+    }
+    node.addEventListener('animationend', onEnd);
     global.setTimeout(kill, ms);
   }
 

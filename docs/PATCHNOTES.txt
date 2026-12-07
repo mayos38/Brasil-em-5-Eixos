@@ -209,3 +209,11 @@ Efeitos visuais, parte 2 (adendo ao alpha #11):
 - Cortina pixelada: ao trocar de tela, uma grade de blocos escuros se dissolve em diagonal, sem bloquear os toques. Não aparece com movimento reduzido.
 
 Status: Implementado, dia 07-12-2026; testes: run_ui_structure.py 448 verificações OK (0 falhas), run_campaign.js verde, conferido no navegador (combo, faixa de HP, hit-stop, timer crítico, contador, cortina).
+
+
+Hotfix alpha #11 — carregamento e duração dos efeitos visuais:
+- `index.html` carrega `js/fx.js` depois de `ui.js` e antes do bootstrap `main.js`, para que o módulo de efeitos seja inicializado na distribuição.
+- `js/fx.js`: a remoção automática agora ignora eventos `animationend` que vêm de elementos descendentes. Antes, o primeiro confete/bloco que terminava propagava o evento ao contêiner e removia a camada inteira cedo demais; agora confetes e cortina completam suas animações e são removidos pelo próprio prazo de segurança.
+- O modal de vitória/derrota mantém o comportamento previsto: vitória = tela escurecida + confetes; derrota = vinheta vermelha; empate = overlay neutro. Resultados solo continuam sem desfecho artificial.
+
+Validação deste hotfix: reprodução DOM/CSS em Chromium (390 × 844): cortina presente durante a sequência de dissolução e removida pelo prazo; camada de 60 confetes permanece após o fim das primeiras partículas; vitória e derrota aplicam os fundos CSS previstos, com o modal visível após a animação de entrada. Regressões de jogo não alteradas.
