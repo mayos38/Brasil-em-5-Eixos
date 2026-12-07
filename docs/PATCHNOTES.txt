@@ -190,3 +190,22 @@ Pré-visualizações de desenvolvimento:
 - O preview temporário do menu (?preview=menu) foi desativado na distribuição (regra 9 do PROGRESS); o arquivo permanece apenas em dev/. A prévia integrada passou a usar o mesmo bootstrap oficial, sem lógica duplicada.
 
 Status: Implementado, dia 06-12-2026; testes: nova suíte run_main.py 9/9 + 9 estáticas, run_ui_structure.py 447 verificações OK, verify_integrated_preview.py 24/24 (F9b corrigido e resumo agora reporta a seção V8), regressão agregadora com as 10 suítes — todas verdes.
+
+Efeitos visuais (adendo ao alpha #11):
+- Novo módulo js/fx.js (BQ5.fx), só CSS + JS, sem bibliotecas: feedback visual de dano e de resultado.
+- Dano: o alvo treme, pisca em vermelho e recebe um risco quadriculado, com o número do dano subindo e esmaecendo (dourado e mais forte no crítico). No chefe da campanha, acertar fere o chefe e errar/estourar o tempo fere o seu personagem; no duelo alternativo (HP), quem leva o golpe reage; no solo, o erro balança o personagem e o acerto dá um pulinho.
+- Resultados: pop-up que esmaece a tela com botão Continuar — vitória com chuva de confete, derrota com vinheta vermelha, empate neutro. Aparece ao fim da luta contra o chefe e na tela de resultados dos duelos; nunca é inventado onde não há desfecho gravado (o solo continua sem vitória/derrota). Os efeitos somem sozinhos ao trocar de tela.
+- Movimento reduzido respeitado (sem confete; animações encurtadas). Nenhum efeito pausa ou segura o jogo.
+- Perfil: o mascote saiu de dentro do bloco do retrato e ganhou coluna própria à direita do cartão (em telas estreitas fica ao lado do personagem, acima do nome), corrigindo a sobreposição; o lápis voltou a ficar só na quina do retrato.
+
+Status: Implementado, dia 07-12-2026; testes: run_ui_structure.py 448 verificações OK (0 falhas), run_campaign.js verde, conferido no navegador (dano, pop-up de vitória e de derrota, limpeza ao trocar de tela).
+
+Efeitos visuais, parte 2 (adendo ao alpha #11):
+- Sequência do chefe: o texto "Sequência de acertos" ganha brilho a partir de 2 acertos seguidos, vira dourado com estrelas em 4 e vermelho-fogo tremulando em 6+, com um pulinho a cada acerto novo; zera junto com a sequência.
+- Barra de HP: uma faixa clara fica para trás e drena depois da barra principal, mostrando quanto HP foi perdido (chefe da campanha e duelo alternativo).
+- Timer crítico: nos últimos 5 segundos a borda da tela pulsa em vermelho e o relógio pisca (solo, chefe, duelos 1x1 e duelo alternativo). É só visual: não altera o cronômetro nem pausa nada.
+- Hit-stop: no golpe crítico o alvo segura cerca de 130 ms no quadro do impacto (clarão vermelho) antes de tremer. Também só visual: o relógio do jogo segue normal.
+- Contador de pontos: na tela de resultados a pontuação rola de 0 até o valor final; o número final é sempre exato.
+- Cortina pixelada: ao trocar de tela, uma grade de blocos escuros se dissolve em diagonal, sem bloquear os toques. Não aparece com movimento reduzido.
+
+Status: Implementado, dia 07-12-2026; testes: run_ui_structure.py 448 verificações OK (0 falhas), run_campaign.js verde, conferido no navegador (combo, faixa de HP, hit-stop, timer crítico, contador, cortina).

@@ -40,6 +40,17 @@
   --bq5-success-bg: #143A2B;
   --bq5-error: #FF6B6B;
   --bq5-error-bg: #3E2029;
+  /* efeitos visuais (alpha #11) */
+  --bq5-fx-red: #FF4646;
+  --bq5-fx-gold: #FFD25A;
+  --bq5-fx-shadow: #00000099;
+  --bq5-fx-win-dim: #060C08B8;
+  --bq5-fx-loss-a: #5A00008C;
+  --bq5-fx-loss-b: #960000D1;
+  --bq5-fx-ghost: #F5F1E6A6;
+  --bq5-fx-urgent: #FF2D2DB3;
+  --bq5-fx-curtain: #0B1410;
+  --bq5-fx-c1: #E3B65C; --bq5-fx-c2: #2FBF71; --bq5-fx-c3: #4DA3FF; --bq5-fx-c4: #FF6B6B; --bq5-fx-c5: #F5F1E6;
   --bq5-warning: #FF9D3F;
   --bq5-warning-bg: #3B2A1B;
   --bq5-info: #4E8FD1;
@@ -2012,3 +2023,136 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 }
 .bq5-profile__highlight-value { font-size: var(--bq5-fs-md); font-weight: 800; }
 .bq5-profile__highlight-note { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }
+
+/* ===== Efeitos visuais (alpha #11) — BQ5.fx em js/fx.js =====
+   Dano: tremor + piscar vermelho + risco quadriculado. Resultado: pop-up esmaecendo a tela
+   (confete na vitória, vinheta vermelha na derrota). Movimento reduzido: as regras globais
+   acima zeram as durações; o JS ainda dispensa o confete. */
+@keyframes bq5-fx-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+@keyframes bq5-fx-red {
+  0%, 100% { filter: none; }
+  20%, 60% { filter: sepia(1) saturate(7) hue-rotate(-38deg) brightness(1.15); }
+  40%, 80% { filter: none; }
+}
+.bq5-fx-hit { animation: bq5-fx-shake 0.45s steps(9, end), bq5-fx-red 0.45s steps(5, end); }
+/* crítico com "hit-stop" VISUAL: o alvo segura ~130 ms no quadro do impacto (clarão vermelho)
+   antes de tremer. Só o alvo é afetado: relógio e engine seguem normais (regra: sem pausa). */
+@keyframes bq5-fx-shake-stop {
+  0%, 22% { transform: translateX(0); }
+  30% { transform: translateX(-9px); }
+  42% { transform: translateX(8px); }
+  54% { transform: translateX(-6px); }
+  68% { transform: translateX(4px); }
+  84% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+@keyframes bq5-fx-red-stop {
+  0%, 22% { filter: brightness(1.9) sepia(1) saturate(8) hue-rotate(-38deg); }
+  30%, 55% { filter: sepia(1) saturate(7) hue-rotate(-38deg) brightness(1.15); }
+  42%, 70%, 100% { filter: none; }
+}
+.bq5-fx-hit[data-fx-crit="true"] { animation: bq5-fx-shake-stop 0.6s steps(12, end), bq5-fx-red-stop 0.6s steps(6, end); }
+.bq5-fx-slash {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    repeating-linear-gradient(45deg, var(--bq5-fx-red) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, var(--bq5-fx-red) 0 2px, transparent 2px 7px);
+  clip-path: polygon(0 35%, 100% 0, 100% 30%, 0 68%);
+  animation: bq5-fx-slash 0.5s steps(6, end) forwards;
+}
+.bq5-fx-slash--crit {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(45deg, var(--bq5-fx-gold) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, var(--bq5-fx-red) 0 2px, transparent 2px 6px);
+}
+@keyframes bq5-fx-slash { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.bq5-fx-pop { animation: bq5-fx-pop 0.4s steps(6, end); }
+@keyframes bq5-fx-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12) translateY(-3px); } }
+
+.bq5-fx-float {
+  position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, 0);
+  left: calc(var(--p, 0) * 1px); top: calc(var(--c, 0) * 1px);
+  font-weight: 800; font-size: var(--bq5-fs-lg); color: var(--bq5-error);
+  text-shadow: 0 2px 0 var(--bq5-fx-shadow);
+  animation: bq5-fx-float 1.1s steps(11, end) forwards;
+}
+.bq5-fx-float--crit { color: var(--bq5-primary); font-size: calc(var(--bq5-fs-lg) * 1.3); }
+.bq5-fx-float--heal { color: var(--bq5-success); }
+@keyframes bq5-fx-float {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -2.5rem); }
+}
+
+.bq5-fx-result { z-index: 55; animation: bq5-fade-in 0.5s var(--bq5-ease) both; }
+.bq5-fx-result[data-outcome="win"] { background: var(--bq5-fx-win-dim); }
+.bq5-fx-result[data-outcome="loss"] {
+  background: radial-gradient(ellipse at center, var(--bq5-fx-loss-a) 25%, var(--bq5-fx-loss-b) 100%);
+}
+.bq5-fx-result[data-outcome="draw"] { background: var(--bq5-overlay); }
+.bq5-fx-result__panel { text-align: center; }
+.bq5-fx-result[data-outcome="win"] .bq5-fx-result__panel { border-color: var(--bq5-primary); }
+.bq5-fx-result[data-outcome="loss"] .bq5-fx-result__panel { border-color: var(--bq5-error); }
+.bq5-fx-result__title { font-size: var(--bq5-fs-xl, 1.6rem); }
+.bq5-fx-result[data-outcome="win"] .bq5-fx-result__title { color: var(--bq5-primary); }
+.bq5-fx-result[data-outcome="loss"] .bq5-fx-result__title { color: var(--bq5-error); }
+
+.bq5-fx-confetti { position: fixed; inset: 0; z-index: 56; overflow: hidden; pointer-events: none; }
+.bq5-fx-confetto {
+  position: absolute; top: -14px; width: 8px; height: 12px;
+  animation: bq5-fx-fall linear forwards;
+}
+@keyframes bq5-fx-fall {
+  to { transform: translate(var(--dx, 0), 110vh) rotate(var(--rot, 540deg)); }
+}
+.bq5-fx-confetto:nth-child(20n+1){left:4%}.bq5-fx-confetto:nth-child(20n+2){left:13%}.bq5-fx-confetto:nth-child(20n+3){left:22%}.bq5-fx-confetto:nth-child(20n+4){left:31%}.bq5-fx-confetto:nth-child(20n+5){left:40%}
+.bq5-fx-confetto:nth-child(20n+6){left:49%}.bq5-fx-confetto:nth-child(20n+7){left:58%}.bq5-fx-confetto:nth-child(20n+8){left:67%}.bq5-fx-confetto:nth-child(20n+9){left:76%}.bq5-fx-confetto:nth-child(20n+10){left:85%}
+.bq5-fx-confetto:nth-child(20n+11){left:94%}.bq5-fx-confetto:nth-child(20n+12){left:8%}.bq5-fx-confetto:nth-child(20n+13){left:27%}.bq5-fx-confetto:nth-child(20n+14){left:46%}.bq5-fx-confetto:nth-child(20n+15){left:65%}
+.bq5-fx-confetto:nth-child(20n+16){left:90%}.bq5-fx-confetto:nth-child(20n+17){left:35%}.bq5-fx-confetto:nth-child(20n+18){left:72%}.bq5-fx-confetto:nth-child(20n+19){left:18%}.bq5-fx-confetto:nth-child(20n){left:55%}
+.bq5-fx-confetto:nth-child(5n+1){background:var(--bq5-fx-c1)}.bq5-fx-confetto:nth-child(5n+2){background:var(--bq5-fx-c2)}.bq5-fx-confetto:nth-child(5n+3){background:var(--bq5-fx-c3)}.bq5-fx-confetto:nth-child(5n+4){background:var(--bq5-fx-c4)}.bq5-fx-confetto:nth-child(5n){background:var(--bq5-fx-c5)}
+.bq5-fx-confetto:nth-child(3n+1){--dx:-60px;animation-duration:2.6s}.bq5-fx-confetto:nth-child(3n+2){--dx:20px;animation-duration:3.4s;--rot:900deg}.bq5-fx-confetto:nth-child(3n){--dx:70px;animation-duration:2.1s;--rot:420deg}
+.bq5-fx-confetto:nth-child(4n+1){animation-delay:0s}.bq5-fx-confetto:nth-child(4n+2){animation-delay:.2s}.bq5-fx-confetto:nth-child(4n+3){animation-delay:.4s}.bq5-fx-confetto:nth-child(4n){animation-delay:.6s;width:6px;height:10px}
+
+/* ---- sequência (combo) do chefe ---- */
+.bq5-boss__strike[data-combo] { font-weight: 800; }
+.bq5-boss__strike[data-combo="1"] { color: var(--bq5-primary); }
+.bq5-boss__strike[data-combo="2"] { color: var(--bq5-fx-gold); text-shadow: 0 0 6px var(--bq5-fx-gold); }
+.bq5-boss__strike[data-combo="3"] { color: var(--bq5-fx-red); text-shadow: 0 0 10px var(--bq5-fx-gold), 0 0 4px var(--bq5-fx-red); animation: bq5-fx-flame 0.5s steps(2, end) infinite; }
+.bq5-boss__strike[data-combo="2"]::before { content: "\2726 "; }
+.bq5-boss__strike[data-combo="3"]::before { content: "\2726\2726 "; }
+.bq5-boss__strike[data-combo="3"]::after { content: " \2726\2726"; }
+.bq5-boss__strike[data-combo] .bq5-num { display: inline-block; }
+@keyframes bq5-fx-flame { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+/* ---- barra de HP com faixa "fantasma" que drena atrás (mostra quanto foi perdido) ---- */
+.bq5-boss__bar .bq5-meter::before,
+.bq5-hpbar::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--bq5-fx-ghost);
+  transform-origin: left center; transform: scaleX(var(--p, 1));
+  transition: transform 0.55s steps(6, end) 0.45s;
+}
+.bq5-hpbar { position: relative; }
+.bq5-hpbar::before { transform: none; width: calc(var(--p, 1) * 100%); transition: width 0.55s steps(6, end) 0.45s; }
+.bq5-hpbar__fill { position: relative; z-index: 1; }
+
+/* ---- timer crítico: vinheta vermelha pulsando nos últimos 5 s ---- */
+.bq5-fx-urgent { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; box-shadow: inset 0 0 3.5rem 0.5rem var(--bq5-fx-urgent); }
+.bq5-fx-urgent[data-on="true"] { animation: bq5-fx-urgent 0.8s steps(8, end) infinite; }
+@keyframes bq5-fx-urgent { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
+#bq5-app[data-urgent="true"] .bq5-hud__time { color: var(--bq5-error); animation: bq5-fx-pop 0.8s steps(8, end) infinite; }
+
+/* ---- cortina pixelada na troca de tela ---- */
+.bq5-fx-curtain {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none;
+  display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(10, 1fr);
+}
+.bq5-fx-cell { background: var(--bq5-fx-curtain); animation: bq5-fx-cell 0.25s steps(3, end) forwards; animation-delay: calc(var(--p, 0) * 22ms); }
+@keyframes bq5-fx-cell { from { opacity: 1; } to { opacity: 0; } }

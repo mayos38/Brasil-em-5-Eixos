@@ -162,6 +162,7 @@
       bar.setAttribute('aria-label', 'Tempo restante: ' + seconds + ' segundos');
     }
     if (text) text.textContent = seconds + ' s';
+    if (BQ5.fx) BQ5.fx.urgent(remaining);
   }
 
   function startTimer(snapshot) {
@@ -224,6 +225,7 @@
 
     setMood(result.correct ? 'happy' : 'sad', result.correct ? 'Mandou bem! 🧭' : (result.timedOut ? 'O tempo acabou. Vamos à próxima!' : 'Aprender também é corrigir a rota.'));
     api.emit('sfx:play', { cue: result.correct ? 'correct' : (result.timedOut ? 'timeout' : 'wrong') });
+    if (BQ5.fx) { BQ5.fx.urgent(null); if (result.correct) BQ5.fx.pop('#play-player-slot'); else BQ5.fx.hit('#play-player-slot'); }
     if (points && points.classList && !api.isReducedMotion()) {
       points.classList.remove('bq5-anim-pop');
       void points.offsetWidth;

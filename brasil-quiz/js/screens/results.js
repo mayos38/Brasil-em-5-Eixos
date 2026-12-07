@@ -442,7 +442,7 @@
     currentResult = result;
     currentReview = review;
 
-    renderTitle(result);
+    var outcome = renderTitle(result);
     renderContext(result);
     renderScore(result);
     renderPerformance(result);
@@ -459,7 +459,12 @@
       lastRecordedGame = true;
     }
 
-    return ui().showScreen('results', { history: false, clearHistory: true });
+    var shown = ui().showScreen('results', { history: false, clearHistory: true });
+    // alpha #11: pop-up de desfecho (confete/vermelho) apenas onde há desfecho gravado
+    if (outcome && BQ5.fx) BQ5.fx.result(outcome, { delay: 250 });
+    // alpha #11: placar rola de 0 até o valor (o texto final já foi escrito por renderScore)
+    if (BQ5.fx && typeof result.score === 'number') BQ5.fx.count('#results-score', result.score);
+    return shown;
   }
 
   function bindActions() {

@@ -567,6 +567,7 @@
     setMeter('#boss-player-bar', f.playerMax ? f.playerHp / f.playerMax : 0);
     setMeter('#boss-boss-bar', f.bossMax ? f.bossHp / f.bossMax : 0);
     api.text('#boss-strike-count', f.strike);
+    if (BQ5.fx) BQ5.fx.combo('#boss-strike', f.strike);
   }
 
   function renderHand(f, interactive) {
@@ -745,6 +746,12 @@
     if (q && q.e) line += ' ' + q.e;
     api.text('#boss-feedback-text', line);
     api.emit('sfx:play', { cue: res.correct ? 'correct' : (res.timedOut ? 'timeout' : 'wrong') });
+    if (BQ5.fx) {
+      BQ5.fx.urgent(null);
+      // alpha #11: acerto fere o chefe; erro/tempo fere o jogador (visual apenas)
+      if (res.correct) BQ5.fx.hit('#boss-boss-slot', { crit: !!res.critToBoss, text: '-' + Math.round(res.dealtToBoss) });
+      else BQ5.fx.hit('#boss-player-slot', { crit: !!res.critToPlayer, text: '-' + Math.round(res.dealtToPlayer) });
+    }
     S.selected = null;
     renderBars(res.fight);
     setBossButtons({ confirm: false });
@@ -753,6 +760,13 @@
       // mantém a pergunta/feedback visíveis por um instante só no estado final: mostra o painel final por cima
       renderBoss(res.fight);
       api.hidden('#boss-feedback', false);
+      if (BQ5.fx) {
+        BQ5.fx.result(res.fight.over, {
+          delay: 900,
+          title: res.fight.over === 'win' ? 'Vitória!' : 'Você foi derrotado',
+          text: res.fight.over === 'win' ? 'O chefe caiu!' : 'Seu HP chegou a zero. Tente de novo!'
+        });
+      }
     } else {
       setPhase('gap');
       api.text('#boss-message', 'Próxima mão em instantes…');
@@ -831,6 +845,7 @@
         }
         setMeter('#boss-timer', ratio);
         api.text('#boss-time-left', secs + ' s');
+        if (BQ5.fx) BQ5.fx.urgent(remaining);
         if (remaining <= 0) submit(-1); // tempo esgotado
       }
       return;

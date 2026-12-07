@@ -168,6 +168,7 @@
       if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', String(ratio));
     }
     api.text(textSel, Math.max(0, Math.ceil(remaining / 1000)) + ' s');
+    if (BQ5.fx && total > 0 && remaining < total) BQ5.fx.urgent(remaining); // alpha #11: últimos 5 s
   }
 
   function cardButton(card, extraClass) {
@@ -612,6 +613,10 @@
     A.hp.restore(hpTotals);
     renderAllHp();
     api.emit('sfx:play', { cue: ev.who === me() ? (ev.ok ? 'correct' : 'wrong') : (ev.ok ? 'wrong' : 'correct') });
+    if (BQ5.fx && ev.ok) {
+      // alpha #11: acertou -> o alvo perde HP (eu = meu personagem; oponente = a barra dele)
+      BQ5.fx.hit(ev.who === me() ? '#alt-play-bar-opp' : '#alt-play-player-slot', { text: '-' + ev.dmg });
+    }
     api.text('#alt-live', item.textContent);
   }
 
@@ -619,6 +624,7 @@
     if (A.stage !== 'round' || msg.i !== A.round || !Array.isArray(msg.events) || msg.events.length !== 2) return;
     var api = ui();
     clearT('tick');
+    if (BQ5.fx) BQ5.fx.urgent(null);
     A.stage = 'reveal';
     A.myAnswered = true;
     A.over = msg.over || null;

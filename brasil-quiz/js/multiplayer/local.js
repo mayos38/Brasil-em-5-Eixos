@@ -1171,6 +1171,7 @@
       bar.setAttribute('aria-label', 'Tempo restante: ' + seconds + ' segundos');
     }
     if (text) text.textContent = seconds + ' s';
+    if (BQ5.fx) BQ5.fx.urgent(remaining); // alpha #11: últimos 5 s
   }
 
   function startTick() {
