@@ -217,3 +217,34 @@ Hotfix alpha #11 — carregamento e duração dos efeitos visuais:
 - O modal de vitória/derrota mantém o comportamento previsto: vitória = tela escurecida + confetes; derrota = vinheta vermelha; empate = overlay neutro. Resultados solo continuam sem desfecho artificial.
 
 Validação deste hotfix: reprodução DOM/CSS em Chromium (390 × 844): cortina presente durante a sequência de dissolução e removida pelo prazo; camada de 60 confetes permanece após o fim das primeiras partículas; vitória e derrota aplicam os fundos CSS previstos, com o modal visível após a animação de entrada. Regressões de jogo não alteradas.
+
+
+
+Update alpha #12: Grande atualização de interface (solo, menu, perfil, campanha) + módulos de arte e áudio.
+
+Modo solo:
+- Regras da partida resumidas em bullet points; removida a informação sobre as faixas do banco de questões por dificuldade (sem menção a níveis/bônus nem à ausência de pausa).
+- Lista de eixos geográficos em grade multi-coluna conforme o tamanho da tela (economia de espaço vertical); removida a contagem de questões por eixo/dificuldade.
+- Em todos os modos, a letra da alternativa (A/B/C/D) agora fica fora do retângulo da questão, no canto superior esquerdo (.bq5-option__key), com o espaço extra utilizável pelas alternativas.
+
+Menu principal:
+- Removidas a informação do recorde solo (redundante com o perfil) e a inscrição "Perfil local".
+- Novas descrições dos botões: Jogar sozinho — "Jogue uma partida personalizada e teste seus conhecimentos"; Campanha — "Enfrente desafios de Norte a Sul"; Multiplayer 1x1 — "Duele contra outros jogadores."
+- Preferência de animação (movimento reduzido) e áudio passam a valer no dispositivo, independentemente da sessão.
+
+Tela do perfil:
+- Botão Personalizar desalinhado na vertical do celular corrigido.
+- O elenco mostra o nome real do mascote atual (ex.: Capivara), não "mascote"; o mesmo vale para o nome do jogador em partida (#play-player-name / #play-pet-name vêm do catálogo de arte).
+- Novo agregado persistente de carreira (bq5_career_stats_v1): histórico completo de partidas por modo, sem truncamento (o histórico de partidas individuais mantém formato e limite atuais). A seção "Estatísticas por tema" agora também exibe o modo mais jogado e as vitórias no multiplayer (% sobre duelos).
+
+Telas da campanha:
+- Tela 1: breve descrição do modo adicionada; contagem de regiões concluídas removida (redundante com o mapa); botão Voltar adicionado (única tela do jogo que não o tinha).
+- Tela 2 (mapa do Brasil): cabeçalho redundante de dificuldade removido.
+
+Módulo de arte:
+- Dois novos mascotes desbloqueados por padrão: Arara e Onça-pintada (assets em ASCII seguro; catálogo de arte na revision 3). O bloqueio por conquista chega futuramente.
+
+Módulo de áudio:
+- Novo som de derrota (assets/audio/sfx/som-derrota-1.ogg, 13,3 s, -20,4 LUFS-I no padrão do projeto): dispara uma única vez assim que a derrota é definida — chefe da campanha e duelos 1x1 (clássico e alternativo); nunca no modo solo. Corta imediatamente a música de batalha; a faixa só volta a tocar após o jogador sair da tela de resultados. Suporte no motor: campo stopMusic no catálogo + deduplicação de cue em audio.js.
+
+Status: Implementado, dia 09-12-2026; testes: run_audio.py 13/13 (inclui corte imediato do cue defeat), run_ui_structure.py OK (validador e UI_CONTRACT sincronizados com a alpha), regressão completa verde (checkpoint cp-53).

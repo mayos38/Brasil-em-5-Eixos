@@ -224,6 +224,9 @@ code {
 .bq5-section { display: grid; gap: var(--bq5-sp-2); }
 .bq5-section__title { font-size: var(--bq5-fs-md); font-weight: 700; }
 .bq5-hint { color: var(--bq5-text-secondary); font-size: var(--bq5-fs-sm); }
+.bq5-rules { display: grid; gap: var(--bq5-sp-1); padding-left: 1.25rem; list-style: disc; color: var(--bq5-text-secondary); font-size: var(--bq5-fs-sm); }
+/* Alpha 12: eixos do setup em grade multi-coluna para economizar espaço vertical. */
+#setup-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
 .bq5-footnote { color: var(--bq5-text-secondary); font-size: var(--bq5-fs-xs); text-align: center; }
 
 /* barra de ação fixa no rodapé da tela (botão principal sempre alcançável) */
@@ -572,8 +575,6 @@ code {
 .bq5-menu__hint { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }
 .bq5-menu__item:active { transform: scale(0.98); }
 @media (hover: hover) { .bq5-menu__item:hover { border-color: var(--bq5-primary); background: var(--bq5-surface-2); } }
-.bq5-record { text-align: center; color: var(--bq5-text-secondary); }
-.bq5-record b { color: var(--bq5-primary); font-size: var(--bq5-fs-lg); }
 
 /* ---------- 7. TELA: PARTIDA (HUD, ELENCO, PERGUNTA, ALTERNATIVAS) ---------- */
 .bq5-hud { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--bq5-sp-3); }
@@ -686,12 +687,14 @@ code {
 .bq5-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--bq5-sp-2);
+  column-gap: var(--bq5-sp-2);
+  row-gap: 1.35rem;
+  padding-top: 1.05rem;
 }
 .bq5-option {
   position: relative;
   display: grid;
-  grid-template-columns: 2rem 1fr 1.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--bq5-sp-3);
   width: 100%;
@@ -705,15 +708,21 @@ code {
   line-height: 1.25;
   transition: transform var(--bq5-dur-fast) var(--bq5-ease), background-color var(--bq5-dur-fast), border-color var(--bq5-dur-fast), opacity var(--bq5-dur);
 }
+/* Alpha 12: letra da alternativa fora do cartão, no canto superior esquerdo. */
 .bq5-option__key {
+  position: absolute;
+  top: -1rem;
+  left: 0.4rem;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   background: var(--bq5-surface-2);
+  border: 1px solid var(--bq5-border-strong);
   font-weight: 800;
-  font-size: var(--bq5-fs-sm);
+  font-size: var(--bq5-fs-xs);
 }
 .bq5-option__text { overflow-wrap: anywhere; }
 .bq5-option:active:not(:disabled):not([data-state]) { transform: scale(0.985); }
@@ -984,29 +993,17 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
   .bq5-screen[data-screen="mp-play"] .bq5-options  ,
   .bq5-screen[data-screen="mp-alt-play"] .bq5-options   {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--bq5-sp-2);
+    column-gap: var(--bq5-sp-2);
+    row-gap: 1.35rem;
+    padding-top: 1.05rem;
   }
 
-  /* Letra em cima e texto ocupando a largura do cartão. */
+  /* Alpha 12: texto ocupa a largura do cartão; letra fica como badge no canto. */
   .bq5-screen[data-screen="play"] .bq5-option ,
   .bq5-screen[data-screen="mp-play"] .bq5-option  ,
   .bq5-screen[data-screen="mp-alt-play"] .bq5-option   {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 0.375rem;
     min-height: 3.5rem;
-    padding: 0.5rem 0.625rem;
-  }
-
-  .bq5-screen[data-screen="play"] .bq5-option__key ,
-
-  .bq5-screen[data-screen="mp-play"] .bq5-option__key  ,
-
-  .bq5-screen[data-screen="mp-alt-play"] .bq5-option__key   {
-    width: 1.5rem;
-    height: 1.5rem;
+    padding: 0.625rem;
   }
 
   .bq5-screen[data-screen="play"] .bq5-option::after ,
@@ -1045,13 +1042,13 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
   }
 
   .bq5-option {
-    grid-template-columns: 1.75rem 1fr 1.25rem;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--bq5-sp-2);
   }
 
   .bq5-option__key {
-    width: 1.75rem;
-    height: 1.75rem;
+    top: -0.9rem;
+    left: 0.3rem;
   }
 
   .bq5-stats { gap: var(--bq5-sp-1); }
@@ -1921,6 +1918,10 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
   .bq5-profile__portrait { justify-self: end; }
   .bq5-profile__hero > .bq5-profile__mascot { justify-self: start; align-self: end; }
   .bq5-profile__identity { justify-items: center; }
+  /* Alpha 12: centraliza emblema e botões de ação (o justify-self:start do rank
+     desalinhava o bloco no retrato do celular). */
+  .bq5-profile__rank { justify-self: center; }
+  .bq5-profile__hero-actions { width: 100%; justify-content: center; }
 }
 
 /* ---------- alpha #10: lápis de edição, pop-ups e histórico ampliado ---------- */

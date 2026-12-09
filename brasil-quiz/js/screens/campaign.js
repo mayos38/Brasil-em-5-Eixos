@@ -279,7 +279,6 @@
     var total = hub.regions.length;
     api.text('#campaign-done', done);
     api.text('#campaign-total', total);
-    api.text('#campaign-lead', 'Dificuldade ' + tierLabel(S.tier) + ': do Norte ao Sul, vença o chefe de cada região.');
     var bar = api.el('#campaign-progress');
     if (bar) {
       var ratio = total ? done / total : 0;
@@ -356,9 +355,6 @@
     var hub = c.hub(S.tier);
     var done = 0;
     hub.regions.forEach(function (r) { if (r.bossDone) done++; });
-    api.text('#campaign-hub-done', done);
-    api.text('#campaign-hub-total', hub.regions.length);
-    api.text('#campaign-hub-tier', tierLabel(S.tier));
     return { ok: true, hub: hub };
   }
 
@@ -757,6 +753,10 @@
     setBossButtons({ confirm: false });
     if (res.over) {
       stopTimer();
+      // alpha 12: som de derrota — dispara uma única vez ao definir a derrota e
+      // corta a música da batalha na hora (audio.js trata o corte; a faixa só
+      // volta após o jogador sair desta tela). Solo nunca chega aqui.
+      if (res.fight.over !== 'win') api.emit('sfx:play', { cue: 'defeat' });
       // mantém a pergunta/feedback visíveis por um instante só no estado final: mostra o painel final por cima
       renderBoss(res.fight);
       api.hidden('#boss-feedback', false);

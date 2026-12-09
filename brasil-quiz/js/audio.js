@@ -290,10 +290,28 @@
     } catch (e) { return null; }
   }
 
+  var lastCue = { id: '', at: 0 };   // deduplicação do cue "dispara uma única vez"
+
   function onSfx(detail) {
     var cue = detail && detail.cue ? String(detail.cue) : '';
     var list = catalog().sfx || [];
-    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].cue === cue) { playSfx(list[i]); return; } }
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || item.cue !== cue) continue;
+      /* alpha 12: cue com stopMusic corta a faixa corrente na hora e limpa a
+         cena pendente — a música só volta a tocar quando o jogador sair da tela
+         (próximo screen:change reaplica a cena). Repetições do mesmo cue em
+         menos de 2 s são ignoradas, garantindo o disparo único. */
+      if (item.stopMusic) {
+        var now = Date.now();
+        if (cue === lastCue.id && now - lastCue.at < 2000) return;
+        lastCue = { id: cue, at: now };
+        stopPlayback(true);
+        state.pendingScene = null;
+      }
+      playSfx(item);
+      return;
+    }
     /* cue sem arquivo cadastrado: silencioso de propósito */
   }
 

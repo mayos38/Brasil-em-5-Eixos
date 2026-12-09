@@ -103,7 +103,6 @@
 
     api.text('#menu-player-name', data.playerName);
     api.text('#menu-player-rank', data.stagesDone > 0 ? 'Jornada em andamento' : 'Sua jornada começa aqui');
-    api.text('#menu-best-solo', data.bestSolo.toLocaleString('pt-BR'));
     api.text('#menu-progress-count', data.stagesTotal > 0
       ? data.stagesDone + '/' + data.stagesTotal
       : '—');
@@ -185,14 +184,32 @@
     if (!button) return;
     var reduced = ui().isReducedMotion();
     button.setAttribute('aria-pressed', reduced ? 'true' : 'false');
-    button.textContent = 'Reduzir animações nesta sessão: ' + (reduced ? 'ativado' : 'desativado');
+    button.textContent = 'Reduzir animações: ' + (reduced ? 'ativado' : 'desativado');
+  }
+
+  var MOTION_KEY = 'bq5_motion_pref_v1';
+
+  function saveMotionPref(reduced) {
+    try {
+      if (BQ5.storage && typeof BQ5.storage.setJSON === 'function') BQ5.storage.setJSON(MOTION_KEY, { reduced: !!reduced });
+    } catch (e) {}
+  }
+
+  // Alpha 12: a preferência de animações fica no dispositivo (como o áudio), não na sessão.
+  function restoreMotionPref() {
+    try {
+      if (!BQ5.storage || typeof BQ5.storage.getJSON !== 'function') return;
+      var pref = BQ5.storage.getJSON(MOTION_KEY, null);
+      if (pref && pref.reduced) ui().setReducedMotion(true);
+    } catch (e) {}
   }
 
   function toggleMotion() {
     var next = !ui().isReducedMotion();
     ui().setReducedMotion(next);
+    saveMotionPref(next);
     updateMotionControl();
-    ui().toast(next ? 'Animações reduzidas nesta sessão.' : 'Animações padrão restauradas nesta sessão.', 'success');
+    ui().toast(next ? 'Animações reduzidas.' : 'Animações padrão restauradas.', 'success');
   }
 
   function openCustomization() {
@@ -236,6 +253,7 @@
     var ready = BQ5.ui.init();
     if (!ready.ok) return ready;
     bindActions();
+    restoreMotionPref();
     initialized = true;
     render();
     return { ok: true };

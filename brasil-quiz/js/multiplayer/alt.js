@@ -686,6 +686,8 @@
     K().setPhase('ended');
     var outcome = msg.outcome === 'draw' ? 'draw' : (msg.outcome === me() ? 'win' : 'loss');
     A.outcome = outcome;
+    // alpha 12: som de derrota — uma única vez, assim que a derrota é definida
+    if (outcome === 'loss') api.emit('sfx:play', { cue: 'defeat' });
     var mine = tally(me()), theirs = tally(opp());
     A.summary = { mine: mine, theirs: theirs };
 

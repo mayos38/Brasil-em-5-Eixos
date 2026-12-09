@@ -161,13 +161,13 @@ if (start) start.disabled = available <= 0 || !bank() || !bank().loaded();
 
   function themeOptions() {
     var cfg = config();
-    var options = [{ value: 'all', label: 'Todos os eixos', hint: 'Questões dos cinco eixos', available: availableQuestions('all', state.diff) > 0 }];
+    var options = [{ value: 'all', label: 'Todos os eixos', hint: '', available: availableQuestions('all', state.diff) > 0 }];
     (Array.isArray(cfg.themes) ? cfg.themes : []).forEach(function (theme) {
       var count = availableQuestions(theme, state.diff);
       options.push({
         value: theme,
         label: label(cfg.themeLabels, theme, theme),
-        hint: count + (count === 1 ? ' questão disponível' : ' questões disponíveis'),
+        hint: '',
         available: count > 0,
         theme: theme
       });
@@ -183,29 +183,10 @@ if (start) start.disabled = available <= 0 || !bank() || !bank().loaded();
       return {
         value: key,
         label: label(cfg.tierLabels, key, key),
-        hint: count + (count === 1 ? ' questão no conjunto' : ' questões no conjunto'),
+        hint: '',
         available: count > 0
       };
     });
-  }
-
-  function renderRules() {
-    var api = ui();
-    var cfg = config();
-    var seconds = questionTimeMs(state.diff);
-    var base = cfg.pointsBase && typeof cfg.pointsBase === 'object' ? cfg.pointsBase : {};
-    var bonus = isInt(cfg.timeBonusMax) ? cfg.timeBonusMax : 7;
-    var timeText = seconds ? (seconds / 1000) + ' segundos por questão' : 'tempo definido pelo motor conforme a dificuldade';
-    var levels = Array.isArray((cfg.tiers || {})[state.diff]) ? cfg.tiers[state.diff].join(', ') : 'configurado no motor';
-    api.text('#setup-tier-hint', 'A dificuldade ' + label(cfg.tierLabels, state.diff, state.diff) + ' usa as faixas ' + levels + '. A disponibilidade é calculada pelo banco carregado e segue a regra de seleção do motor.');
-    api.text('#setup-rules',
-      'Modalidade: solo individual. Cada questão apresenta quatro alternativas e exige selecionar uma resposta antes de confirmar. ' +
-      'O tempo é ' + timeText + '. Acertos recebem a pontuação-base da dificuldade da questão' +
-      (Object.keys(base).length ? ' (níveis ' + Object.keys(base).join(', ') + ')' : '') +
-      ' mais bônus de tempo de até ' + bonus + ' pontos; erro ou tempo esgotado vale zero. ' +
-      'A dificuldade escolhida (' + label(cfg.tierLabels, state.diff, state.diff) + ') usa os níveis ' + levels + '. ' +
-      'Não existe pausa: o relógio continua correndo até responder, esgotar o tempo ou sair da partida.'
-    );
   }
 
   function render() {
@@ -223,7 +204,6 @@ if (start) start.disabled = available <= 0 || !bank() || !bank().loaded();
     renderChoiceGroup('#setup-themes', themeOptions(), state.theme, 'setup-select-theme', function (value) { select('theme', value); });
     renderChoiceGroup('#setup-tiers', difficultyOptions(), state.diff, 'setup-select-diff', function (value) { select('diff', value); });
     renderCount();
-    renderRules();
     api.text('#setup-lead', loaded
       ? count.toLocaleString('pt-BR') + (count === 1 ? ' questão carregada no banco.' : ' questões carregadas no banco.')
       : 'O banco ainda não foi carregado. A partida ficará indisponível até a inicialização terminar.');

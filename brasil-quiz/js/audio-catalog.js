@@ -15,7 +15,7 @@
 
   global.BQ5_AUDIO_CATALOG = {
     version: 1,
-    revision: 1,
+    revision: 2,
 
     /* Procedência e licença (docs/ASSET_CATALOG.md §1 e GDD de áudio §6). */
     author: 'Lucas Da Silva Coelho',
@@ -92,9 +92,24 @@
       'mp-alt-msg': null
     },
 
-    /* Efeitos sonoros: nenhum arquivo ainda. Os gatilhos "correct", "wrong" e
-       "timeout" já são emitidos pelo código (sfx:play); quando houver arquivos,
-       basta cadastrar aqui com o mesmo id de cue. */
-    sfx: []
+    /* Efeitos sonoros. Os gatilhos "correct", "wrong" e "timeout" já são
+       emitidos pelo código (sfx:play); quando houver arquivos, basta cadastrar
+       aqui com o mesmo cue. "stopMusic": corta a faixa corrente IMEDIATAMENTE
+       antes de tocar (alpha 12 — som de derrota) e repetições do mesmo cue em
+       menos de 2 s são ignoradas (dispara uma única vez). */
+    sfx: [
+      {
+        cue: 'defeat',
+        name: 'Som de derrota',
+        purpose: 'one-shot disparado quando a derrota é definida (chefe da campanha e multiplayer 1x1); nunca no modo solo',
+        src: 'assets/audio/sfx/som-derrota-1.ogg',
+        durationSec: 13.3,
+        lufs: -20.4,
+        gainDb: 0,
+        stopMusic: true,
+        sha256: 'aebd640d4a40c21dadeb956df72ad18bc28c2246bbc3f44f733dbdf6b1b65412',
+        sources: 'dev/audio-src/Derrota.wav'
+      }
+    ]
   };
 })(typeof window !== 'undefined' ? window : this);

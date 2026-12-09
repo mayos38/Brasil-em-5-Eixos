@@ -375,10 +375,68 @@
     var key = historyKey();
     var history = s.getJSON(key, []);
     if (!Array.isArray(history)) history = [];
-    history.unshift(historyEntry(result));
+    var entry = historyEntry(result);
+    history.unshift(entry);
     if (history.length > HISTORY_LIMIT) history = history.slice(0, HISTORY_LIMIT);
     s.setJSON(key, history);
+    // Alpha 12: agrega as estatísticas de carreira (persistentes, nunca truncadas).
+    recordCareer(entry);
     return true;
+  }
+
+  // Alpha 12: estatísticas agregadas de carreira — o jogo mantém o histórico
+  // completo SOBRE as partidas (contagens por modo, vitórias no multiplayer etc.)
+  // separadamente das partidas em si, que continuam no formato atual com limite.
+  var CAREER_KEY = 'bq5_career_stats_v1';
+
+  function careerKey() {
+    var keys = config().storageKeys || {};
+    return keys.careerStats || CAREER_KEY;
+  }
+
+  function defaultCareer() {
+    return {
+      totalMatches: 0,
+      firstPlayedAt: null,
+      lastPlayedAt: null,
+      modes: {},
+      multiplayer: { played: 0, wins: 0, losses: 0, draws: 0 }
+    };
+  }
+
+  function recordCareer(entry) {
+    var s = storage();
+    if (!s || typeof s.getJSON !== 'function' || typeof s.setJSON !== 'function') return false;
+    var key = careerKey();
+    var base = defaultCareer();
+    var saved = s.getJSON(key, null);
+    var career = (saved && typeof saved === 'object') ? Object.assign(base, clonePlain(saved) || {}) : base;
+    if (!career.modes || typeof career.modes !== 'object' || Array.isArray(career.modes)) career.modes = {};
+    if (!career.multiplayer || typeof career.multiplayer !== 'object') career.multiplayer = { played: 0, wins: 0, losses: 0, draws: 0 };
+    var mode = String((entry && entry.mode) || 'unknown');
+    career.totalMatches = safeNumber(career.totalMatches, 0) + 1;
+    career.modes[mode] = safeNumber(career.modes[mode], 0) + 1;
+    if (!career.firstPlayedAt) career.firstPlayedAt = (entry && entry.playedAt) || new Date().toISOString();
+    career.lastPlayedAt = (entry && entry.playedAt) || new Date().toISOString();
+    if (mode === '1x1') {
+      var outcome = String((entry && entry.outcome) || '');
+      career.multiplayer.played += 1;
+      if (/win/i.test(outcome)) career.multiplayer.wins += 1;
+      else if (/loss|defeat|derrota/i.test(outcome)) career.multiplayer.losses += 1;
+      else career.multiplayer.draws += 1;
+    }
+    return !!s.setJSON(key, career);
+  }
+
+  function getCareer() {
+    var s = storage();
+    if (!s || typeof s.getJSON !== 'function') return defaultCareer();
+    var saved = s.getJSON(careerKey(), null);
+    if (!saved || typeof saved !== 'object') return defaultCareer();
+    var base = defaultCareer();
+    Object.keys(base).forEach(function (k) { if (saved[k] !== undefined) base[k] = saved[k]; });
+    if (!base.modes || typeof base.modes !== 'object' || Array.isArray(base.modes)) base.modes = {};
+    return base;
   }
 
   // Registra no histórico um resultado que NÃO passa pela tela de resultados
@@ -498,6 +556,7 @@
     record: record,
     toMenu: toMenu,
     getHistory: getHistory,
+    getCareer: getCareer,
     current: function () { return clonePlain(currentResult); },
     review: function () { return clonePlain(currentReview); },
     state: function () {

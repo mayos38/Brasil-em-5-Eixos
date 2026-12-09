@@ -291,6 +291,23 @@
     if (selectAnswer(index) && typeof button.focus === 'function') button.focus();
   }
 
+  // Alpha 12: nomes oficiais do personagem/mascote selecionados (catálogo de
+  // arte) nos cartões do elenco, em vez de rótulos genéricos.
+  function artName(group, key, fallback) {
+    try {
+      var art = global.BQ5 && global.BQ5.art;
+      if (!art || typeof art.get !== 'function' || typeof art.selection !== 'function') return fallback;
+      var sel = art.selection() || {};
+      var item = art.get(group, sel[key]);
+      return (item && item.name) || fallback;
+    } catch (error) { return fallback; }
+  }
+
+  function renderCastNames() {
+    ui().text('#play-player-name', artName('characters', 'characterId', 'Você'));
+    ui().text('#play-pet-name', artName('mascots', 'mascotId', 'Companheiro'));
+  }
+
   function renderQuestion() {
     var e = engine();
     var snapshot = e && e.state ? e.state() : null;
@@ -310,6 +327,7 @@
     renderOptions();
     renderHud(snapshot, false);
     setMood('idle', '');
+    renderCastNames();
     updateNextButton(false, false);
 
     var main = ui().el('#screen-play');

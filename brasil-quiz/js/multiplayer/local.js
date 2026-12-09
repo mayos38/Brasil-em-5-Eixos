@@ -1412,6 +1412,8 @@
     clearAllTimers();
     stopRevealTicker();
     S.phase = 'ended';
+    // alpha 12: som de derrota — uma única vez, assim que a derrota é definida
+    if (outcome === 'loss') ui().emit('sfx:play', { cue: 'defeat' });
     var result = buildResult(outcome, reason);
     S.result = result;
     dropReplay();

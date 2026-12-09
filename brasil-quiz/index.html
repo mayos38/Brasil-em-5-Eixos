@@ -71,7 +71,6 @@
             <span class="bq5-player-card__avatar" aria-hidden="true">🧭</span>
             <!-- Alpha #10.1: frase sob o nome removida; progresso de regiões vive só no perfil. -->
             <div class="bq5-player-card__details">
-              <span class="bq5-player-card__eyebrow">PERFIL LOCAL</span>
               <h2 id="menu-player-name" class="bq5-player-card__name">Explorador</h2>
             </div>
             <button class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="open-profile">Perfil</button>
@@ -81,11 +80,11 @@
         <nav class="bq5-menu" aria-label="Modos de jogo">
           <button class="bq5-menu__item" type="button" data-action="go-campaign">
             <span class="bq5-icon" aria-hidden="true">🗺️</span>
-            <span class="bq5-menu__text"><span class="bq5-menu__title">Campanha</span><span class="bq5-menu__hint">Cruze o país do Norte ao Sul</span></span>
+            <span class="bq5-menu__text"><span class="bq5-menu__title">Campanha</span><span class="bq5-menu__hint">Enfrente desafios de Norte a Sul</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-solo">
             <span class="bq5-icon" aria-hidden="true">🎯</span>
-            <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Escolha tema, dificuldade e número de perguntas</span></span>
+            <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Jogue uma partida personalizada e teste seus conhecimentos</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-blitz" id="menu-item-blitz" hidden>
             <span class="bq5-icon" aria-hidden="true">⚡</span>
@@ -93,7 +92,7 @@
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-multiplayer">
             <span class="bq5-icon" aria-hidden="true">⚔️</span>
-            <span class="bq5-menu__text"><span class="bq5-menu__title">Multiplayer 1x1</span><span class="bq5-menu__hint">Duelo entre dois aparelhos na mesma rede</span></span>
+            <span class="bq5-menu__text"><span class="bq5-menu__title">Multiplayer 1x1</span><span class="bq5-menu__hint">Duele contra outros jogadores.</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-local" hidden>
             <span class="bq5-icon" aria-hidden="true">👥</span>
@@ -111,7 +110,6 @@
             <span class="bq5-menu-tool__note">Em breve</span>
           </button>
         </nav>
-        <p id="menu-record" class="bq5-record">Seu recorde no modo solo: <b id="menu-best-solo" class="bq5-num">0</b> pontos</p>
       </section>
 
       <!-- ===== PERFIL (Módulo 20, Parte C) — cartão do jogador ===== -->
@@ -176,6 +174,17 @@
               <span class="bq5-profile__highlight-label">Tema em que mais acertou</span>
               <strong id="profile-stat-best-theme" class="bq5-profile__highlight-value">—</strong>
               <span id="profile-stat-best-note" class="bq5-profile__highlight-note"></span>
+            </div>
+            <!-- Alpha 12: estatísticas de carreira persistentes (agregado em results.js) -->
+            <div class="bq5-profile__highlight" data-kind="mode">
+              <span class="bq5-profile__highlight-label">Modo mais jogado</span>
+              <strong id="profile-stat-top-mode" class="bq5-profile__highlight-value">—</strong>
+              <span id="profile-stat-top-mode-note" class="bq5-profile__highlight-note"></span>
+            </div>
+            <div class="bq5-profile__highlight" data-kind="mpwins">
+              <span class="bq5-profile__highlight-label">Vitórias no multiplayer</span>
+              <strong id="profile-stat-mp-wins" class="bq5-profile__highlight-value">—</strong>
+              <span id="profile-stat-mp-note" class="bq5-profile__highlight-note"></span>
             </div>
           </div>
           <ul id="profile-theme-list" class="bq5-profile__history"></ul>
@@ -283,7 +292,6 @@
           <section id="setup-section-tiers" class="bq5-section" aria-labelledby="setup-tiers-title">
             <h2 id="setup-tiers-title" class="bq5-section__title">Dificuldade</h2>
             <div id="setup-tiers" class="bq5-choices" role="radiogroup" aria-labelledby="setup-tiers-title"></div>
-            <p id="setup-tier-hint" class="bq5-hint"></p>
           </section>
           <section id="setup-section-count" class="bq5-section" aria-labelledby="setup-count-title">
             <h2 id="setup-count-title" class="bq5-section__title">Número de perguntas</h2>
@@ -296,7 +304,11 @@
           </section>
           <section id="setup-section-rules" class="bq5-section" aria-labelledby="setup-rules-title">
             <h2 id="setup-rules-title" class="bq5-section__title">Regras da partida</h2>
-            <p id="setup-rules" class="bq5-hint">Selecione uma alternativa e confirme antes do fim do tempo. Não existe pausa: o relógio continua correndo durante a pergunta.</p>
+            <ul id="setup-rules" class="bq5-rules">
+              <li>Selecione uma alternativa para cada questão.</li>
+              <li>Confirme sua resposta antes de o tempo acabar.</li>
+              <li>Cada acerto soma pontos no placar final.</li>
+            </ul>
           </section>
           <section id="setup-section-players" class="bq5-section" aria-labelledby="setup-players-title" hidden>
             <h2 id="setup-players-title" class="bq5-section__title">Jogadores</h2>
@@ -448,12 +460,10 @@
       <!-- ===== CAMPANHA: hub da jornada (Alpha #6) ===== -->
       <section id="screen-campaign-hub" class="bq5-screen" data-screen="campaign-hub" aria-labelledby="campaign-hub-title" hidden>
         <header class="bq5-screen__head">
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
           <h1 id="campaign-hub-title" class="bq5-screen__title">Campanha</h1>
-          <p class="bq5-screen__lead">Cinco regiões, do Norte ao Sul: paradas temáticas e o chefe de cada uma.</p>
+          <p class="bq5-screen__lead">Percorra o Brasil do Norte ao Sul em uma jornada por cinco regiões. Em cada uma, supere paradas temáticas e derrote o chefe da região para avançar.</p>
         </header>
-        <div class="bq5-card">
-          <p id="campaign-hub-progress-text"><b id="campaign-hub-done" class="bq5-num">0</b> de <b id="campaign-hub-total" class="bq5-num">5</b> regiões concluídas em <b id="campaign-hub-tier"></b></p>
-        </div>
         <button id="campaign-continue-btn" class="bq5-btn bq5-btn--primary bq5-btn--block" type="button" data-action="campaign-continue">Iniciar campanha</button>
         <button id="campaign-restart-btn" class="bq5-btn bq5-btn--ghost bq5-btn--block" type="button" data-action="campaign-restart">Recomeçar jornada</button>
       </section>
@@ -469,7 +479,6 @@
             <h1 id="campaign-title" class="bq5-screen__title">Campanha</h1>
             <p id="campaign-progress-text" class="bq5-cmap__done"><b id="campaign-done" class="bq5-num">0</b>/<b id="campaign-total" class="bq5-num">5</b><span class="bq5-sr"> regiões</span> concluídas<span id="campaign-progress" class="bq5-meter bq5-meter--progress" role="progressbar" aria-label="Progresso da campanha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0"><span class="bq5-meter__fill"></span></span></p>
           </div>
-          <p id="campaign-lead" class="bq5-screen__lead"></p>
         </header>
 
         <!-- Mapa do Brasil com as 5 regiões clicáveis (asset provisório X1 — docs/ASSET_CATALOG.md §8) -->
@@ -1096,9 +1105,9 @@
   <template id="tpl-menu-options">
     <div class="bq5-menu-options">
       <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button" data-action="toggle-motion" aria-pressed="false">
-        Reduzir animações nesta sessão: desativado
+        Reduzir animações: desativado
       </button>
-      <p class="bq5-hint">A preferência vale até fechar ou atualizar esta sessão. A preferência de acessibilidade configurada no dispositivo continua sendo respeitada.</p>
+      <p class="bq5-hint">A preferência fica salva neste dispositivo e vale para todas as sessões, assim como o áudio. A preferência de acessibilidade configurada no sistema continua sendo respeitada.</p>
       <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button"
         data-action="toggle-audio" aria-pressed="false">
         Música e efeitos sonoros: ativados

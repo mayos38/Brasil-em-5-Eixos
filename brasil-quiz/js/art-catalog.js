@@ -15,7 +15,7 @@
 
   global.BQ5_ART_CATALOG = {
     version: 1,
-    revision: 2,
+    revision: 3,
     defaults: {
       characterId: 'explorador',
       mascotId: 'capivara-cartografica',
@@ -62,6 +62,40 @@
           sad: 'assets/art/mascots/capivara-cartografica.png'
         },
         origin: 'Criação interna — Piskel (2026-11-28)',
+        license: 'Criação interna — sem dependência externa'
+      },
+      {
+        /* Alpha 12: novos mascotes, desbloqueados por padrão (sem sistema de
+           bloqueio ainda). PNGs em assets/art/mascots/ (arara.png e
+           onca-pintada.png; os originais com acentos foram renomeados para
+           caminhos ASCII seguros). */
+        id: 'arara',
+        name: 'Arara',
+        description: 'Mascote colorida das matas brasileiras, disponível por padrão desde a Alpha 12.',
+        src: 'assets/art/mascots/arara.png',
+        alt: 'Ilustração de uma arara em cores vivas',
+        fit: 'contain',
+        moods: {
+          idle: 'assets/art/mascots/arara.png',
+          happy: 'assets/art/mascots/arara.png',
+          sad: 'assets/art/mascots/arara.png'
+        },
+        origin: 'Arte fornecida pelo jogo (Alpha 12)',
+        license: 'Criação interna — sem dependência externa'
+      },
+      {
+        id: 'onca-pintada',
+        name: 'Onça-pintada',
+        description: 'Mascote do Pantanal e da Caatinga, disponível por padrão desde a Alpha 12.',
+        src: 'assets/art/mascots/onca-pintada.png',
+        alt: 'Ilustração de uma onça-pintada',
+        fit: 'contain',
+        moods: {
+          idle: 'assets/art/mascots/onca-pintada.png',
+          happy: 'assets/art/mascots/onca-pintada.png',
+          sad: 'assets/art/mascots/onca-pintada.png'
+        },
+        origin: 'Arte fornecida pelo jogo (Alpha 12)',
         license: 'Criação interna — sem dependência externa'
       }
     ],

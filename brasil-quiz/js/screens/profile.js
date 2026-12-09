@@ -376,6 +376,37 @@
     return li;
   }
 
+  // Alpha 12: estatísticas de carreira persistentes (agregado em results.js:
+  // modo mais jogado e taxa de vitórias no multiplayer).
+  var CAREER_MODE_LABELS = { solo: 'Solo', campaign: 'Campanha', '1x1': 'Multiplayer 1x1' };
+
+  function renderCareerStats() {
+    try {
+      var res = BQ5.results;
+      if (!res || typeof res.getCareer !== 'function') return;
+      var career = res.getCareer() || {};
+      var modes = career.modes && typeof career.modes === 'object' ? career.modes : {};
+      var topKey = null, topCount = 0;
+      Object.keys(modes).forEach(function (key) {
+        if ((Number(modes[key]) || 0) > topCount) { topCount = Number(modes[key]) || 0; topKey = key; }
+      });
+      setText('#profile-stat-top-mode', topKey ? (CAREER_MODE_LABELS[topKey] || topKey) : '—');
+      setText('#profile-stat-top-mode-note', topKey
+        ? topCount + (topCount === 1 ? ' partida' : ' partidas')
+        : 'Jogue uma partida para começar');
+      var mp = career.multiplayer && typeof career.multiplayer === 'object' ? career.multiplayer : {};
+      var played = Number(mp.played) || 0;
+      if (played > 0) {
+        var wins = Number(mp.wins) || 0;
+        setText('#profile-stat-mp-wins', Math.round((wins / played) * 100) + '%');
+        setText('#profile-stat-mp-note', wins + (wins === 1 ? ' vitória' : ' vitórias') + ' em ' + played + (played === 1 ? ' duelo' : ' duelos'));
+      } else {
+        setText('#profile-stat-mp-wins', '—');
+        setText('#profile-stat-mp-note', 'Sem duelos registrados ainda');
+      }
+    } catch (error) { /* perfil segue funcionando sem as estatísticas */ }
+  }
+
   // Cartão "Estatísticas por tema": onde mais erra, onde mais acerta (bruto,
   // % e dificuldade predominante) e o detalhe de cada eixo.
   function renderThemeStats(history) {
@@ -511,6 +542,7 @@
     lastHistory = history;
     renderHistory(history);
     renderThemeStats(history);
+    renderCareerStats();
 
     renderPicker('#profile-avatar-list', 'characters', profile.characterId, 'profile-pick-character');
     renderPicker('#profile-mascot-list', 'mascots', profile.mascotId, 'profile-pick-mascot');
