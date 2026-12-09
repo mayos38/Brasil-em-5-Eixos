@@ -83,7 +83,7 @@ O projeto não depende de um framework JavaScript ou de um processo de build par
 |M18 — HP|módulo base para os 3 modos de jogo principais|
 |M19 — Perfil|Personalização, histórico de partidas, estatísticas|
 
-## Como executar o jogo legalmente?
+## Como executar o jogo localmente?
 
 Como o banco é carregado com `fetch()`, abrir os arquivos diretamente pelo endereço `file://` pode bloquear o carregamento. Para testar a prévia integrada, inicie um servidor HTTP simples na raiz do projeto:
 
