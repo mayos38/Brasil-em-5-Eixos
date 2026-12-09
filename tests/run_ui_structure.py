@@ -19,7 +19,9 @@ from urllib.parse import urlparse
 SCREENS = (
     'boot', 'menu', 'setup', 'play', 'handoff', 'results', 'campaign-hub', 'campaign-map', 'lan',
     'mp-mode', 'mp-setup', 'mp-theme', 'mp-wait', 'mp-play',
-    'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg', 'boss'
+    'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg', 'boss',
+    # Alpha 12: telas do Módulo 20 (perfil) e detalhe de partida do histórico.
+    'profile', 'profile-history', 'match-detail'
 )
 BASE_SCRIPTS = (
     'js/config.js', 'js/util.js', 'js/storage.js', 'js/bank.js', 'js/engine.js'
@@ -27,6 +29,7 @@ BASE_SCRIPTS = (
 ACTIVE_UI_SCRIPTS = ('js/ui.js', 'js/screens/menu.js', 'js/screens/setup.js', 'js/screens/play.js', 'js/screens/results.js')
 MP_SCRIPTS = ('js/hp.js', 'js/multiplayer/lan.js', 'js/multiplayer/qr.js', 'js/multiplayer/qr-reader.js', 'js/multiplayer/local.js', 'js/multiplayer/alt.js')  # M18 (HP) + M13 (+ transporte e QR suplementar)
 M12_SCRIPTS = ('js/campaign.js', 'js/screens/campaign.js')  # M12 (alpha #4)
+PROFILE_SCRIPTS = ('js/screens/profile.js',)  # Módulo 20: registra as ações profile-* via onAction
 PENDING_UI_SCRIPTS = ('js/main.js')
 TEMPLATES = (
     'tpl-choice', 'tpl-player-field', 'tpl-roster-item', 'tpl-ranking-item',
@@ -46,7 +49,7 @@ VOID_TAGS = {
     'link', 'meta', 'param', 'source', 'track', 'wbr'
 }
 ID_RE = re.compile(
-    r'^(?:bq5|boss|screen|boot|menu|setup|play|handoff|results|campaign|lan|mp|alt|tpl|regiao)-[a-z0-9-]+$|^modal-title$'
+    r'^(?:bq5|boss|screen|boot|menu|setup|play|handoff|results|campaign|lan|mp|alt|tpl|regiao|profile|mapa)-[a-z0-9-]+$|^modal-title$'
 )
 
 passed = 0
@@ -375,7 +378,7 @@ def main():
     for item in parser.tags:
         if item.tag == 'section' and item.attrs.get('data-screen'):
             screens[item.attrs['data-screen']] = item
-    check('nove telas esperadas existem', set(screens) == set(SCREENS), {'faltam': sorted(set(SCREENS)-set(screens)), 'extras': sorted(set(screens)-set(SCREENS))})
+    check('telas esperadas existem (Alpha 12: + perfil, histórico e detalhe)', set(screens) == set(SCREENS), {'faltam': sorted(set(SCREENS)-set(screens)), 'extras': sorted(set(screens)-set(SCREENS))})
     for name in SCREENS:
         item = screens.get(name)
         check('tela {} usa id screen-{}'.format(name, name), item is not None and item.attrs.get('id') == 'screen-' + name)
@@ -438,7 +441,7 @@ def main():
     html_actions = {item.attrs['data-action'] for item in parser.tags if 'data-action' in item.attrs}
     documented_actions = contract_action_set(contract)
     registered_actions = set()
-    for module_path in ACTIVE_UI_SCRIPTS + MP_SCRIPTS + M12_SCRIPTS:
+    for module_path in ACTIVE_UI_SCRIPTS + MP_SCRIPTS + M12_SCRIPTS + PROFILE_SCRIPTS:
         source = (paths['game'] / module_path).read_text(encoding='utf-8') if (paths['game'] / module_path).is_file() else ''
         registered_actions.update(re.findall(r"onAction\(['\"]([^'\"]+)['\"]", source))
     generated_actions = documented_actions & registered_actions
@@ -593,7 +596,9 @@ def main():
     check('não existe controle de pausa na tela de partida', not any(item.attrs.get('data-action', '').lower() in ('pause', 'pause-game', 'resume-game') for item in parser.tags) and 'pausar partida' not in html.lower())
     # Alpha 6: o subtítulo foi removido; a identidade no menu é apenas "Cinco Brasis".
     check('menu exibe "Cinco Brasis" sem subtítulo (Alpha 6)', 'Cinco Brasis' in html and 'bq5-brand__tagline' not in html and 'sexto eixo' not in html.lower())
-    check('menu inclui identidade e indicadores de progresso', {'menu-player-name', 'menu-player-rank', 'menu-progress-text', 'menu-progress-count', 'menu-progress-bar'} <= static_ids)
+    # Alpha 10.1: o progresso de regiões saiu do menu (vive só no perfil); a
+    # identidade do cartão é o nome do jogador. Alpha 12 removeu recorde solo.
+    check('menu inclui identidade do jogador (Alpha 10.1+: progresso só no perfil)', {'menu-player-name'} <= static_ids)
 
     # ---- scripts ----
     scripts = [item for item in parser.tags if item.tag == 'script' and item.attrs.get('src')]
@@ -651,8 +656,9 @@ def main():
                 if class_name not in css_classes:
                     unknown_classes.append('{} -> .{}'.format(file.name, class_name))
             # Exceção documentada (alpha #4): qr.js/local.js escrevem estilo intrínseco de
-            # canvas/imagem QR (dimensionamento dinâmico); demais módulos seguem a regra.
-            if file.name not in ('qr.js', 'local.js'):
+            # canvas/imagem QR (dimensionamento dinâmico). Alpha 12: art.js usa as custom
+            # properties --bq5-sprite-* para posicionar a sprite sheet dos mascotes.
+            if file.name not in ('qr.js', 'local.js', 'art.js'):
                 for match in re.finditer(r'\.style\.(?:setProperty|[\w]+)\s*(?:\(|=)', source):
                     context = source[match.start():match.start()+120]
                     if not re.search(r"['\"]--(?:p|c)['\"]", context):

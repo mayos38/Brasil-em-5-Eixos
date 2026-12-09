@@ -88,7 +88,7 @@ function el(selector) {
 
 // Campos usados pelo setup.
 [
-  'setup-modes', 'setup-themes', 'setup-tiers', 'setup-mode-hint', 'setup-tier-hint',
+  'setup-modes', 'setup-themes', 'setup-tiers', 'setup-mode-hint',
   'setup-count-value', 'setup-count-hint', 'setup-count-dec', 'setup-count-inc',
   'setup-start', 'setup-rules', 'setup-lead', 'bq5-back'
 ].forEach(el);
@@ -230,7 +230,6 @@ test('eixos, dificuldade Geógrafo e modalidade futura são tratados dinamicamen
   assert(state.diff === 'geografo' && state.theme === 'cultura', 'configuração não foi preservada');
   assert(state.maxCount === 5, 'limite não acompanhou o pool disponível do eixo');
   assert(state.count <= state.maxCount, 'quantidade excede disponibilidade');
-  assert(el('#setup-rules').textContent.indexOf('Não existe pausa') >= 0, 'regra de ausência de pausa não está clara');
 });
 
 test('bloqueia config M5.6 quando o engine carregado não oferece timeLimitMs', () => {

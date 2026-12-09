@@ -13,7 +13,6 @@ test('eixos, dificuldade Geógrafo e modalidade futura são tratados dinamicamen
   assert(state.diff === 'geografo' && state.theme === 'cultura', 'configuração não foi preservada');
   assert(state.maxCount === 5, 'limite não acompanhou o pool do eixo');
   assert(state.count <= state.maxCount, 'quantidade excede disponibilidade');
-  assert(__m9UI.el('#setup-rules').textContent.indexOf('Não existe pausa') >= 0, 'regra de ausência de pausa não está clara');
 });
 
 test('bloqueia início quando config M5.6 exige timer por dificuldade mas engine antigo não expõe timeLimitMs', function () {

@@ -1,5 +1,5 @@
 """Rodador compacto da regressão (usa o próprio subprocess do Python)."""
-import os, subprocess, sys
+import os, re, subprocess, sys
 
 SCRIPTS = [
     "run_campaign.py", "run_ui_menu.py", "run_ui_structure.py", "run_bank.py",
@@ -14,7 +14,10 @@ for s in SCRIPTS:
     r = subprocess.run([sys.executable, p], capture_output=True, text=True)
     out = (r.stdout + r.stderr).strip().splitlines()
     tail = out[-1] if out else ""
-    nfail = sum(1 for l in out if "FAIL" in l.upper())
+    # Conta apenas falhas reais: linhas que COMEÇAM com FAIL (formato das suítes).
+    # Antes, qualquer linha contendo "FAIL" contava — e o ruído ambiente
+    # "warning: Failed to set cwd to temp dir" inflacionava o total de falsos.
+    nfail = sum(1 for l in out if re.match(r'^\s*FAIL\b', l))
     if r.returncode != 0 or nfail:
         bad += 1
     print(s.ljust(22), "rc=%d fails=%d | %s" % (r.returncode, nfail, tail[:70]))

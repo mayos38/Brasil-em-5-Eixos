@@ -74,7 +74,7 @@
     return registry[key];
   }
   var ids = [
-    'setup-modes', 'setup-themes', 'setup-tiers', 'setup-mode-hint', 'setup-tier-hint',
+    'setup-modes', 'setup-themes', 'setup-tiers', 'setup-mode-hint',
     'setup-count-value', 'setup-count-hint', 'setup-count-dec', 'setup-count-inc',
     'setup-start', 'setup-rules', 'setup-lead', 'bq5-back',
     'play-index', 'play-total', 'play-score', 'play-progress', 'play-timer', 'play-time-left',
