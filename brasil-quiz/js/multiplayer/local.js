@@ -39,7 +39,15 @@
   var MP_SCREENS = ['mp-mode', 'mp-setup', 'mp-theme', 'mp-wait', 'mp-play',
     'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg'];
   var NICK_KEY = 'bq5_mp_nickname';
-  var DEFAULT_NAME = 'Explorador';
+
+  // Alpha 13: o nome padrão vem do perfil local — nada de "Explorador" na partida.
+  function defaultName() {
+    try {
+      var p = BQ5.profile && typeof BQ5.profile.get === 'function' ? BQ5.profile.get() : null;
+      if (p && p.name) return String(p.name);
+    } catch (error) {}
+    return 'Jogador';
+  }
   var OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
   // Regras do modo clássico. Podem ser ajustadas em BQ5.config.multiplayer.classic
@@ -88,7 +96,7 @@
       linkSeq: 0,
       transport: null,
       closed: false,
-      meName: DEFAULT_NAME,
+      meName: defaultName(),
       oppName: 'Oponente',
       theme: 'all',
       total: 0,
@@ -138,7 +146,7 @@
 
   function sanitizeName(value, fallback) {
     var text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, 16);
-    return text || fallback || DEFAULT_NAME;
+    return text || fallback || defaultName();
   }
 
   function displayOpp() {
@@ -279,9 +287,10 @@
   }
 
   function readNick() {
-    var name = sanitizeName(getValue('#mp-nick'), DEFAULT_NAME);
+    var nickDefault = defaultName();
+    var name = sanitizeName(getValue('#mp-nick'), nickDefault);
     S.meName = name;
-    if (storage() && typeof storage().setJSON === 'function') storage().setJSON(NICK_KEY, name === DEFAULT_NAME ? '' : name);
+    if (storage() && typeof storage().setJSON === 'function') storage().setJSON(NICK_KEY, name === nickDefault ? '' : name);
     return name;
   }
 
@@ -717,7 +726,7 @@
     var opened = function () {
       if (transport !== S.transport) return;
       if (S.role === 'guest') {
-        S.meName = sanitizeName(S.meName, DEFAULT_NAME);
+        S.meName = sanitizeName(S.meName, defaultName());
         send({ t: 'hello', name: S.meName });
       }
     };
@@ -1701,7 +1710,7 @@
       init();
       teardown();
       S.phase = 'connecting';
-      if (names && names.me) S.meName = sanitizeName(names.me, DEFAULT_NAME);
+      if (names && names.me) S.meName = sanitizeName(names.me, defaultName());
       attach(role, transport);
       return { ok: true };
     },

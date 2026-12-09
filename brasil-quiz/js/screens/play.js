@@ -303,9 +303,30 @@
     } catch (error) { return fallback; }
   }
 
+  // Alpha 13: na tela de partida o cartão mostra o nome real do jogador (perfil)
+  // e o nome completo do mascote — sem abreviar; nomes longos encolhem a fonte.
+  function profileName() {
+    try {
+      var p = global.BQ5 && global.BQ5.profile && typeof global.BQ5.profile.get === 'function' ? global.BQ5.profile.get() : null;
+      if (p && p.name) return String(p.name);
+    } catch (error) {}
+    return 'Jogador';
+  }
+
+  function fitName(node) {
+    if (!node || !node.classList) return;
+    var len = String(node.textContent || '').length;
+    node.classList.remove('bq5-companion__name--fit', 'bq5-companion__name--tiny');
+    if (len > 20) node.classList.add('bq5-companion__name--tiny');
+    else if (len > 13) node.classList.add('bq5-companion__name--fit');
+  }
+
   function renderCastNames() {
-    ui().text('#play-player-name', artName('characters', 'characterId', 'Você'));
+    var pn = ui().el('#play-player-name');
+    ui().text('#play-player-name', profileName());
     ui().text('#play-pet-name', artName('mascots', 'mascotId', 'Companheiro'));
+    fitName(pn);
+    fitName(ui().el('#play-pet-name'));
   }
 
   function renderQuestion() {

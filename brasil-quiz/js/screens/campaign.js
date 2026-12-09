@@ -37,7 +37,10 @@
     revealEndAt: 0,       // instante (Date.now) em que o relógio da resposta começa
     answerEndAt: 0,       // instante em que o tempo da pergunta acaba
     timerId: null,
-    lastOutcome: null
+    lastOutcome: null,
+    chooseEndAt: 0,        // Alpha 13: instante em que o tempo de escolher a carta acaba (5 s)
+    chosen: null,          // índice da carta escolhida (jogador ou sorteio) durante a pausa verde
+    holdTimerId: null      // timer do atraso antes de revelar a pergunta após a escolha
   };
 
   function ui() { return BQ5.ui || null; }
@@ -123,13 +126,16 @@
     var state = !entry.unlocked ? 'locked' : (entry.bossDone ? 'done' : 'available');
     node.setAttribute('data-state', state);
     node.setAttribute('data-region', entry.region);
+    // Alpha 13: menos é mais — o badge com número/✓ fica oculto; a linha alinha à esquerda.
     var badge = node.querySelector('.bq5-route__badge');
-    if (badge) badge.textContent = entry.bossDone ? '✓' : String(index + 1);
+    if (badge) { badge.textContent = ''; badge.hidden = true; }
+    node.setAttribute('data-nobadge', 'true');
     var bp = entry.bossProgress;
     node.querySelector('.bq5-route__best').textContent = entry.unlocked
       ? 'Acertos nas paradas: ' + bp.right + '/' + bp.total
       : 'Vença o chefe da região anterior';
-    node.querySelector('.bq5-route__state').textContent = state === 'locked' ? 'Bloqueada' : (state === 'done' ? 'Chefe vencido' : 'Disponível');
+    // Alpha 13: "Disponível" não aparece mais; só os estados informativos.
+    node.querySelector('.bq5-route__state').textContent = state === 'locked' ? 'Bloqueada' : (state === 'done' ? 'Chefe vencido' : '');
 
     var card = node.querySelector('.bq5-route__card');
     var open = entry.unlocked && S.expanded === entry.region;
@@ -323,7 +329,9 @@
       api.hidden('#campaign-region-head', false);
       renderRegionArtwork(entry.region);
       api.text('#campaign-region-name', regionLabel(entry.region));
-      api.text('#campaign-region-state', stateText(regionState(entry)));
+      // Alpha 13: a região em foco não mostra mais "Disponível".
+      var rstate = regionState(entry);
+      api.text('#campaign-region-state', rstate === 'available' ? '' : stateText(rstate));
       var f = renderRegion(entry, idx);
       if (f) route.appendChild(f);
     }
@@ -530,6 +538,7 @@
 
   function abortBoss(silent) {
     stopTimer();
+    resetChoice(); // Alpha 13: cancela atraso de escolha pendente
     if (C()) C().abortFight();
     S.inFight = false;
     S.fightPhase = null;
@@ -541,7 +550,8 @@
   function quitBoss() {
     ui().openModal({
       title: 'Sair do desafio?',
-      message: 'Sair descarta esta luta e o checkpoint temporário: na próxima entrada o chefe volta a 100% do HP. O progresso salvo da campanha não é apagado. Não existe pausa: o relógio da pergunta continua correndo enquanto esta confirmação estiver aberta.',
+      // Alpha 13: mensagem limpa — sem informação de checkpoint nem de ausência de pausa.
+      message: 'Sair descarta esta luta e volta ao mapa. O progresso salvo da campanha não é apagado.',
       cancelLabel: 'Continuar lutando',
       confirmLabel: 'Sair do desafio',
       onConfirm: function () { abortBoss(false); }
@@ -653,12 +663,13 @@
     setPhase(phase);
 
     if (phase === 'choosing') {
+      resetChoice(); // Alpha 13: contagem e escolha novas a cada mão
       api.hidden('#boss-hand', false);
       renderHand(f, true);
       if (box) box.hidden = true;
       if (opts) opts.hidden = true;
       api.hidden('#boss-feedback', true);
-      api.text('#boss-message', 'Escolha uma carta: você vê só o tema; a pergunta aparece depois.' + (f.checkpointHit ? ' Checkpoint ativo.' : ''));
+      api.text('#boss-message', 'Escolha uma carta antes que o tempo acabe.');
       setBossButtons({});
     } else if (phase === 'revealing' || phase === 'answering') {
       api.hidden('#boss-hand', false);
@@ -676,12 +687,33 @@
     }
   }
 
-  function selectCard(index) {
+  // Alpha 13: a carta é escolhida com destaque verde; a pergunta só aparece após
+  // um leve atraso (chosenHoldMs). Sem escolha em chooseTimeoutMs, o sorteio cai
+  // aleatoriamente entre as 3 cartas da mão.
+  function chooseTimeoutMs() { var v = bossCfg().chooseTimeoutMs; return isInt(v) && v > 0 ? v : 5000; }
+  function chosenHoldMs() { var v = bossCfg().chosenHoldMs; return isInt(v) && v >= 0 ? v : 900; }
+
+  function resetChoice() {
+    if (S.holdTimerId !== null && typeof global.clearTimeout === 'function') global.clearTimeout(S.holdTimerId);
+    S.holdTimerId = null;
+    S.chooseEndAt = 0;
+    S.chosen = null;
+  }
+
+  function markPicked(index) {
+    var api = ui();
+    api.all('.bq5-boss__card', api.el('#boss-hand')).forEach(function (b, i) {
+      if (i === index) b.setAttribute('data-state', 'picked');
+      else b.disabled = true;
+    });
+  }
+
+  function commitCard(index) {
     var c = C();
-    if (!S.inFight || S.fightPhase !== 'choosing') return { ok: false, code: 'BAD_PHASE' };
     var res = c.selectCard(index);
     if (!res || !res.ok) {
       ui().toast(res && res.errors ? res.errors.join(' ') : 'Não foi possível escolher a carta.', 'error');
+      S.chosen = null;
       return res || { ok: false };
     }
     var now = Date.now();
@@ -691,6 +723,28 @@
     renderBoss(res.fight);
     tick();
     return res;
+  }
+
+  function selectCard(index, byTimeout) {
+    var c = C();
+    if (!S.inFight || S.fightPhase !== 'choosing') return { ok: false, code: 'BAD_PHASE' };
+    if (S.chosen !== null) return { ok: false, code: 'ALREADY_CHOSEN' };
+    var f0 = c.fightSnapshot();
+    var hand = f0 && Array.isArray(f0.hand) ? f0.hand : [];
+    if (!isInt(index) || index < 0 || index >= hand.length) return { ok: false, code: 'BAD_CARD' };
+    S.chosen = index;
+    markPicked(index);
+    var label = themeLabel(hand[index].theme);
+    ui().text('#boss-message', byTimeout
+      ? 'Tempo esgotado — carta sorteada: ' + label + '.'
+      : 'Carta escolhida: ' + label + '. Preparando a pergunta…');
+    if (S.holdTimerId !== null && typeof global.clearTimeout === 'function') global.clearTimeout(S.holdTimerId);
+    S.holdTimerId = global.setTimeout(function () {
+      S.holdTimerId = null;
+      if (!S.inFight || S.fightPhase !== 'choosing' || S.chosen !== index) return;
+      commitCard(index);
+    }, chosenHoldMs());
+    return { ok: true, index: index };
   }
 
   function selectAnswer(index) {
@@ -799,6 +853,7 @@
       return res || { ok: false };
     }
     stopTimer();
+    resetChoice(); // Alpha 13
     S.inFight = false;
     S.fightPhase = null;
     var r = res.result;
@@ -819,6 +874,25 @@
     if (!f || f.over) { stopTimer(); return; }
     var api = ui();
     var now = Date.now();
+
+    // Alpha 13: escolha da carta com contagem regressiva; ao esgotar, sorteio entre as 3.
+    if (f.phase === 'choosing') {
+      if (!S.chooseEndAt) S.chooseEndAt = now + chooseTimeoutMs();
+      var totalChoose = chooseTimeoutMs();
+      var leftChoose = Math.max(0, S.chooseEndAt - now);
+      var secsChoose = Math.ceil(leftChoose / 1000);
+      api.text('#boss-time-left', secsChoose + ' s');
+      setMeter('#boss-timer', totalChoose > 0 ? leftChoose / totalChoose : 0);
+      if (S.chosen === null) {
+        var ct = api.el('#boss-timer');
+        if (ct) ct.setAttribute('data-level', leftChoose < totalChoose * 0.2 ? 'danger' : (leftChoose < totalChoose * 0.5 ? 'warn' : 'ok'));
+        api.text('#boss-message', 'Escolha uma carta em ' + secsChoose + ' s…');
+        if (leftChoose <= 0 && f.hand && f.hand.length) selectCard(Math.floor(Math.random() * f.hand.length), true);
+      } else if (f.hand && f.hand[S.chosen]) {
+        api.text('#boss-message', 'Carta escolhida: ' + themeLabel(f.hand[S.chosen].theme) + '. Preparando a pergunta…');
+      }
+      return;
+    }
 
     if (f.phase === 'revealing' || f.phase === 'answering') {
       if (S.fightPhase === 'revealing') {

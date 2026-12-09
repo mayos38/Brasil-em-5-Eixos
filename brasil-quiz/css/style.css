@@ -624,10 +624,14 @@ code {
   color: var(--bq5-text-secondary);
   max-width: calc(var(--bq5-avatar) + 2.5rem);
   text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Alpha 13: nome do jogador/mascote sem abreviar — quebra em até duas linhas
+     e a fonte encolhe via --fit/--tiny (aplicadas por play.js). */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
 }
+.bq5-companion__name--fit { font-size: calc(var(--bq5-fs-xs) * 0.85); }
+.bq5-companion__name--tiny { font-size: calc(var(--bq5-fs-xs) * 0.72); }
 /* lado a lado: o nome não invade o vizinho */
 .bq5-cast .bq5-companion__name { max-width: calc(var(--bq5-avatar) + var(--bq5-sp-2)); }
 .bq5-companion--sm { width: var(--bq5-avatar-sm); }
@@ -798,7 +802,7 @@ code {
 
 
 /* ---------- 9. TELA: CAMPANHA (rota Norte -> Sul) ---------- */
-.bq5-route { display: grid; gap: 0; counter-reset: bq5-stage; padding-left: var(--bq5-sp-2); }
+.bq5-route { display: grid; gap: 0; counter-reset: bq5-stage; padding-left: 0; }
 .bq5-route__node { position: relative; display: grid; grid-template-columns: 2.75rem 1fr; gap: var(--bq5-sp-3); align-items: center; padding-bottom: var(--bq5-sp-4); }
 .bq5-route__node:not(:last-child)::before {
   content: "";
@@ -829,6 +833,10 @@ code {
 }
 .bq5-route__node[data-state="done"] .bq5-route__badge { background: var(--c, var(--bq5-primary)); border-color: var(--c, var(--bq5-primary)); color: var(--bq5-bg); }
 .bq5-route__node[data-state="locked"] { opacity: 0.6; }
+/* Alpha 13: badge oculto — sem número isolado à esquerda das paradas */
+.bq5-route__badge[hidden] { display: none; }
+.bq5-route__node[data-nobadge] { grid-template-columns: 1fr; gap: var(--bq5-sp-2); }
+.bq5-route__node[data-nobadge]:not(:last-child)::before { display: none; }
 .bq5-route__card {
   display: flex;
   align-items: center;
@@ -873,17 +881,18 @@ path.bq5-cmap__region { cursor: pointer; outline: none; transition: filter var(-
 path.bq5-cmap__region:hover, path.bq5-cmap__region:focus-visible { filter: brightness(1.12); }
 path.bq5-cmap__region[data-state="locked"] { opacity: 0.5; cursor: default; }
 path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
-.bq5-cmap__regionhead { display: grid; gap: var(--bq5-sp-1); justify-items: center; text-align: center; }
-.bq5-cmap__nav { display: flex; align-items: center; justify-content: center; gap: var(--bq5-sp-2); }
+/* Alpha 13: região em foco realinhada à esquerda da tela (teste: celular vertical) */
+.bq5-cmap__regionhead { display: grid; gap: var(--bq5-sp-1); justify-items: start; text-align: left; }
+.bq5-cmap__nav { display: flex; align-items: center; justify-content: flex-start; gap: var(--bq5-sp-2); }
 .bq5-cmap__arrow { flex: none; width: var(--bq5-nav-size); height: var(--bq5-nav-size); padding: 0; line-height: 1; font-size: var(--bq5-fs-lg); }
-.bq5-cmap__regionname { margin: 0; font-size: 1.6rem; text-align: center; }
+.bq5-cmap__regionname { margin: 0; font-size: 1.6rem; text-align: left; }
 
 /* Recorte geográfico da região selecionada */
 .bq5-cmap__region-art {
   width: 100%;
   max-width: 260px;
   height: 160px;
-  margin-inline: auto;
+  margin-inline: 0;
   display: grid;
   place-items: center;
 }
@@ -1671,7 +1680,9 @@ path.bq5-cmap__region:focus-visible { outline: 2px solid var(--bq5-focus); outli
 .bq5-boss__card-note { font-size: var(--bq5-fs-xs); color: var(--bq5-warning); }
 .bq5-boss__card[data-vulnerable="true"] { border-color: var(--bq5-warning); }
 .bq5-boss__card[data-state="chosen"] { border-color: var(--bq5-primary); background: var(--bq5-surface-1); }
-.bq5-boss__card:disabled:not([data-state="chosen"]) { opacity: 0.55; }
+/* Alpha 13: carta escolhida (jogador ou sorteio) fica verde durante o atraso */
+.bq5-boss__card[data-state="picked"] { border-color: var(--bq5-success); background: var(--bq5-success-bg); }
+.bq5-boss__card:disabled:not([data-state="chosen"]):not([data-state="picked"]) { opacity: 0.55; }
 .bq5-boss__card:active:not(:disabled) { transform: scale(0.97); }
 .bq5-boss__card:focus-visible { outline: 3px solid var(--bq5-focus); outline-offset: 2px; }
 @media (hover: hover) { .bq5-boss__card:hover:not(:disabled) { border-color: var(--bq5-primary); } }

@@ -148,9 +148,7 @@ else state.count = 0;
 
 
 api.text('#setup-count-value', state.count > 0 ? state.count : '—');
-api.text('#setup-count-hint', available > 0
-? 'Até ' + available + ' questões disponíveis para esta combinação.'
-: 'Não há questões disponíveis para esta combinação. Escolha outro eixo ou dificuldade.');
+// Alpha 13 (menos é mais): a contagem de combinações possíveis sai da tela.
 var dec = api.el('#setup-count-dec');
 var inc = api.el('#setup-count-inc');
 if (dec) dec.disabled = state.count <= 1;
@@ -204,9 +202,7 @@ if (start) start.disabled = available <= 0 || !bank() || !bank().loaded();
     renderChoiceGroup('#setup-themes', themeOptions(), state.theme, 'setup-select-theme', function (value) { select('theme', value); });
     renderChoiceGroup('#setup-tiers', difficultyOptions(), state.diff, 'setup-select-diff', function (value) { select('diff', value); });
     renderCount();
-    api.text('#setup-lead', loaded
-      ? count.toLocaleString('pt-BR') + (count === 1 ? ' questão carregada no banco.' : ' questões carregadas no banco.')
-      : 'O banco ainda não foi carregado. A partida ficará indisponível até a inicialização terminar.');
+    // Alpha 13 (menos é mais): o lead não mostra mais quantas questões estão no banco.
     return { ok: true, state: getState(), available: state.maxCount };
   }
 

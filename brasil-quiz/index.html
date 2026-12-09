@@ -300,7 +300,8 @@
               <output id="setup-count-value" class="bq5-stepper__value bq5-num" aria-live="polite">10</output>
               <button id="setup-count-inc" class="bq5-stepper__btn" type="button" data-action="count-inc" aria-label="Mais perguntas">+</button>
             </div>
-            <p id="setup-count-hint" class="bq5-hint"></p>
+            <!-- Alpha 13: contagem de combinações removida da tela (elemento mantém o ID) -->
+            <p id="setup-count-hint" class="bq5-hint" hidden></p>
           </section>
           <section id="setup-section-rules" class="bq5-section" aria-labelledby="setup-rules-title">
             <h2 id="setup-rules-title" class="bq5-section__title">Regras da partida</h2>
@@ -1103,16 +1104,24 @@
 
   <!-- conteúdo opcional do diálogo de opções do menu -->
   <template id="tpl-menu-options">
+    <!-- Alpha 13 (menos é mais): bullet points orientam o que muda ao desativar;
+         sem texto de persistência no dispositivo. -->
     <div class="bq5-menu-options">
       <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button" data-action="toggle-motion" aria-pressed="false">
         Reduzir animações: desativado
       </button>
-      <p class="bq5-hint">A preferência fica salva neste dispositivo e vale para todas as sessões, assim como o áudio. A preferência de acessibilidade configurada no sistema continua sendo respeitada.</p>
+      <ul class="bq5-rules">
+        <li>Ao desativar, a interface volta a usar todas as animações (entradas, pop e tremor).</li>
+        <li>O jogo funciona igual; muda apenas o movimento na tela.</li>
+      </ul>
       <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button"
         data-action="toggle-audio" aria-pressed="false">
         Música e efeitos sonoros: ativados
       </button>
-      <p class="bq5-hint">A preferência de áudio fica salva neste dispositivo.</p>
+      <ul class="bq5-rules">
+        <li>Ao desativar, o jogo fica mudo: sem música nem efeitos sonoros.</li>
+        <li>Os avisos visuais — placar e feedback de acerto/erro — continuam normalmente.</li>
+      </ul>
     </div>
   </template>
 
