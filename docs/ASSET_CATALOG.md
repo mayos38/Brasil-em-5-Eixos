@@ -55,7 +55,7 @@ Conclusão do inventário: o projeto hoje **não possui nenhum arquivo de asset 
 
 | # | Asset | Pasta-alvo | Formato | Status | Origem / licença |
 |---|-------|-----------|---------|--------|------------------|
-| F1 | Mapas regionais ilustrados das 5 regiões (norte, nordeste, centro-oeste, sudeste, sul) para a tela de campanha | `assets/maps/` (`mapa-regiao-norte.svg`, …) | SVG com `data-regiao` | **Planejado** — módulo 12; base: extrair e evoluir o E1. Desde 2026-11-29 existe mapa provisório único em disco (ver §8, X1), usado pela tela de campanha até a pixel art | Interna / por definir na criação |
+| F1 | Mapas regionais ilustrados das 5 regiões (norte, nordeste, centro-oeste, sudeste, sul) para a tela de campanha | `assets/maps/` (`mapa-regiao-norte.svg`, …) | SVG com `data-regiao` | **Planejado** — módulo 12; base: extrair e evoluir o E1. Desde 2026-11-29 existiu mapa provisório único em disco (ver §8, X1); desde a Alpha #14 (2026-12-10) a tela de campanha usa a pixel art própria (ver §8, X2) | Interna / por definir na criação |
 | F2 | Mapa da campanha mundial (expansão futura) | `assets/maps/` (`mapa-campanha-mundial.svg`) | SVG | **Planejado** — depende do escopo da expansão "campanha mundial" | Interna / por definir na criação |
 | F3 | Ilustrações específicas de conteúdo (ex.: fauna/região em revisões educativas) | `assets/images/illustrations/` | WebP/AVIF ou SVG | **Planejado** — pós-Beta, conforme necessidade editorial do banco | Interna / por definir na criação |
 | F4 | Elementos visuais para cartas (multiplayer/batalhas com cartas) | `assets/images/illustrations/` + moldura em CSS | WebP/SVG + CSS | **Planejado** — módulos 13–14 e expansão "batalhas com cartas" | Interna / por definir na criação |
@@ -87,8 +87,14 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 | # | Recurso | Localização | Formato | Origem / licença | Atribuição exigida | SHA-256 |
 |---|---------|-------------|---------|------------------|--------------------|---------|
 | X1 | Mapa do Brasil com as 5 regiões como blocos clicáveis (tela de campanha) | `brasil-quiz/assets/art/illustrations/mapa-brasil-regioes.svg` | SVG (`<path data-regiao>` por região) | Externa — geometria amCharts geodata **5.2.0** (GeoJSON `brazilLow`, 27 estados), **CC BY 4.0** | "Dados geográficos © amCharts — https://www.amcharts.com/svg-maps/brazil/" (também em comentário no próprio arquivo) | `ed72cbcef73fd8bdfff0cbc86080c764d2067554fb8312dbc9183eaadee949a9` |
+| X2 | Mapa do Brasil em pixel art com as 5 regiões clicáveis (tela de campanha — hub e região em foco) | `brasil-quiz/assets/art/illustrations/brasil pixel.png` | PNG RGBA 256×246, paleta plana de 10 tons + contorno `#2A1D12` | Criação própria (pixel art baseada no traçado do X1) — sem geometria amCharts | Não exigida | `474d583d01e2b158ceb7a171d0b6865e49f5a4df39c350eb7445fcdf6e79b395` |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
 - É asset **provisório** da tela de campanha (Update Alpha #6), a ser substituído pela pixel art própria quando criada; ao substituir, manter este registro e cadastrar o novo arquivo com hash próprio.
 - Desde 2026-11-29 também embutido **inline** em `brasil-quiz/index.html` (`#screen-campaign-map`, dentro de `#campaign-map-wrap`) — o próprio SVG do arquivo, com os `<path>` ganhando `class="bq5-cmap__region"`; ao substituir o asset, manter as duas cópias sincronizadas.
+
+Notas do X2:
+- Entra em uso na Alpha #14 (2026-12-10), substituindo o X1 como mapa da tela de campanha; o registro do X1 permanece como histórico e o arquivo SVG continua no disco.
+- Desde a Alpha #14 não há mais cópia inline do SVG em `brasil-quiz/index.html`: o PNG é referenciado uma única vez (`<img class="bq5-cmap__png">`) e as 5 regiões clicáveis são `<button>` nativos (`id="mapa-norte|nordeste|centro-oeste|sudeste|sul"`, `data-regiao`) recortados por `clip-path` no CSS, com a região em foco exibida como sprite CSS (classes `.bq5-cmap__region-art--*`). A geometria dos recortes foi gerada offline a partir das máscaras de cor do próprio PNG (cobertura total dos 29.127 pixels opacos; contornos simplificados com razão de área ≈ 1,000).
+- `image-rendering: pixelated` no CSS preserva o visual pixel art em qualquer escala.

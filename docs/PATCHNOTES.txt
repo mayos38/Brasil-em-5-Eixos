@@ -248,3 +248,25 @@ Módulo de áudio:
 - Novo som de derrota (assets/audio/sfx/som-derrota-1.ogg, 13,3 s, -20,4 LUFS-I no padrão do projeto): dispara uma única vez assim que a derrota é definida — chefe da campanha e duelos 1x1 (clássico e alternativo); nunca no modo solo. Corta imediatamente a música de batalha; a faixa só volta a tocar após o jogador sair da tela de resultados. Suporte no motor: campo stopMusic no catálogo + deduplicação de cue em audio.js.
 
 Status: Implementado, dia 09-12-2026; testes: run_audio.py 13/13 (inclui corte imediato do cue defeat), run_ui_structure.py OK (validador e UI_CONTRACT sincronizados com a alpha), regressão completa verde (checkpoint cp-53).
+
+
+Update alpha #13: Atualização "menos é mais" (solo, campanha, configurações e nomes) + correção da Arara.
+
+Modo solo:
+- Removida do topo da tela de jogar sozinho a informação de quantas questões estão carregadas no banco; removida também a contagem de combinações possíveis abaixo do número de perguntas. A tela fica mais limpa, mantendo só o essencial para começar.
+
+Campanha — região em foco e chefe:
+- Removido o rótulo "Disponível" das paradas e o número 1–5 que aparecia isolado à esquerda dos pontos (a ordem continua legível pelo posicionamento natural da lista). A tela do foco da região foi realinhada à esquerda para melhor uso em celular na vertical.
+- O botão de confirmação ao sair da luta de chefe agora traz só a informação essencial, sem mencionar checkpoint nem ausência de pausa.
+- Mudança importante no duelo com o chefe: o jogador tem 5 segundos para escolher qual carta (pergunta) quer responder; se o tempo esgotar, uma das 3 opções é sorteada automaticamente. A tela informa qual opção foi escolhida destacando-a em verde — tanto a escolha do jogador quanto a do sistema — e aguarda um leve atraso (~900 ms) antes de trocar para a pergunta.
+
+Menu principal — configurações:
+- As descrições das opções viraram bullet points explicando o que muda ao desativar cada uma (animações, áudio etc.), orientando o jogador; removida a informação sobre persistência no dispositivo, deixando a interface mais limpa.
+
+Telas de partida (todos os modos):
+- Removido o nome genérico "Explorador": agora aparece o nome real do jogador e o nome completo do mascote, sem abreviar. Nomes longos encolhem a fonte dinamicamente ou quebram em duas linhas para caber no espaço.
+
+Correção de bugs:
+- A Arara nunca carregava: o catálogo referencia assets/art/mascots/arara.png (minúsculas), mas o arquivo no disco era "Arara.png" — funcionava no Windows e falhava em servidores sensíveis a caixa (mesma causa da onça-pintada). Arquivo renomeado para o nome exato do catálogo; imagem verificada como íntegra.
+
+Status: Implementado, dia 09-12-2026; regressão completa verde (campaign, ui_menu, ui_structure, bank, engine, setup_play, results_v8, storage — todas rc=0); e2e_campaign_browser.py atualizado para o fluxo do destaque verde. Checkpoint cp-54.

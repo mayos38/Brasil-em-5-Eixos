@@ -181,95 +181,30 @@
   function stateText(state) {
     return state === 'locked' ? 'Bloqueada' : (state === 'done' ? 'Chefe vencido' : 'Disponível');
   }
+  // Alpha #14/#14.1 (mapa pixel art): a região em foco é um recorte do asset "brasil pixel.png"
+  // feito só com CSS — cada classe .bq5-cmap__region-art--<regiao> já traz a caixa exata, o
+  // sprite em escala inteira (k=2; k=1 em telas estreitas) e o clip-path que mostra SOMENTE a
+  // região (vizinhas somem, como no mapa SVG antigo). Geometrias derivadas offline das máscaras.
+  // Sem medição em tempo de execução (funciona com a tela oculta, sem getBBox/probe) e sem
+  // estilo inline (regra do teste estrutural). A centralização vem do margin-inline: auto.
+  var REGION_ART_CLASSES = {
+    norte: 'bq5-cmap__region-art--norte',
+    nordeste: 'bq5-cmap__region-art--nordeste',
+    'centro-oeste': 'bq5-cmap__region-art--centro-oeste',
+    sudeste: 'bq5-cmap__region-art--sudeste',
+    sul: 'bq5-cmap__region-art--sul'
+  };
   function renderRegionArtwork(region) {
-  var api = ui();
-  var host = api.el('#campaign-region-art');
-  var mapWrap = api.el('#campaign-map-wrap');
-
-  if (!host || !mapWrap) return false;
-
-  clear(host);
-
-  var sourceSvg = mapWrap.querySelector('svg');
-  if (!sourceSvg) return false;
-
-  var paths = sourceSvg.querySelectorAll('path.bq5-cmap__region');
-  var ns = 'http://www.w3.org/2000/svg';
-
-  var svg = global.document.createElementNS(ns, 'svg');
-  var group = global.document.createElementNS(ns, 'g');
-
-  svg.setAttribute('width', '260');
-  svg.setAttribute('height', '160');
-  svg.setAttribute('viewBox', sourceSvg.getAttribute('viewBox') || '0 0 612 639');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Recorte geográfico da região ' + regionLabel(region));
-
-  var count = 0;
-
-  for (var i = 0; i < paths.length; i++) {
-    if (paths[i].getAttribute('data-regiao') !== region) continue;
-
-    var clone = paths[i].cloneNode(true);
-
-    // Evita IDs duplicados e reaproveitamento dos estilos interativos do mapa.
-    clone.removeAttribute('id');
-    clone.removeAttribute('data-state');
-    clone.removeAttribute('aria-label');
-    clone.setAttribute('class', 'bq5-cmap__region-slice');
-    clone.setAttribute('pointer-events', 'none');
-
-    group.appendChild(clone);
-    count++;
+    var api = ui();
+    var host = api.el('#campaign-region-art');
+    if (!host) return false;
+    var cls = REGION_ART_CLASSES[region];
+    if (!cls) return false;
+    clear(host);
+    host.setAttribute('class', 'bq5-cmap__region-art ' + cls);
+    return true;
   }
 
-  if (!count) return false;
-
-  svg.appendChild(group);
-  host.appendChild(svg);
-
-  // Enquadra somente os estados copiados. A medida é feita num SVG auxiliar sempre
-  // renderizado (fora da tela): a tela da campanha pode ainda estar oculta aqui e
-  // getBBox() devolveria 0 ou lançaria erro, deixando o recorte invisível.
-  var bounds = regionBounds(region, paths);
-  if (bounds) {
-    var padding = Math.max(4, Math.max(bounds.width, bounds.height) * 0.025);
-    svg.setAttribute('viewBox', [
-      bounds.x - padding,
-      bounds.y - padding,
-      bounds.width + padding * 2,
-      bounds.height + padding * 2
-    ].join(' '));
-  }
-  // Sem medida válida o recorte continua visível, no enquadramento do mapa inteiro.
-  return true;
-}
-  var regionBoundsCache = {};
-  function regionBounds(region, paths) {
-    if (regionBoundsCache[region]) return regionBoundsCache[region];
-    var ns = 'http://www.w3.org/2000/svg';
-    var doc = global.document;
-    var probe = doc.createElementNS(ns, 'svg');
-    probe.setAttribute('width', '10');
-    probe.setAttribute('height', '10');
-    probe.setAttribute('aria-hidden', 'true');
-    probe.setAttribute('class', 'bq5-cmap__probe');
-    var g = doc.createElementNS(ns, 'g');
-    for (var i = 0; i < paths.length; i++) {
-      if (paths[i].getAttribute('data-regiao') === region) g.appendChild(paths[i].cloneNode(true));
-    }
-    probe.appendChild(g);
-    doc.body.appendChild(probe);
-    var box = null;
-    try {
-      var b = g.getBBox();
-      if (b && b.width > 0 && b.height > 0) box = { x: b.x, y: b.y, width: b.width, height: b.height };
-    } catch (error) { box = null; }
-    doc.body.removeChild(probe);
-    if (box) regionBoundsCache[region] = box;
-    return box;
-  }
   // Pinta o cabeçalho comum (tiers/lead/done/total/meter) e depois ramifica:
   // estado mapa (S.expanded === null) ou foco de região (S.expanded = chave da região).
   function renderMap() {
@@ -308,13 +243,13 @@
     clear(route);
 
     if (!entry) {
-      // Estado mapa: SVG visível, região em destaque oculta e rota vazia.
+      // Estado mapa: PNG clicável visível, região em destaque oculta e rota vazia.
       S.expanded = null;
       api.hidden('#campaign-map-wrap', false);
       api.hidden('#campaign-region-head', true);
       var wrap = api.el('#campaign-map-wrap');
       if (wrap) {
-        api.all('path.bq5-cmap__region', wrap).forEach(function (p) {
+        api.all('.bq5-cmap__region', wrap).forEach(function (p) {
           var key = p.getAttribute('data-regiao');
           var e = null;
           for (var j = 0; j < hub.regions.length; j++) if (hub.regions[j].region === key) { e = hub.regions[j]; break; }
@@ -324,7 +259,7 @@
         });
       }
     } else {
-      // Estado foco: SVG oculto, região em destaque com nome/estado e rota só da região.
+      // Estado foco: mapa oculto, região em destaque com nome/estado e rota só da região.
       api.hidden('#campaign-map-wrap', true);
       api.hidden('#campaign-region-head', false);
       renderRegionArtwork(entry.region);
@@ -976,21 +911,27 @@
         selectAnswer(Number(button.getAttribute('data-index')));
       });
     }
-    // Regiões clicáveis do mapa inline (clique + Enter/Espaço).
+    // Regiões clicáveis do mapa pixel art: <button> nativos (clique + Enter/Espaço já são
+    // tratados pelo navegador); o fallback role/tabindex/keydown vale só para formas não-nativas.
     var wrap = api.el('#campaign-map-wrap');
     if (wrap && wrap.querySelectorAll) {
-      var paths = wrap.querySelectorAll('path.bq5-cmap__region');
+      var paths = wrap.querySelectorAll('.bq5-cmap__region');
       for (var k = 0; k < paths.length; k++) (function (p) {
-        p.setAttribute('role', 'button');
-        p.setAttribute('tabindex', '0');
+        var native = (p.tagName || '').toUpperCase() === 'BUTTON';
+        if (!native) {
+          p.setAttribute('role', 'button');
+          p.setAttribute('tabindex', '0');
+        }
         function go() { focusRegion(p.getAttribute('data-regiao')); }
         if (p.addEventListener) {
           p.addEventListener('click', go);
-          p.addEventListener('keydown', function (ev) {
-            if (!ev || (ev.key !== 'Enter' && ev.key !== ' ')) return;
-            if (typeof ev.preventDefault === 'function') ev.preventDefault();
-            go();
-          });
+          if (!native) {
+            p.addEventListener('keydown', function (ev) {
+              if (!ev || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+              if (typeof ev.preventDefault === 'function') ev.preventDefault();
+              go();
+            });
+          }
         }
       })(paths[k]);
     }
