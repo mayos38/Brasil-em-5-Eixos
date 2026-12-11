@@ -302,3 +302,10 @@ Correções e ajustes pós-lançamento:
 Governança: os 13 PNGs entraram no ASSET_CATALOG (§8, X3–X6) com SHA-256 de cada arquivo; docs/NAVEGACAO_BOTOES.md §4–5 reescritos para refletir o implementado.
 
 Status: Implementado, dia 10-12-2026; testes: run_ui_structure.py OK (440 verificações), regressão completa verde (8/8 suítes) e smoke V8 dos sprites de dano/crítico; checkpoint cp-58.
+
+Update alpha #15.2 hotfix: o dano agora é só o sprite novo; paliativo de saturação no mapa da campanha.
+
+- Efeito antigo de dano removido de vez: o alvo deixou de tremer/piscar em vermelho e o risco quadriculado sumiu — todo dano (campanha, chefe e duelo) mostra apenas o sprite animado feito à mão junto ao número flutuante, como definido na alpha #15.
+- Mapa "apagado": a investigação de código não achou defeito; a causa é arte. Paliativo temporário via CSS (filter: saturate(1.3) brightness(1.06)) no PNG do hub e no recorte da região em foco, até a reexportação com saturação/brilho corretos — quando a nova arte chegar, o filtro será removido.
+
+Status: Implementado, dia 10-12-2026; regressão completa verde (8/8 suítes) e run_ui_structure OK (440 verificações); checkpoint cp-59.
