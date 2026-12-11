@@ -1,7 +1,8 @@
 /* ============================================================
  * Cinco Brasis — Efeitos visuais (alpha #11): BQ5.fx
  * Feedback puramente visual, sem regra de jogo. Só CSS + DOM, sem libs.
- *   fx.hit(alvo, {crit, text})  tremor + piscar vermelho + risco quadriculado (+ número flutuante)
+ *   fx.hit(alvo, {crit, text})  dano = sprite do usuário (fx-dano[-critico].png) + número flutuante
+ *                               (Alpha 15.2: tremor/piscar/risco antigos removidos — substituídos pelos PNGs)
  *   fx.float(alvo, texto, {kind}) número/texto subindo e esmaecendo ('dmg' | 'crit' | 'heal')
  *   fx.pop(alvo)                pulinho de acerto (feedback positivo leve)
  *   fx.result(desfecho, {title, text, delay}) pop-up com a tela esmaecida:
@@ -95,25 +96,10 @@
     var el = resolve(target);
     if (!el) return false;
     opts = opts || {};
-    var crit = !!opts.crit;
-    el.setAttribute('data-fx-crit', crit ? 'true' : 'false');
-    restart(el, 'bq5-fx-hit');
-    // risco quadriculado dentro da moldura (se houver), senão no próprio alvo
-    var frame = el.querySelector('.bq5-companion__frame') || el;
-    var old = frame.querySelectorAll(':scope > .bq5-fx-slash');
-    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var s = doc.createElement('span');
-    s.className = 'bq5-fx-slash' + (crit ? ' bq5-fx-slash--crit' : '');
-    s.setAttribute('aria-hidden', 'true');
-    frame.appendChild(s);
-    autoRemove(s, 900);
-    el.addEventListener('animationend', function done(ev) {
-      if (ev.target !== el) return;
-      el.classList.remove('bq5-fx-hit');
-      el.removeAttribute('data-fx-crit');
-      el.removeEventListener('animationend', done);
-    });
-    if (opts.text != null) float(el, opts.text, { kind: crit ? 'crit' : 'dmg' });
+    // Alpha 15.2 hotfix: o dano agora é só o sprite do usuário + número flutuante.
+    // O efeito antigo (tremor bq5-fx-hit + piscar vermelho + risco quadriculado) foi
+    // removido a pedido — os PNGs fx-dano*.png o substituem. Alvo sem texto vira no-op.
+    if (opts.text != null) float(el, opts.text, { kind: opts.crit ? 'crit' : 'dmg' });
     return true;
   }
 
