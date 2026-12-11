@@ -270,3 +270,35 @@ Correção de bugs:
 - A Arara nunca carregava: o catálogo referencia assets/art/mascots/arara.png (minúsculas), mas o arquivo no disco era "Arara.png" — funcionava no Windows e falhava em servidores sensíveis a caixa (mesma causa da onça-pintada). Arquivo renomeado para o nome exato do catálogo; imagem verificada como íntegra.
 
 Status: Implementado, dia 09-12-2026; regressão completa verde (campaign, ui_menu, ui_structure, bank, engine, setup_play, results_v8, storage — todas rc=0); e2e_campaign_browser.py atualizado para o fluxo do destaque verde. Checkpoint cp-54.
+
+
+Update alpha #14: O mapa da campanha virou pixel art (hub + região em foco).
+
+O SVG inline de 27 caminhos foi substituído pela arte "brasil pixel.png": o hub mostra o mapa inteiro e cada região continua clicável por botões nativos recortados com clip-path — os hotspots ficaram idênticos aos anteriores, incluindo hover, bloqueio e foco.
+- A região em foco agora é desenhada a partir da própria arte (sprites CSS gerados offline das máscaras de cor do PNG); vizinhas somem como no mapa antigo.
+- Hub e tela de foco centralizados; docs atualizados (UI_CONTRACT §3, ASSET_CATALOG X2 com SHA-256).
+
+Status: Implementado, dia 10-12-2026; regressão completa verde (8/8 suítes); checkpoint cp-55.
+
+Update alpha #14.1: Foco mostra só a região + escala inteira no hub e no foco.
+
+- Região em foco com clip-path no polígono da região (coordenadas do recorte) e sprite em escala inteira 2x — pixel art nítida, sem borrão; abaixo de 26rem volta para escala 1.
+- Hub ampliado para 512px (= 2x o natural do PNG); em telas estreitas encolhe fluidamente como antes. A arte não foi alterada.
+
+Status: Implementado, dia 10-12-2026; run_ui_structure OK e validação pixel a pixel do CSS; checkpoint cp-56.
+
+Update alpha #15: A interface ganhou a cara do jogo — botões e efeitos de dano em pixel art feitos à mão.
+
+Nova arte de UI (assets/art/ui/, 13 PNGs):
+- Botão verde nos modos do menu principal, submodos do multiplayer e dificuldades da campanha; botão vermelho nas ações de negação/sair (incluindo "Sair da campanha"). As molduras usam border-image 9-slice com os cantos preservados; cada estado (normal, hover, pressionado, desabilitado) troca só a imagem.
+- Todos os botões de voltar viraram o ícone de seta em 48px; o texto foi para leitores de tela, mantendo a acessibilidade. Cartas e as setas de região do mapa ficaram intocadas, como combinado.
+- Efeitos de dano novo: folha de sprite animada (12 quadros) exibida junto ao número flutuante em todo dano e dano crítico da campanha e do modo alternativo — inclusive o crítico 1,5x. Com "animações reduzidas" ligado, nada aparece.
+
+Correções e ajustes pós-lançamento:
+- O modo solo não exibe mais efeito de dano ao errar: sem HP envolvido, o flash vermelho só gerava confusão (e ainda usava o efeito antigo). O feedback do erro continua com painel de explicação, clima e som.
+- Texto dos botões verdes trocado de preto para creme (#FFF1D8), a pedido; contraste medido em 3,47:1 sobre o miolo da arte.
+- LEIA-ME.md da pasta de arte removido (nomes reais já registrados no catálogo).
+
+Governança: os 13 PNGs entraram no ASSET_CATALOG (§8, X3–X6) com SHA-256 de cada arquivo; docs/NAVEGACAO_BOTOES.md §4–5 reescritos para refletir o implementado.
+
+Status: Implementado, dia 10-12-2026; testes: run_ui_structure.py OK (440 verificações), regressão completa verde (8/8 suítes) e smoke V8 dos sprites de dano/crítico; checkpoint cp-58.

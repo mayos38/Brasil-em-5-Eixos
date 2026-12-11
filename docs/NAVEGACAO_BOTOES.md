@@ -39,52 +39,18 @@ Exemplo mínimo (cor e tamanho, sem imagens):
 .bq5-screen__head > .bq5-btn:active { transform: translateY(2px); }
 ```
 
-## 4. Trocar o glifo por pixel art
+## 4. Voltar como ícone (IMPLEMENTADO — Alpha #15, 2026-12-10)
 
-Nos exemplos abaixo, `--bq5-px` é uma variável **proposta** (ainda não existe): defina o tamanho do pixel de arte em `:root`, por exemplo `--bq5-px: 2px;`.
+Os 12 botões de voltar (`[data-action="back"]`, `profile-back`, `profile-history-back`, `profile-match-back`, `profile-popup-close`, `#campaign-back-map`) são agora ícones de 48×48 px com `seta-voltar{,-hover,-pressionada}.png` (arte 32×32 exibida em 48 px — escala aprovada pelo usuário; `image-rendering: pixelated`). O texto visível foi substituído por `<span class="bq5-sr-only">Voltar</span>`, preservando o nome acessível. As setas ‹ › de região da campanha **continuam como glifos de texto** (decisão do usuário). A variável `--bq5-px` proposta nunca foi criada; a arte é usada em proporção 1:1 nas molduras e na escala aprovada nos ícones.
 
-Os glifos `←`, `‹`, `›` são texto. Para usar um sprite sem mexer no HTML:
+## 5. Moldura de botão em pixel art — 9-slice (IMPLEMENTADO — Alpha #15)
 
-1. Esconda o texto e desenhe o sprite como `::before` com `image-rendering: pixelated`:
+Molduras aplicadas com `border: 6px solid transparent` + `border-image: url(...) 6 fill / 6px stretch` (slice 6 = detalhe dos cantos da arte, 48×48):
 
-```css
-.bq5-screen__head > .bq5-btn { font-size: 0; }
-.bq5-screen__head > .bq5-btn::before {
-  content: "";
-  width: calc(var(--bq5-px, 2px) * 16);            /* sprite 16×16 */
-  height: calc(var(--bq5-px, 2px) * 16);
-  background: url("../assets/art/ui/seta-voltar.png") center / contain no-repeat;
-  image-rendering: pixelated;
-}
-```
-
-2. Para `›` use o mesmo sprite espelhado (`transform: scaleX(-1)`) em vez de desenhar outro arquivo; para `‹ ›` das regiões aplique a regra em `.bq5-cmap__arrow` (que é `<button>` com texto).
-3. Estados (normal, pressionado, desabilitado): uma folha de sprites horizontal e `background-position` por estado, por exemplo 3 quadros de 16×16 (48×16 px).
-
-Medidas recomendadas (a 44 px de alvo de toque):
-
-- Sprite do ícone: **16×16 px** (ampliado 2× = 32 px, com folga dentro dos 44 px) ou 20×20 px (2× = 40 px).
-- Pixel de arte em **múltiplos inteiros** (2 ou 3 px de CSS). Em telas com densidade fracionada (por exemplo 2,625) um fator não inteiro deixa pixels irregulares.
-- Pastas: seguir `docs/ART_GUIDE.md` (novo subdiretório sugerido `assets/art/ui/`; o carregamento de arte passa por `js/art-catalog.js` apenas para personagens, mascotes, fundos e ícones temáticos — botões de navegação podem ser só CSS).
-
-## 5. Moldura de botão em pixel art (9-slice)
-
-Para dar aparência de "botão de pixel art" ao Voltar, às setas e aos botões `.bq5-btn`:
-
-- Um desenho pequeno (**16×16 px**, cantos de 6 px) reaproveitado em qualquer largura com `border-image`:
-
-```css
-.bq5-cmap__arrow {
-  border: 0;
-  border-image: url("../assets/art/ui/botao-16.png") 6 fill / calc(var(--bq5-px, 2px) * 6) / 0 stretch;
-  image-rendering: pixelated;
-  background: none;
-}
-```
-
-- Variantes (primário, secundário, perigo) podem ser folhas separadas ou trocar a cor por `filter`/variável. Estados por troca de imagem em `:active`/`:disabled`.
-- Mantenha o **texto real** do botão em HTML; não grave texto na imagem.
-- Ajuste alturas para múltiplos do pixel (por exemplo 3 px × 15 = 45 px).
+- **Verde** (`botao-verde-{normal,hover,pressionado,disabled}.png`): `.bq5-menu__item` (menu principal), `.bq5-mpmode` (submodos MP), `#campaign-tiers .bq5-choice` (dificuldade da campanha). Tinta: `--bq5-btn-green-ink: #FFF1D8` (creme).
+- **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` e `#campaign-back-menu` (Sair da campanha). Tinta: `--bq5-btn-red-ink` (branco).
+- Estados trocam apenas o `border-image-source`; hover dentro de `@media (hover: hover)`; `:active`/`:disabled` com arte própria. Cartas e setas ‹ › de região ficam intocadas.
+- Contraste medido: vermelho ≥ 4,97:1 em todos os estados; verde com tinta creme `#FFF1D8` ≈ 3,47:1 sobre o miolo da arte normal (`#6E8B3D`) — abaixo de 4,5:1 para texto pequeno; se quiser AA, escurecer o miolo do PNG ou voltar a tinta escura.
 
 ## 6. Checklist ao mudar a aparência
 

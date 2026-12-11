@@ -15,6 +15,10 @@ function resetAll() {
   C().abortFight();
   BQ5.storage.resetCampaignV2();
   C().setRng(null);
+  // Críticos usam gerador próprio (_critRng); sem fixá-los aqui, rollCrit
+  // usaria Math.random e asserções exatas de dano falhariam intermitentemente.
+  // ()=>1 nunca aciona crítico (1*100 < pct é sempre falso).
+  C().setCritRng(function () { return 1; });
 }
 function officialBank() {
   var r = BQ5.bank.fromText(__BANK_FILE);

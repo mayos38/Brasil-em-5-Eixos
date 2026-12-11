@@ -33,11 +33,11 @@ with sync_playwright() as p:
     check('Norte ao Sul' in pg.inner_text('#screen-campaign-hub'),'hub novo com descrição do modo')
     pg.click('#campaign-continue-btn')
     pg.wait_for_selector('#screen-campaign-map:not([hidden])')
-    check(pg.locator('path.bq5-cmap__region[data-state=locked]').count()==4,'mapa: 4 regiões bloqueadas')
+    check(pg.locator('.bq5-cmap__region[data-state=locked]').count()==4,'mapa: 4 regiões bloqueadas')
     # --- foco de região: Norte/Cultura (parada temática)
-    pg.click('#regiao-norte')
+    pg.click('#mapa-norte')
     check(pg.inner_text('#campaign-region-name').strip()=='Norte','foco Norte no topo do mapa')
-    check(not pg.is_visible('#campaign-map-wrap'),'SVG oculto em modo foco')
+    check(not pg.is_visible('#campaign-map-wrap'),'mapa PNG oculto em modo foco')
     pg.click('.bq5-point__btn[data-value="norte:cultura"]')
     pg.wait_for_selector('#screen-play:not([hidden])')
     check(pg.evaluate("BQ5.engine.state().mode")=='stage','engine em modo stage')
@@ -63,7 +63,7 @@ with sync_playwright() as p:
       ['cultura','economia','animais','natureza','cidades'].forEach(t=>v.tiers.edu.points['norte:'+t]={best:10});BQ5.storage.saveCampaignV2(v);}""")
     pg.click('[data-action=go-campaign]'); pg.wait_for_selector('#screen-campaign-hub:not([hidden])')
     pg.click('#campaign-continue-btn'); pg.wait_for_selector('#screen-campaign-map:not([hidden])')
-    pg.click('#regiao-norte')
+    pg.click('#mapa-norte')
     check(not pg.locator('.bq5-route__boss').first.is_disabled(),'chefe liberado com 50/50')
     pg.click('.bq5-route__boss')
     pg.wait_for_selector('#screen-boss:not([hidden])')
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     def snap(): return pg.evaluate("BQ5.campaign.fightSnapshot()")
     def round_(correct=True):
         pg.click('#boss-hand .bq5-boss__card[data-value="0"]')
-        pg.clock.run_for(3200)
+        pg.clock.run_for(4100)  # Alpha 13: espera verde (~900ms) + revelação (3s)
         f=snap(); q=[c for c in f['hand'] if c['revealed']][0]['question']
         idx=q['a'] if correct else (q['a']+1)%4
         pg.click('#boss-options .bq5-option[data-index="%d"]'%idx)
@@ -79,6 +79,7 @@ with sync_playwright() as p:
         return pg.evaluate("BQ5.campaign.fightSnapshot()")
     # 1ª rodada: espera revelação desabilitada
     pg.click('#boss-hand .bq5-boss__card[data-value="1"]')
+    pg.clock.run_for(1000)  # Alpha 13: espera verde antes da carta ser revelada
     check(pg.locator('#boss-options .bq5-option').first.is_disabled(),'alternativas desabilitadas na pausa de revelação')
     pg.clock.run_for(3200)
     check(not pg.locator('#boss-options .bq5-option').first.is_disabled(),'alternativas liberadas após 3s')

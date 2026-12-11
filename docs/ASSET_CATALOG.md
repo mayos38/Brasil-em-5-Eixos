@@ -88,6 +88,10 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 |---|---------|-------------|---------|------------------|--------------------|---------|
 | X1 | Mapa do Brasil com as 5 regiões como blocos clicáveis (tela de campanha) | `brasil-quiz/assets/art/illustrations/mapa-brasil-regioes.svg` | SVG (`<path data-regiao>` por região) | Externa — geometria amCharts geodata **5.2.0** (GeoJSON `brazilLow`, 27 estados), **CC BY 4.0** | "Dados geográficos © amCharts — https://www.amcharts.com/svg-maps/brazil/" (também em comentário no próprio arquivo) | `ed72cbcef73fd8bdfff0cbc86080c764d2067554fb8312dbc9183eaadee949a9` |
 | X2 | Mapa do Brasil em pixel art com as 5 regiões clicáveis (tela de campanha — hub e região em foco) | `brasil-quiz/assets/art/illustrations/brasil pixel.png` | PNG RGBA 256×246, paleta plana de 10 tons + contorno `#2A1D12` | Criação própria (pixel art baseada no traçado do X1) — sem geometria amCharts | Não exigida | `474d583d01e2b158ceb7a171d0b6865e49f5a4df39c350eb7445fcdf6e79b395` |
+| X3 | Molduras de botão verdes (normal/hover/pressionado/disabled) | `brasil-quiz/assets/art/ui/botao-verde-{normal,hover,pressionado,disabled}.png` | PNG RGBA 48×48 | Autoria própria (pixel art feita à mão pelo usuário) | Não exigida | Ver notas do X3 |
+| X4 | Molduras de botão vermelhas — negação/sair (4 estados) | `brasil-quiz/assets/art/ui/botao-vermelho-{normal,hover,pressionado,disabled}.png` | PNG RGBA 48×48 | Autoria própria | Não exigida | Ver notas do X4 |
+| X5 | Ícone de voltar (seta) — normal/hover/pressionada | `brasil-quiz/assets/art/ui/seta-voltar{,-hover,-pressionada}.png` | PNG RGBA 32×32 | Autoria própria | Não exigida | Ver notas do X5 |
+| X6 | Folha de sprites de dano e dano crítico (grade 4×4 de quadros de 32 px) | `brasil-quiz/assets/art/ui/fx-dano.png`, `fx-dano-critico.png` | PNG RGBA 128×128 | Autoria própria | Não exigida | Ver notas do X6 |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
@@ -98,3 +102,26 @@ Notas do X2:
 - Entra em uso na Alpha #14 (2026-12-10), substituindo o X1 como mapa da tela de campanha; o registro do X1 permanece como histórico e o arquivo SVG continua no disco.
 - Desde a Alpha #14 não há mais cópia inline do SVG em `brasil-quiz/index.html`: o PNG é referenciado uma única vez (`<img class="bq5-cmap__png">`) e as 5 regiões clicáveis são `<button>` nativos (`id="mapa-norte|nordeste|centro-oeste|sudeste|sul"`, `data-regiao`) recortados por `clip-path` no CSS, com a região em foco exibida como sprite CSS (classes `.bq5-cmap__region-art--*`). A geometria dos recortes foi gerada offline a partir das máscaras de cor do próprio PNG (cobertura total dos 29.127 pixels opacos; contornos simplificados com razão de área ≈ 1,000).
 - `image-rendering: pixelated` no CSS preserva o visual pixel art em qualquer escala.
+
+Notas do X3 (Alpha #15, molduras verdes):
+- `botao-verde-normal.png`: SHA-256 `0dd7708c3c3c1e1c8cf798d9b1be2a431437fc0fd3f244b17cfcd9da04431344`
+- `botao-verde-hover.png`: SHA-256 `59da1700cd773ba65361aec69e88c05866c53381a405e6541573cb98c88a76c1`
+- `botao-verde-pressionado.png`: SHA-256 `d4b4bffadbfaaa24c49171d3ee3f8869d43dfe0a4b011961f94e066852cd3a41`
+- `botao-verde-disabled.png`: SHA-256 `af3ea6470fca61862f7be5648e5b9b8d9c54122b3d5428d1432fc58dfe00aada`
+
+Notas do X4 (molduras vermelhas):
+- `botao-vermelho-normal.png`: SHA-256 `bd5958b12c430823ad8de310670ded96a0ec3ace3a0d8022aa59be6f3df3184e`
+- `botao-vermelho-hover.png`: SHA-256 `3c30482ed63563920b1b3d0f4602bd481e440e5cc4915a6f444b57361aeaa25c`
+- `botao-vermelho-pressionado.png`: SHA-256 `64738639ae992b37204482f6a060d94f2cfc55e87d3d33d2d6e35e4a5cdeb5f8`
+- `botao-vermelho-disabled.png`: SHA-256 `ffdcd35081010ebf1d7a2592cafbac6d1c5be882ca8a986f39f6f091c50b8b2e`
+
+Notas do X5 (ícone de voltar):
+- `seta-voltar.png`: SHA-256 `a3cef474484d7c5132a0f2b8e5af244e3c2d095530c2cc504cb3db81313434ea`
+- `seta-voltar-hover.png`: SHA-256 `e6102c8025a0c92af903a13a8828224845189c32f1256ef9b4147d79d3a29b32`
+- `seta-voltar-pressionada.png`: SHA-256 `0a3693dbfe04ba87e657e0f9e26f945107f7e4c6644b22551ba64dca9d069787`
+
+Notas do X6 (sprites de dano):
+- `fx-dano.png`: SHA-256 `fed1da70487ea0f74992b4cf0ca36069d83fdf31050b8cf7b3b6ee8f52bf2fdf`
+- `fx-dano-critico.png`: SHA-256 `67c2abf6fa0c48df7d9aa128d6db14baccab635f5b2856f1ad9147a73f78ed2a`
+
+- Em uso na Alpha #15 (2026-12-10): X3/X4 via `border-image` 9-slice (slice 6 fill) em `.bq5-menu__item`, `.bq5-mpmode`, `#campaign-tiers .bq5-choice`, `.bq5-btn--danger`, `.bq5-btn--red`, `#campaign-back-menu`; X5 como ícone 48 px nos 12 botões de voltar (texto visível vira `.bq5-sr-only`); X6 animados em `fx.float` (kinds dmg/crit, 12 quadros × 70 ms, escala 2×).
