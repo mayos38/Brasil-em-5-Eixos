@@ -73,9 +73,16 @@
     var r = el.getBoundingClientRect();
     if (!r.width && !r.height) return false;
     var n = doc.createElement('span');
-    n.className = 'bq5-fx-float bq5-fx-float--' + ((opts && opts.kind) || 'dmg');
+    var kind = (opts && opts.kind) || 'dmg';
+    n.className = 'bq5-fx-float bq5-fx-float--' + kind;
     n.setAttribute('aria-hidden', 'true');
     n.textContent = String(text);
+    // sprite de impacto (assets/art/ui/fx-dano[-critico].png) junto ao número em dmg/crit
+    if ((kind === 'dmg' || kind === 'crit') && !reduced()) {
+      var spr = doc.createElement('i');
+      spr.className = 'bq5-fx-sprite';
+      n.appendChild(spr);
+    }
     // posição via custom properties --p (x) e --c (y), em px (regra: JS só escreve --p/--c)
     n.style.setProperty('--p', String(Math.round(r.left + r.width / 2)));
     n.style.setProperty('--c', String(Math.round(r.top + r.height * 0.35)));

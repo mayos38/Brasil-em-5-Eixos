@@ -116,7 +116,7 @@
       <section id="screen-profile" class="bq5-screen bq5-profile" data-screen="profile" aria-labelledby="profile-hero-name" hidden>
         <!-- Alpha #10.1: sem título "Perfil" (desnecessário); só o voltar no topo. -->
         <header class="bq5-profile__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-back"><span class="bq5-sr-only">Voltar</span></button>
         </header>
 
         <!-- Cartão herói: retrato do personagem + emblema do mascote, apelido e posição.
@@ -226,7 +226,7 @@
                 <div id="profile-mascot-list" class="bq5-profile__picks"></div>
               </div>
             </div>
-            <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-popup-close">← Voltar</button>
+            <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-popup-close"><span class="bq5-sr-only">Voltar</span></button>
           </section>
           <section id="profile-popup-name" class="bq5-profile__popup-panel" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title" hidden>
             <h2 id="profile-editor-title" class="bq5-profile__popup-title">Editar apelido</h2>
@@ -239,7 +239,7 @@
               </div>
               <p class="bq5-profile__hint">Use um apelido, não o seu nome real.</p>
             </form>
-            <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-popup-close">← Voltar</button>
+            <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-popup-close"><span class="bq5-sr-only">Voltar</span></button>
           </section>
         </div>
       </section>
@@ -247,7 +247,7 @@
       <!-- ===== HISTÓRICO COMPLETO (alpha #10) — aberto pelo botão "+" do perfil ===== -->
       <section id="screen-profile-history" class="bq5-screen bq5-profile" data-screen="profile-history" aria-labelledby="profile-full-title" hidden>
         <header class="bq5-profile__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-history-back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-history-back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="profile-full-title" class="bq5-profile__title">Histórico de partidas</h1>
         </header>
         <ol id="profile-full-history-list" class="bq5-profile__history"></ol>
@@ -257,7 +257,7 @@
       <!-- ===== DETALHES DE UMA PARTIDA (alpha #10) — aberto ao clicar no histórico ===== -->
       <section id="screen-match-detail" class="bq5-screen bq5-profile" data-screen="match-detail" aria-labelledby="profile-md-title" hidden>
         <header class="bq5-profile__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-match-back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-match-back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="profile-md-title" class="bq5-profile__title">Partida</h1>
         </header>
         <p id="profile-md-context" class="bq5-hint"></p>
@@ -280,7 +280,7 @@
       <!-- ===== CONFIGURAÇÃO solo ===== -->
       <section id="screen-setup" class="bq5-screen" data-screen="setup" aria-labelledby="setup-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="setup-title" class="bq5-screen__title">Jogar sozinho</h1>
           <p id="setup-lead" class="bq5-screen__lead">Monte sua partida.</p>
         </header>
@@ -401,7 +401,7 @@
       <section id="screen-handoff" class="bq5-screen bq5-handoff" data-screen="handoff" aria-labelledby="handoff-title" hidden>
         <!-- Alpha #10.1: voltar da antiga barra global, agora no cabeçalho da tela. -->
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
         </header>
         <p class="bq5-screen__lead">Passe o aparelho para</p>
         <div class="bq5-handoff__cast">
@@ -420,7 +420,7 @@
       <!-- ===== RESULTADOS ===== -->
       <section id="screen-results" class="bq5-screen" data-screen="results" data-mode="unknown" data-outcome="neutral" aria-labelledby="results-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="results-title" class="bq5-screen__title" data-outcome="neutral">Resultado da partida</h1>
           <p id="results-context" class="bq5-screen__lead"></p>
         </header>
@@ -461,7 +461,7 @@
       <!-- ===== CAMPANHA: hub da jornada (Alpha #6) ===== -->
       <section id="screen-campaign-hub" class="bq5-screen" data-screen="campaign-hub" aria-labelledby="campaign-hub-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="campaign-hub-title" class="bq5-screen__title">Campanha</h1>
           <p class="bq5-screen__lead">Percorra o Brasil do Norte ao Sul em uma jornada por cinco regiões. Em cada uma, supere paradas temáticas e derrote o chefe da região para avançar.</p>
         </header>
@@ -472,7 +472,7 @@
       <!-- ===== CAMPANHA: mapa + região em destaque (Alpha #6) ===== -->
       <section id="screen-campaign-map" class="bq5-screen bq5-cmap" data-screen="campaign-map" aria-labelledby="campaign-title" hidden>
         <div class="bq5-cmap__toolbar">
-          <button id="campaign-back-map" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-map-back" hidden>&#8249; Mapa do Brasil</button>
+          <button id="campaign-back-map" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-map-back" hidden><span class="bq5-sr-only">Mapa do Brasil</span></button>
           <button id="campaign-back-menu" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-back">Sair da campanha</button>
         </div>
         <header class="bq5-screen__head">
@@ -595,7 +595,7 @@
       <!-- ===== SALA COM AMIGOS (esqueleto; o módulo 14 pode detalhar DENTRO desta tela) ===== -->
       <section id="screen-lan" class="bq5-screen" data-screen="lan" aria-labelledby="lan-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="lan-title" class="bq5-screen__title">Sala com amigos</h1>
           <p id="lan-lead" class="bq5-screen__lead">Crie uma sala ou entre em uma existente.</p>
         </header>
@@ -641,7 +641,7 @@
            mp-mode -> mp-setup -> (anfitrião) mp-theme | (convidado) mp-wait -> mp-play -> results -->
       <section id="screen-mp-mode" class="bq5-screen" data-screen="mp-mode" aria-labelledby="mp-mode-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="mp-mode-title" class="bq5-screen__title">Multiplayer 1x1</h1>
           <p class="bq5-screen__lead">Escolha como será o duelo.</p>
         </header>
@@ -659,7 +659,7 @@
 
       <section id="screen-mp-setup" class="bq5-screen" data-screen="mp-setup" aria-labelledby="mp-setup-title" hidden>
         <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back">← Voltar</button>
+          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
           <h1 id="mp-setup-title" class="bq5-screen__title">Criar partida</h1>
           <p id="mp-setup-lead" class="bq5-screen__lead">Nesta tela os dois aparelhos se conectam, e é preciso estar na mesma rede Wi-Fi.</p>
         </header>

@@ -21,6 +21,7 @@
   --bq5-btn-yellow-ink: #1B1500;
   --bq5-btn-red: #C62828;
   --bq5-btn-red-ink: #FFFFFF;
+  --bq5-btn-green-ink: #FFF1D8; /* creme sobre as molduras verdes (revisão Alpha #15); contraste 3,47:1 sobre o miolo da arte (#6E8B3D) */
   color-scheme: dark;
 
   /* superfícies, texto e bordas — paleta do planejamento 5.5 */
@@ -2192,3 +2193,160 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 }
 .bq5-fx-cell { background: var(--bq5-fx-curtain); animation: bq5-fx-cell 0.25s steps(3, end) forwards; animation-delay: calc(var(--p, 0) * 22ms); }
 @keyframes bq5-fx-cell { from { opacity: 1; } to { opacity: 0; } }
+
+/* =====================================================================
+   Alpha #15 — UI pixel art (assets/art/ui/)
+   Molduras 48x48 em border-image 9-slice (slice 6 fill: cantos e bordas
+   nítidos, miolo liso estica); seta-voltar como ícone de 48px (a arte já
+   contém a seta; o texto vai para .bq5-sr-only); sprites de dano numa
+   folha 128x128 — grade 4x4 de quadros de 32px, os 12 primeiros com
+   conteúdo. Só superfície/borda mudam: layout, foco visível e alvos de
+   toque permanecem. Ganchos: docs/NAVEGACAO_BOTOES.md §5.
+   ===================================================================== */
+/* texto apenas para leitores de tela (botões Voltar viraram ícone) */
+.bq5-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---- verde: modos do menu principal, submodos MP, dificuldade da campanha ---- */
+.bq5-menu__item,
+.bq5-mpmode,
+#campaign-tiers .bq5-choice {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill;
+}
+.bq5-menu__item .bq5-menu__hint,
+.bq5-mpmode .bq5-mpmode__text { color: var(--bq5-btn-green-ink); }
+@media (hover: hover) {
+  .bq5-menu__item:hover:not(:disabled),
+  .bq5-mpmode:hover:not(:disabled),
+  #campaign-tiers .bq5-choice:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-verde-hover.png');
+  }
+}
+.bq5-menu__item:active:not(:disabled),
+.bq5-mpmode:active:not(:disabled),
+#campaign-tiers .bq5-choice:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+.bq5-menu__item:disabled,
+.bq5-mpmode:disabled,
+.bq5-mpmode[aria-disabled='true'],
+#campaign-tiers .bq5-choice:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-verde-disabled.png');
+}
+
+/* ---- vermelho: negação/sair (inclui "Sair da campanha") ---- */
+.bq5-btn--danger,
+.bq5-btn--red,
+#campaign-back-menu {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-red-ink);
+  border-image: url('../assets/art/ui/botao-vermelho-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  .bq5-btn--danger:hover:not(:disabled),
+  .bq5-btn--red:hover:not(:disabled),
+  #campaign-back-menu:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-vermelho-hover.png');
+  }
+}
+.bq5-btn--danger:active:not(:disabled),
+.bq5-btn--red:active:not(:disabled),
+#campaign-back-menu:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-vermelho-pressionado.png');
+}
+.bq5-btn--danger:disabled,
+.bq5-btn--red:disabled,
+#campaign-back-menu:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-red-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-vermelho-disabled.png');
+}
+
+/* ---- voltar: ícone 48px (texto dos botões ficou em .bq5-sr-only) ---- */
+[data-action='back'],
+[data-action='profile-back'],
+[data-action='profile-history-back'],
+[data-action='profile-match-back'],
+[data-action='profile-popup-close'],
+#campaign-back-map {
+  width: var(--bq5-tap);
+  min-width: var(--bq5-tap);
+  height: var(--bq5-tap);
+  padding: 0;
+  background: url('../assets/art/ui/seta-voltar.png') center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+@media (hover: hover) {
+  [data-action='back']:hover,
+  [data-action='profile-back']:hover,
+  [data-action='profile-history-back']:hover,
+  [data-action='profile-match-back']:hover,
+  [data-action='profile-popup-close']:hover,
+  #campaign-back-map:hover { background-image: url('../assets/art/ui/seta-voltar-hover.png'); }
+}
+[data-action='back']:active,
+[data-action='profile-back']:active,
+[data-action='profile-history-back']:active,
+[data-action='profile-match-back']:active,
+[data-action='profile-popup-close']:active,
+#campaign-back-map:active { background-image: url('../assets/art/ui/seta-voltar-pressionada.png'); }
+/* a arte da seta não tem estado desabilitado: mantém a normal atenuada */
+[data-action='back']:disabled,
+[data-action='profile-back']:disabled,
+[data-action='profile-history-back']:disabled,
+[data-action='profile-match-back']:disabled,
+[data-action='profile-popup-close']:disabled,
+#campaign-back-map:disabled { background-image: url('../assets/art/ui/seta-voltar.png'); filter: grayscale(0.7) opacity(0.6); }
+
+/* ---- sprites de dano (fx.float kinds dmg/crit — o número continua junto) ---- */
+.bq5-fx-sprite {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px; /* 2x o quadro de 32px da folha */
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background-image: url('../assets/art/ui/fx-dano.png');
+  background-size: 256px 256px; /* folha de 128px em 2x */
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: -1; /* atrás do número flutuante */
+  animation: bq5-fx-sprite 0.84s step-end both; /* 12 quadros x 70ms */
+}
+.bq5-fx-float--crit .bq5-fx-sprite { background-image: url('../assets/art/ui/fx-dano-critico.png'); }
+@keyframes bq5-fx-sprite {
+  0%       { background-position: 0 0; }
+  8.3333%  { background-position: -64px 0; }
+  16.6667% { background-position: -128px 0; }
+  25%      { background-position: -192px 0; }
+  33.3333% { background-position: 0 -64px; }
+  41.6667% { background-position: -64px -64px; }
+  50%      { background-position: -128px -64px; }
+  58.3333% { background-position: -192px -64px; }
+  66.6667% { background-position: 0 -128px; }
+  75%      { background-position: -64px -128px; }
+  83.3333% { background-position: -128px -128px; }
+  91.6667% { background-position: -192px -128px; }
+}
