@@ -309,3 +309,10 @@ Update alpha #15.2 hotfix: o dano agora é só o sprite novo; paliativo de satur
 - Mapa "apagado": a investigação de código não achou defeito; a causa é arte. Paliativo temporário via CSS (filter: saturate(1.3) brightness(1.06)) no PNG do hub e no recorte da região em foco, até a reexportação com saturação/brilho corretos — quando a nova arte chegar, o filtro será removido.
 
 Status: Implementado, dia 10-12-2026; regressão completa verde (8/8 suítes) e run_ui_structure OK (440 verificações); checkpoint cp-59.
+
+Update alpha #16: novo mapa da campanha e painéis pixel art no menu e no perfil.
+
+- Mapa: a campanha (hub e região em foco) passa a usar brasil-pixel.png, com mais saturação/brilho; o paliativo de CSS da alpha #15.2 foi removido e o arquivo antigo apagado. Regiões e hotspots idênticos (máscaras conferidas pixel a pixel).
+- Painéis: moldura, textura de fundo e moldura interna aplicadas ao cartão do jogador do menu e à tela de perfil (herói, cartões, pop-ups, histórico e detalhe de partida). Texto escuro sobre a textura e creme sobre a moldura interna. Restante da interface inalterado.
+
+Status: Implementado, dia 11-12-2026; run_ui_structure OK (440 verificações).

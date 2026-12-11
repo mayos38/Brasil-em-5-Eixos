@@ -181,7 +181,7 @@
   function stateText(state) {
     return state === 'locked' ? 'Bloqueada' : (state === 'done' ? 'Chefe vencido' : 'Disponível');
   }
-  // Alpha #14/#14.1 (mapa pixel art): a região em foco é um recorte do asset "brasil pixel.png"
+  // Alpha #14/#14.1 (mapa pixel art): a região em foco é um recorte do asset "brasil-pixel.png"
   // feito só com CSS — cada classe .bq5-cmap__region-art--<regiao> já traz a caixa exata, o
   // sprite em escala inteira (k=2; k=1 em telas estreitas) e o clip-path que mostra SOMENTE a
   // região (vizinhas somem, como no mapa SVG antigo). Geometrias derivadas offline das máscaras.
