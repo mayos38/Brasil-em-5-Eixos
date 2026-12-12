@@ -48,9 +48,10 @@ Os 12 botões de voltar (`[data-action="back"]`, `profile-back`, `profile-histor
 Molduras aplicadas com `border: 6px solid transparent` + `border-image: url(...) 6 fill / 6px stretch` (slice 6 = detalhe dos cantos da arte, 48×48):
 
 - **Verde** (`botao-verde-{normal,hover,pressionado,disabled}.png`): `.bq5-menu__item` (menu principal), `.bq5-mpmode` (submodos MP), `#campaign-tiers .bq5-choice` (dificuldade da campanha). Tinta: `--bq5-btn-green-ink: #FFF1D8` (creme).
-- **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` e `#campaign-back-menu` (Sair da campanha). Tinta: `--bq5-btn-red-ink` (branco).
+- **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` (inclui "Recomeçar jornada" do hub da campanha, alpha #17.1) e `#campaign-back-menu` (Sair da campanha). Tinta: `--bq5-btn-red-ink` (branco).
+- **Dourado** (`botao-dourado-{normal,hover,pressionado}.png`, alpha #17): `.bq5-btn--gold` — botão "Perfil" do menu inicial e botão "Conquistas" do herói do perfil; na alpha #17.1 também `#campaign-continue-btn` (Iniciar/Continuar jornada) e `#play-next` (Confirmar da partida). Tinta escura `--bq5-btn-yellow-ink`; a arte não tem estado disabled — nos botões que podem começar desabilitados (`#play-next`) o disabled usa a arte pressionada com opacity 0,6 (provisório).
 - Estados trocam apenas o `border-image-source`; hover dentro de `@media (hover: hover)`; `:active`/`:disabled` com arte própria. Cartas e setas ‹ › de região ficam intocadas.
-- Contraste medido: vermelho ≥ 4,97:1 em todos os estados; verde com tinta creme `#FFF1D8` ≈ 3,47:1 sobre o miolo da arte normal (`#6E8B3D`) — abaixo de 4,5:1 para texto pequeno; se quiser AA, escurecer o miolo do PNG ou voltar a tinta escura.
+- Contraste medido: vermelho ≥ 4,97:1 em todos os estados; dourado ≥ 7,40:1 (tinta `#1B1500` sobre os miolos #EBB946/#EDBF55/#CA9F3C); verde com tinta creme `#FFF1D8` ≈ 3,47:1 sobre o miolo da arte normal (`#6E8B3D`) — abaixo de 4,5:1 para texto pequeno; se quiser AA, escurecer o miolo do PNG ou voltar a tinta escura.
 
 ## 6. Checklist ao mudar a aparência
 

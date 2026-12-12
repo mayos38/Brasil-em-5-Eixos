@@ -22,16 +22,12 @@
   --bq5-btn-red: #C62828;
   --bq5-btn-red-ink: #FFFFFF;
   --bq5-btn-green-ink: #FFF1D8; /* creme sobre as molduras verdes (revisão Alpha #15); contraste 3,47:1 sobre o miolo da arte (#6E8B3D) */
-  /* painéis pixel art (Alpha #16): tinta escura sobre a textura bege; creme sobre o miolo escuro da moldura interna */
-  --bq5-panel-ink: #2A1D12;          /* 5,43:1 sobre #B68D5F (textura) */
-  --bq5-panel-ink-soft: #3D2A18;     /* 4,51:1 sobre #B68D5F */
-  --bq5-panel-inner-ink: #FFF1D8;    /* 5,65:1 sobre #765B3C (miolo do painel interno) */
-  --bq5-panel-inner-ink-soft: #FFE6B8;
-  --bq5-panel-bg: #B68D5F;           /* base da textura (cor do tile) */
-  --bq5-panel-error: #7A1414;        /* erro sobre a textura */
-  --bq5-panel-field: rgb(255 241 216 / 0.35);   /* campos de texto sobre o painel */
-  --bq5-panel-divider: rgb(255 241 216 / 0.25); /* divisórias no painel interno */
-  --bq5-panel-meter: rgb(10 18 32 / 0.45);      /* trilho de barras no painel interno */
+  /* Alpha #16 — texto dos painéis pixel art do perfil. Miolo esticado:
+     painel-verde #4C6422, painel-interno-verde #40552D (valores medidos no PNG). */
+  --bq5-painel-title: #EFD390; /* pedido #EDCD80 daria 4,33:1 no miolo do painel (< 4,5); clareado no mesmo matiz/saturação => 4,56:1 */
+  --bq5-painel-value: #FFF1D8; /* valores/números: 5,97:1 no painel, 7,37:1 no interno */
+  --bq5-painel-label: #E1D4AF; /* rótulos: 4,52:1 no painel, 5,57:1 no interno */
+  --bq5-painel-shadow: #2A1D12; /* sombra de texto dos painéis */
   color-scheme: dark;
 
   /* superfícies, texto e bordas — paleta do planejamento 5.5 */
@@ -891,9 +887,10 @@ code {
 .bq5-cmap__done { display: inline-flex; align-items: center; gap: var(--bq5-sp-2); margin: 0; color: var(--bq5-text-secondary); font-size: var(--bq5-fs-xs); }
 .bq5-cmap__done .bq5-meter { width: 2.5rem; height: 0.25rem; flex: none; }
 .bq5-cmap__wrap { position: relative; width: 100%; max-width: var(--cmap-map-max); margin-inline: auto; }
-/* Alpha #14 (mapa pixel art): a arte base é o PNG "brasil-pixel.png"; os hotspots
-   são botões sobrepostos recortados por clip-path (classes --regiao geradas offline
-   a partir das máscaras de cor do asset — ver docs/ASSET_CATALOG.md §8 X2). */
+/* Alpha #14 (mapa pixel art): a arte base é o PNG "brasil-pixel.png" (reexportado na
+   alpha #17.1 com tonalidade corrigida — mesma silhueta, clip-paths seguem válidos);
+   os hotspots são botões sobrepostos recortados por clip-path (classes --regiao geradas
+   offline a partir das máscaras de cor do asset — ver docs/ASSET_CATALOG.md §8 X2). */
 .bq5-cmap__png { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background-color: transparent; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--bq5-dur) var(--bq5-ease); }
 .bq5-cmap__region[data-state="locked"] { background-color: var(--bq5-map-tint-locked); cursor: default; }
@@ -1124,6 +1121,14 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   }
 
   .bq5-options { grid-template-columns: 1fr 1fr; }
+}
+
+/* Alpha #17.2: telas grandes — botões do menu principal mais compactos.
+   min-height 3,5rem (56px) continua acima do alvo de toque mínimo (--bq5-tap = 48px).
+   A arte dos botões usa fatias fixas em px, então reduzir padding não afeta a nitidez. */
+@media (min-width: 48rem) {
+  .bq5-menu { gap: var(--bq5-sp-2); }
+  .bq5-menu__item { min-height: 3.5rem; padding: var(--bq5-sp-2) var(--bq5-sp-3); }
 }
 
 /* TELAS COM ALTURA ATÉ 760px */
@@ -2291,6 +2296,72 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   border-image-source: url('../assets/art/ui/botao-vermelho-disabled.png');
 }
 
+/* ---- verde genérico (Alpha #17.2 hotfix): ações afirmativas de diálogos —
+   o "não sair" da confirmação usa esta arte. Mesma mecânica border-image
+   6 fill dos demais; a arte possui estado disabled próprio. ---- */
+.bq5-btn--green {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  .bq5-btn--green:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-verde-hover.png');
+  }
+}
+.bq5-btn--green:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+.bq5-btn--green:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-verde-disabled.png');
+}
+
+/* ---- dourado: atalhos "Perfil" (menu inicial) e "Conquistas" (Alpha #17).
+   Mesma mecânica do verde/vermelho: border-image 9-slice slice 6 fill, sem
+   raio/sombra/fundo antigos. Sem estado disabled na arte — esses dois botões
+   nunca são desabilitados. Tinta escura (--bq5-btn-yellow-ink) sobre o miolo
+   dourado: contraste medido ≥ 7:1 nos três estados (normal/hover/pressionado). ---- */
+.bq5-btn--gold {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-yellow-ink);
+  border-image: url('../assets/art/ui/botao-dourado-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  .bq5-btn--gold:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-dourado-hover.png');
+  }
+}
+.bq5-btn--gold:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-dourado-pressionado.png');
+}
+/* Alpha #17.1: a arte dourada não tem estado disabled — o "Confirmar" da partida
+   começa desabilitado, então o disabled usa a arte pressionada esmaecida (provisório;
+   se um dia existir botao-dourado-disabled.png, trocar aqui). */
+.bq5-btn--gold:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-yellow-ink);
+  cursor: default;
+  opacity: 0.6;
+  border-image-source: url('../assets/art/ui/botao-dourado-pressionado.png');
+}
+
 /* ---- voltar: ícone 48px (texto dos botões ficou em .bq5-sr-only) ---- */
 [data-action='back'],
 [data-action='profile-back'],
@@ -2362,80 +2433,204 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 }
 
 /* =====================================================================
-   Alpha #16 — painéis pixel art no menu e no perfil (assets/art/ui/)
-   painel-moldura.png (24x24, borda 4px, miolo transparente) + painel-textura-grao.png
-   (32x32, tile de fundo) = painel externo; painel-interno.png (16x16, borda 4px, miolo
-   escuro) = moldura interna de blocos dentro do painel. Escala inteira 2x (borda 8px,
-   textura 64px); background-clip: padding-box deixa os cantos vazados da arte aparecerem.
-   Só superfície/borda/cor de texto mudam; layout e contrato de DOM permanecem.
+   Alpha #16 — Painéis pixel art na tela de Perfil (painel-verde /
+   painel-interno-verde). Molduras 9-slice com fatia 6/3 px e ampliação
+   inteira 2x: borda de 12px (painel) e 6px (interno), image-rendering
+   pixelated — sem transform: scale nem tamanhos fracionários, os pixels
+   ficam nítidos. As neutralizações antigas (border-radius, border,
+   box-shadow, background) têm escopo por id para não tocar outras telas
+   (detalhe de partida e histórico completo seguem com o visual antigo).
    ===================================================================== */
-/* ---- painel externo: cartão do jogador (menu); herói, cartões e pop-ups (perfil) ---- */
-.bq5-player-card,
-.bq5-profile__hero,
-.bq5-profile__card,
-.bq5-profile__popup-panel {
-  --bq5-text-primary: var(--bq5-panel-ink);
-  --bq5-text-secondary: var(--bq5-panel-ink-soft);
-  background-color: var(--bq5-panel-bg);
-  background-image: url('../assets/art/ui/painel-textura-grao.png');
-  background-size: 64px 64px;
-  background-repeat: repeat;
-  background-clip: padding-box;
-  border: 8px solid transparent;
-  border-image: url('../assets/art/ui/painel-moldura.png') 4 fill;
+.painel {
+  border-style: solid;
+  border-width: 12px;
+  border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px;
+  image-rendering: pixelated;
+  padding: 4px 8px;
+  /* decoração antiga dos cartões, neutralizada para não conflitar */
   border-radius: 0;
   box-shadow: none;
-  color: var(--bq5-panel-ink);
-  image-rendering: pixelated;
-}
-.bq5-profile__card-title,
-.bq5-profile__popup-title { color: var(--bq5-panel-ink); }
-.bq5-profile__card-title::before { background: var(--bq5-panel-ink); }
-.bq5-profile__rank { border-color: var(--bq5-panel-ink); color: var(--bq5-panel-ink); }
-.bq5-profile__status[data-kind="success"] { color: var(--bq5-panel-ink); font-weight: 700; }
-.bq5-profile__status[data-kind="error"] { color: var(--bq5-panel-error); font-weight: 700; }
-.bq5-player-card .bq5-btn--secondary,
-.bq5-profile__hero .bq5-btn--secondary,
-.bq5-profile__card .bq5-btn--secondary,
-.bq5-profile__popup-panel .bq5-btn--secondary { border-color: var(--bq5-panel-ink); }
-.bq5-profile__input,
-.bq5-profile__textarea {
-  background: var(--bq5-panel-field);
-  border: 2px solid var(--bq5-panel-ink);
-  border-radius: 0;
-  color: var(--bq5-panel-ink);
-}
-.bq5-profile__input::placeholder { color: var(--bq5-panel-ink-soft); opacity: 0.8; }
-.bq5-profile__popup-panel { padding: var(--bq5-sp-4); }
-
-/* ---- moldura interna: blocos dentro dos painéis ---- */
-.bq5-player-card__avatar,
-.bq5-profile__portrait > .bq5-profile__portrait-art,
-.bq5-profile__mascot .bq5-companion__frame,
-.bq5-profile__stats,
-.bq5-profile__highlight,
-.bq5-profile__match,
-.bq5-profile__tile {
-  --bq5-text-primary: var(--bq5-panel-inner-ink);
-  --bq5-text-secondary: var(--bq5-panel-inner-ink-soft);
   background: none;
-  border: 8px solid transparent;
-  border-image: url('../assets/art/ui/painel-interno.png') 4 fill;
+}
+.painel-interno {
+  border-style: solid;
+  border-width: 6px;
+  border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px;
+  image-rendering: pixelated;
+  padding: 4px 8px;
+  /* decoração antiga das linhas, neutralizada para não conflitar */
   border-radius: 0;
   box-shadow: none;
-  color: var(--bq5-panel-inner-ink);
-  image-rendering: pixelated;
+  background: none;
 }
-.bq5-player-card__avatar { width: 3rem; height: 3rem; }
-.bq5-profile__portrait > .bq5-profile__portrait-art,
-.bq5-profile__mascot .bq5-companion__frame { overflow: hidden; }
-.bq5-profile__stats { padding: 0 var(--bq5-sp-2); }
-.bq5-profile__stat + .bq5-profile__stat { border-top-color: var(--bq5-panel-divider); }
-.bq5-profile__highlight-label { color: var(--bq5-panel-inner-ink-soft); }
-.bq5-profile__badge { color: var(--bq5-panel-inner-ink-soft); border-color: var(--bq5-panel-inner-ink-soft); }
-.bq5-profile__meter { background: var(--bq5-panel-meter); }
-@media (hover: hover) {
-  button.bq5-profile__match:hover,
-  .bq5-profile__tile:hover { border-color: transparent; filter: brightness(1.15); }
+
+/* Lábio da moldura inferior: o detalhe escuro vive nas últimas 6 linhas
+   fonte (rows 42–47 do PNG), exatamente dentro da fatia de 12px na tela.
+   Com border-width 12px + padding-bottom 4px, o conteúdo fica a 16px da
+   borda externa — nenhum texto invade os 12px finais do painel. */
+
+/* Separador antigo entre linhas da Trilha (especificidade 0-2-0 vencia
+   .painel-interno): volta para 6px sólidos, uniformes com as demais lados,
+   para a linha não desenhar por cima da moldura. */
+#screen-profile .bq5-profile__stat + .bq5-profile__stat.painel-interno {
+  border-top-width: 6px;
 }
-.bq5-profile__tile[aria-pressed="true"] { border-color: transparent; }
+
+/* Cores de texto dentro dos painéis. Contraste medido (WCAG) sobre o miolo
+   esticado pelo fill: painel #4C6422 e interno #40552D.
+   - valores/números #FFF1D8: 5,97:1 no painel / 7,37:1 no interno;
+   - rótulos #E1D4AF: 4,52:1 no painel / 5,57:1 no interno;
+   - títulos: o #EDCD80 pedido daria apenas 4,33:1 sobre o miolo do painel
+     (< 4,5:1 exigido), então foi clareado para #EFD390 (mesma matiz/
+     saturação HSL, 4,56:1). Sobre o interno, daria 5,6:1. */
+#screen-profile .painel .bq5-profile__card-title,
+#screen-profile .painel .bq5-profile__subtitle {
+  color: var(--bq5-painel-title);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+#screen-profile .painel dd,
+#screen-profile .painel .bq5-num,
+#screen-profile .painel .bq5-profile__match-score,
+#screen-profile .painel .bq5-profile__highlight-value {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+#screen-profile .painel dt,
+#screen-profile .painel .bq5-profile__highlight-label,
+#screen-profile .painel .bq5-profile__highlight-note,
+#screen-profile .painel .bq5-profile__match-meta,
+#screen-profile .painel .bq5-profile__empty {
+  color: var(--bq5-painel-label);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+/* nome do modo dentro da linha de partida é valor, não rótulo */
+#screen-profile .painel .bq5-profile__match-meta b { color: var(--bq5-painel-value); }
+
+/* =====================================================================
+   Alpha #17.2 — moldura pixel art fora do Perfil (menu + resultados) e
+   correção de feedback dos botões de arte. Reusa .painel/.painel-interno
+   e os tokens --bq5-painel-* da Alpha #16 (contraste já medido lá:
+   valor 5,97:1 no painel / 7,37:1 no interno; rótulo 4,52:1 / 5,57:1;
+   título #EFD390 4,56:1). Sem cores literais e sem transform nos painéis.
+   ===================================================================== */
+
+/* ---- 1) Sem scale() no :active dos botões de arte: a regra base
+   (.bq5-btn/.bq5-menu__item etc.) reamostrava a borda 9-slice em escala não
+   inteira e borrava a pixel art durante o clique. A troca para a arte
+   "pressionado" já é o feedback de pressão. ---- */
+.bq5-menu__item:active,
+.bq5-mpmode:active:not(:disabled),
+#campaign-tiers .bq5-choice:active:not(:disabled),
+.bq5-btn--danger:active:not(:disabled),
+.bq5-btn--red:active:not(:disabled),
+#campaign-back-menu:active:not(:disabled),
+.bq5-btn--green:active:not(:disabled),
+.bq5-btn--gold:active:not(:disabled) { transform: none; }
+
+/* ---- 2) Barra do jogador no menu (Alpha #17.2 + hotfix): painel verde,
+   lado a lado com "Opções" (moldura interna). Hotfix 2ª leva: a barra passa
+   a ter o MESMO comprimento dos botões de modo — cheia no celular e, em
+   telas grandes, todas limitadas a 24rem centralizadas (regra nova mais
+   abaixo; aqui só centraliza). ---- */
+.bq5-screen[data-screen="menu"] .bq5-player-card.painel {
+  margin-inline: auto;
+}
+/* a linha de identidade agora tem 4 colunas: avatar, nome, ações, Perfil */
+.bq5-player-card__identity { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.bq5-player-card__actions { display: flex; align-items: center; gap: var(--bq5-sp-2); }
+/* "Opções" dentro do painel segue a paleta dos painéis (contraste da Alpha #16:
+   valor #FFF1D8 = 7,37:1 sobre o miolo interno) */
+#screen-menu .bq5-player-card .bq5-menu-tool {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  font-size: var(--bq5-fs-xs);
+}
+#screen-menu .bq5-player-card .bq5-menu-tool__icon { color: var(--bq5-painel-value); }
+
+/* ---- 3) Tela de Resultados: textos dentro dos painéis (mesmos tokens do Perfil) ---- */
+#screen-results .painel .bq5-hero-score__label,
+#screen-results .painel-interno .bq5-stat__label {
+  color: var(--bq5-painel-label);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+#screen-results .painel .bq5-hero-score__value,
+#screen-results .painel-interno .bq5-stat__value {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+/* títulos de seção/cartão da tela de resultados acompanham a paleta dos painéis */
+#screen-results .bq5-section__title,
+#screen-results .bq5-card__title {
+  color: var(--bq5-painel-title);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+
+/* =====================================================================
+   Alpha #17.2 hotfix (2ª leva) — comprimento das barras do menu, sombras,
+   diálogo de confirmação e detalhe da partida. Tudo continua agrupado no
+   Alpha #17.2 (docs/PATCHNOTES.txt).
+   ===================================================================== */
+
+/* ---- 4) Comprimento: barra de perfil e botões de modo compartilham o MESMO
+   tamanho — cheios no celular; em telas grandes, todos limitados a 24rem
+   centralizados. Respiro extra nos textos para as palavras não encostarem
+   na moldura verde depois do corte. ---- */
+@media (min-width: 48rem) {
+  .bq5-menu,
+  .bq5-screen[data-screen="menu"] .bq5-player-card.painel {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+  .bq5-menu__item { padding-inline: var(--bq5-sp-5); }
+}
+
+/* ---- 5) Sombra sutil nas letras das barras do menu (legibilidade sobre o
+   miolo verde): 1px no celular, 2px em telas grandes — "a depender do
+   tamanho da tela". Mesma sombra dos painéis, um passo mais curta. ---- */
+.bq5-menu__item .bq5-menu__title,
+.bq5-menu__item .bq5-menu__hint,
+.bq5-screen[data-screen="menu"] .bq5-player-card__name {
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+@media (min-width: 48rem) {
+  .bq5-menu__item .bq5-menu__title,
+  .bq5-menu__item .bq5-menu__hint,
+  .bq5-screen[data-screen="menu"] .bq5-player-card__name {
+    text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  }
+}
+
+/* ---- 6) Diálogo de confirmação (todos os modos — sair do duelo, da sala,
+   do desafio): painel interno verde. O miolo estocado pelo fill é opaco;
+   textos seguem a paleta dos painéis; padding maior que o padrão de linha
+   porque o diálogo respira. ---- */
+.bq5-modal__panel.painel-interno { padding: var(--bq5-sp-4); }
+.bq5-modal__panel.painel-interno .bq5-modal__title {
+  color: var(--bq5-painel-title);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+.bq5-modal__panel.painel-interno .bq5-modal__text {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+
+/* ---- 7) Detalhe da partida (aberto ao tocar uma linha em "Últimas
+   partidas" do Perfil): mesmas molduras e paleta do Perfil/Resultados.
+   O separador antigo entre linhas de estatística recebe o mesmo reparo da
+   Alpha #16 (especificidade 0-2-0 vencia .painel-interno). ---- */
+#screen-match-detail .bq5-profile__stat + .bq5-profile__stat.painel-interno {
+  border-top-width: 6px;
+}
+#screen-match-detail .painel .bq5-profile__card-title {
+  color: var(--bq5-painel-title);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+#screen-match-detail .painel dd,
+#screen-match-detail .painel .bq5-num {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}
+#screen-match-detail .painel dt {
+  color: var(--bq5-painel-label);
+  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+}

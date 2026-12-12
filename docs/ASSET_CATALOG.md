@@ -87,12 +87,13 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 | # | Recurso | Localização | Formato | Origem / licença | Atribuição exigida | SHA-256 |
 |---|---------|-------------|---------|------------------|--------------------|---------|
 | X1 | Mapa do Brasil com as 5 regiões como blocos clicáveis (tela de campanha) | `brasil-quiz/assets/art/illustrations/mapa-brasil-regioes.svg` | SVG (`<path data-regiao>` por região) | Externa — geometria amCharts geodata **5.2.0** (GeoJSON `brazilLow`, 27 estados), **CC BY 4.0** | "Dados geográficos © amCharts — https://www.amcharts.com/svg-maps/brazil/" (também em comentário no próprio arquivo) | `ed72cbcef73fd8bdfff0cbc86080c764d2067554fb8312dbc9183eaadee949a9` |
-| X2 | Mapa do Brasil em pixel art com as 5 regiões clicáveis (tela de campanha — hub e região em foco) | `brasil-quiz/assets/art/illustrations/brasil-pixel.png` | PNG RGBA 256×246, paleta plana (tons de região + contorno `#2A1D12`) | Criação própria (pixel art baseada no traçado do X1) — sem geometria amCharts | Não exigida | `add0979a72e807844b92b8d5569a1222288e34f40458add0d8a26c3e6773baf9` |
-| X7 | Painel pixel art: moldura, textura de fundo e moldura interna (menu e perfil) | `brasil-quiz/assets/art/ui/painel-moldura.png` (24×24), `painel-textura-grao.png` (32×32), `painel-interno.png` (16×16) | PNG RGBA | Autoria própria | Não exigida | Ver notas do X7 |
+| X2 | Mapa do Brasil em pixel art com as 5 regiões clicáveis (tela de campanha — hub e região em foco) | `brasil-quiz/assets/art/illustrations/brasil-pixel.png` | PNG RGBA 256×246, paleta plana de 10 tons + contorno `#2A1D12` | Criação própria (pixel art baseada no traçado do X1) — sem geometria amCharts | Não exigida | Ver notas do X2 |
 | X3 | Molduras de botão verdes (normal/hover/pressionado/disabled) | `brasil-quiz/assets/art/ui/botao-verde-{normal,hover,pressionado,disabled}.png` | PNG RGBA 48×48 | Autoria própria (pixel art feita à mão pelo usuário) | Não exigida | Ver notas do X3 |
 | X4 | Molduras de botão vermelhas — negação/sair (4 estados) | `brasil-quiz/assets/art/ui/botao-vermelho-{normal,hover,pressionado,disabled}.png` | PNG RGBA 48×48 | Autoria própria | Não exigida | Ver notas do X4 |
 | X5 | Ícone de voltar (seta) — normal/hover/pressionada | `brasil-quiz/assets/art/ui/seta-voltar{,-hover,-pressionada}.png` | PNG RGBA 32×32 | Autoria própria | Não exigida | Ver notas do X5 |
 | X6 | Folha de sprites de dano e dano crítico (grade 4×4 de quadros de 32 px) | `brasil-quiz/assets/art/ui/fx-dano.png`, `fx-dano-critico.png` | PNG RGBA 128×128 | Autoria própria | Não exigida | Ver notas do X6 |
+| X7 | Molduras de painel verdes para a tela de Perfil (painel externo + linha interna) | `brasil-quiz/assets/art/ui/painel-verde.png`, `brasil-quiz/assets/art/ui/painel-interno-verde.png` | PNG RGBA 48×48 / 16×16 | Autoria própria | Não exigida | Ver notas do X7 |
+| X8 | Molduras de botão douradas — atalhos "Perfil" e "Conquistas" (3 estados) | `brasil-quiz/assets/art/ui/botao-dourado-{normal,hover,pressionado}.png` | PNG RGBA 48×48 | Autoria própria | Não exigida | Ver notas do X8 |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
@@ -103,10 +104,8 @@ Notas do X2:
 - Entra em uso na Alpha #14 (2026-12-10), substituindo o X1 como mapa da tela de campanha; o registro do X1 permanece como histórico e o arquivo SVG continua no disco.
 - Desde a Alpha #14 não há mais cópia inline do SVG em `brasil-quiz/index.html`: o PNG é referenciado uma única vez (`<img class="bq5-cmap__png">`) e as 5 regiões clicáveis são `<button>` nativos (`id="mapa-norte|nordeste|centro-oeste|sudeste|sul"`, `data-regiao`) recortados por `clip-path` no CSS, com a região em foco exibida como sprite CSS (classes `.bq5-cmap__region-art--*`). A geometria dos recortes foi gerada offline a partir das máscaras de cor do próprio PNG (cobertura total dos 29.127 pixels opacos; contornos simplificados com razão de área ≈ 1,000).
 - `image-rendering: pixelated` no CSS preserva o visual pixel art em qualquer escala.
-
-Notas do X2 (Alpha #16): arte reexportada pelo usuário como `brasil-pixel.png` (mesma silhueta e mesmas máscaras de região — verificado pixel a pixel —, cores mais saturadas/claras); substituiu `brasil pixel.png` (removido) e o paliativo CSS de saturação foi retirado. Geometria dos recortes inalterada.
-
-Notas do X7 (Alpha #16): `painel-moldura.png` SHA-256 `1c6743949bfe8f7fd98ff64725b44f7dac7b34c692042ea465a4752010fcf08b`; `painel-textura-grao.png` `daf57cfc99151f1e1f92dd869d6e559b4dc3937e9f8a125ed50271588b5d1a2b`; `painel-interno.png` `e7959bfeccc5672e5fb9c4d46a1343612f32499878d3000dd3b2e2026dc9abf4`. Uso: `border-image` slice 4 fill em escala 2× (borda 8px) + textura em tile de 64px; painel externo em `.bq5-player-card`, `.bq5-profile__hero/__card/__popup-panel`; moldura interna em avatar do menu, retrato/mascote, estatísticas, destaques, histórico e mosaicos do perfil.
+- Alpha #17.1 (2026-12-11): arquivo reexportado pelo usuário como `brasil-pixel.png` com tonalidade corrigida — mesmas dimensões (256×246) e contagem idêntica de pixels opacos (29.127), logo a silhueta não mudou e os clip-paths/hotspots/sprites gerados na Alpha #14 seguem válidos sem regeneração. Referências em `index.html`, `css/style.css` e comentário em `js/screens/campaign.js` atualizadas; o paliativo CSS da Alpha #15.2 (`filter: saturate(1.3) brightness(1.06)` em `.bq5-cmap__png` e `.bq5-cmap__region-art`) foi removido.
+- `brasil-pixel.png` (reexportação alpha #17.1): SHA-256 `add0979a72e807844b92b8d5569a1222288e34f40458add0d8a26c3e6773baf9` (hash da exportação anterior: `474d583d…`, arquivo então chamado `brasil pixel.png`).
 
 Notas do X3 (Alpha #15, molduras verdes):
 - `botao-verde-normal.png`: SHA-256 `0dd7708c3c3c1e1c8cf798d9b1be2a431437fc0fd3f244b17cfcd9da04431344`
@@ -129,4 +128,15 @@ Notas do X6 (sprites de dano):
 - `fx-dano.png`: SHA-256 `fed1da70487ea0f74992b4cf0ca36069d83fdf31050b8cf7b3b6ee8f52bf2fdf`
 - `fx-dano-critico.png`: SHA-256 `67c2abf6fa0c48df7d9aa128d6db14baccab635f5b2856f1ad9147a73f78ed2a`
 
+Notas do X7 (Alpha #16, painéis do perfil):
+- `painel-verde.png`: SHA-256 `1c0cb69a40675d2aad84a5f7e09528c2c62cc3139090552d1641c2f0afec132f` — contorno laranja `#AC6B2E`, banda clara no topo, cantos chanfrados transparentes; miolo estocado `#4C6422`; lábio escuro nas últimas 6 linhas (dentro da fatia).
+- `painel-interno-verde.png`: SHA-256 `68df13bc6bdf725e81e3e8364c8f897f3766184684e49bb84f4bcaee2a4990fc` — moldura afundada para as linhas de dados; miolo `#40552D`.
+- Em uso na Alpha #16 (2026-12-11): `.painel` (slice 6 fill, borda 12px = ampliação inteira 2×) nos 4 blocos de `#screen-profile`; `.painel-interno` (slice 3 fill, borda 6px) nas linhas internas. Cores de texto em tokens `--bq5-painel-*` (`css/style.css`).
+
 - Em uso na Alpha #15 (2026-12-10): X3/X4 via `border-image` 9-slice (slice 6 fill) em `.bq5-menu__item`, `.bq5-mpmode`, `#campaign-tiers .bq5-choice`, `.bq5-btn--danger`, `.bq5-btn--red`, `#campaign-back-menu`; X5 como ícone 48 px nos 12 botões de voltar (texto visível vira `.bq5-sr-only`); X6 animados em `fx.float` (kinds dmg/crit, 12 quadros × 70 ms, escala 2×).
+
+Notas do X8 (Alpha #17, molduras douradas):
+- `botao-dourado-normal.png`: SHA-256 `7e33cbe012c235f851102d5ac61f39d6c39dc7b5f8b4fbae21f444aa48f6c702` — miolo `#EBB946`, banda clara no topo `#F4D288`, borda mais escura `#C79B34`.
+- `botao-dourado-hover.png`: SHA-256 `ccc53cc21d850a7cd8ad5d170d50cd820a1f01932f835866c4016c208d08ee90` — miolo `#EDBF55`.
+- `botao-dourado-pressionado.png`: SHA-256 `67d9b3e8d1227da11943713b281bf317e1cba1113d1fefca89650236aed71959` — miolo `#CA9F3C`.
+- Em uso na Alpha #17 (2026-12-11): `.bq5-btn--gold` via `border-image` 9-slice (slice 6 fill, borda 6px), mesma mecânica dos X3/X4; aplicado ao botão "Perfil" do menu inicial (`data-action="open-profile"`) e ao botão "Conquistas" do herói do perfil (`data-action="profile-achievements"`). Tinta escura `--bq5-btn-yellow-ink` (#1B1500): contraste medido 10,02:1 (normal), 10,56:1 (hover) e 7,40:1 (pressionado) sobre os miolos. Não há estado disabled na arte — esses dois botões nunca são desabilitados.

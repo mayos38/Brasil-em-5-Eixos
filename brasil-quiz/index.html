@@ -66,14 +66,32 @@
           <h1 id="menu-title" class="bq5-brand__name">Cinco Brasis</h1>
         </header>
 
-        <section class="bq5-player-card" aria-labelledby="menu-player-name">
+        <!-- Alpha #17.2: painel verde (mesma moldura do Perfil), barra mais estreita.
+             Hotfix: "Opções" não fica mais no topo — vive dentro da barra, lado a
+             lado com o botão dourado (bq5-player-card__actions). -->
+        <section class="bq5-player-card painel" aria-labelledby="menu-player-name">
           <div class="bq5-player-card__identity">
             <span class="bq5-player-card__avatar" aria-hidden="true">🧭</span>
             <!-- Alpha #10.1: frase sob o nome removida; progresso de regiões vive só no perfil. -->
             <div class="bq5-player-card__details">
               <h2 id="menu-player-name" class="bq5-player-card__name">Explorador</h2>
             </div>
-            <button class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="open-profile">Perfil</button>
+            <!-- Alpha #17.2 hotfix: Perfil e Opções lado a lado na barra de perfil.
+                 Ordem invertida (hotfix): primeiro o botão dourado "Perfil", depois
+                 o grupo com "Opções" (+ "Personalização" oculta, Módulo 20), este
+                 com moldura interna verde (.painel-interno). -->
+            <button class="bq5-btn bq5-btn--gold bq5-btn--sm" type="button" data-action="open-profile">Perfil</button>
+            <div class="bq5-player-card__actions">
+              <button class="bq5-menu-tool painel-interno" type="button" data-action="open-options">
+                <span class="bq5-menu-tool__icon" aria-hidden="true">⚙</span>
+                <span>Opções</span>
+              </button>
+              <button class="bq5-menu-tool painel-interno" type="button" data-action="open-customization" hidden>
+                <span class="bq5-menu-tool__icon" aria-hidden="true">✦</span>
+                <span>Personalização</span>
+                <span class="bq5-menu-tool__note">Em breve</span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -99,17 +117,6 @@
             <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar em grupo</span><span class="bq5-menu__hint">De 2 a 4 pessoas no mesmo aparelho</span></span>
           </button>
         </nav>
-        <nav class="bq5-menu-tools" aria-label="Perfil e preferências">
-          <button class="bq5-menu-tool" type="button" data-action="open-options">
-            <span class="bq5-menu-tool__icon" aria-hidden="true">⚙</span>
-            <span>Opções</span>
-          </button>
-          <button class="bq5-menu-tool" type="button" data-action="open-customization" hidden>
-            <span class="bq5-menu-tool__icon" aria-hidden="true">✦</span>
-            <span>Personalização</span>
-            <span class="bq5-menu-tool__note">Em breve</span>
-          </button>
-        </nav>
       </section>
 
       <!-- ===== PERFIL (Módulo 20, Parte C) — cartão do jogador ===== -->
@@ -132,7 +139,7 @@
             <p id="profile-hero-rank" class="bq5-profile__rank">Explorador</p>
             <div class="bq5-profile__hero-actions">
               <button class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="profile-loadout-open" aria-controls="profile-popup-loadout">Personalização</button>
-              <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-achievements">Conquistas</button>
+              <button class="bq5-btn bq5-btn--gold bq5-btn--sm" type="button" data-action="profile-achievements">Conquistas</button>
             </div>
           </div>
           <!-- Mascote: coluna própria à direita do cartão (fora do retrato, sem sobreposição). -->
@@ -140,13 +147,13 @@
         </section>
 
         <!-- Trilha do explorador: estatísticas lidas das APIs oficiais -->
-        <section class="bq5-profile__card" aria-labelledby="profile-stats-title">
+        <section class="bq5-profile__card painel" aria-labelledby="profile-stats-title">
           <h2 id="profile-stats-title" class="bq5-profile__card-title">Trilha do explorador</h2>
           <dl class="bq5-profile__stats">
-            <div class="bq5-profile__stat"><dt>Maior pontuação solo</dt><dd id="profile-stat-best" class="bq5-num">0</dd></div>
-            <div class="bq5-profile__stat"><dt>Regiões concluídas</dt><dd id="profile-stat-regions">—</dd></div>
-            <div class="bq5-profile__stat"><dt>Partidas registradas</dt><dd id="profile-stat-matches" class="bq5-num">0</dd></div>
-            <div class="bq5-profile__stat"><dt>Aproveitamento geral</dt><dd id="profile-stat-pct">—</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Maior pontuação solo</dt><dd id="profile-stat-best" class="bq5-num">0</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Regiões concluídas</dt><dd id="profile-stat-regions">—</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Partidas registradas</dt><dd id="profile-stat-matches" class="bq5-num">0</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Aproveitamento geral</dt><dd id="profile-stat-pct">—</dd></div>
           </dl>
         </section>
 
@@ -154,7 +161,7 @@
              Alpha #10: entradas clicáveis (abrem a tela de detalhes da partida);
              solo mostra pontuação, campanha mostra acertos/total e duelos mostram
              o desfecho oficial. O botão "+" abre o histórico completo (até 60). -->
-        <section class="bq5-profile__card" aria-labelledby="profile-history-title">
+        <section class="bq5-profile__card painel" aria-labelledby="profile-history-title">
           <h2 id="profile-history-title" class="bq5-profile__card-title">Últimas partidas</h2>
           <ol id="profile-history-list" class="bq5-profile__history"></ol>
           <p id="profile-history-empty" class="bq5-profile__empty" hidden>Jogue sua primeira partida para ver o histórico aqui.</p>
@@ -162,26 +169,26 @@
         </section>
 
         <!-- Estatísticas por tema (alpha #10): agregação de apresentação do histórico -->
-        <section class="bq5-profile__card" aria-labelledby="profile-theme-title">
+        <section class="bq5-profile__card painel" aria-labelledby="profile-theme-title">
           <h2 id="profile-theme-title" class="bq5-profile__card-title">Estatísticas por tema</h2>
           <div class="bq5-profile__theme-highlights">
-            <div class="bq5-profile__highlight" data-kind="worst">
+            <div class="bq5-profile__highlight painel-interno" data-kind="worst">
               <span class="bq5-profile__highlight-label">Tema em que mais errou</span>
               <strong id="profile-stat-worst-theme" class="bq5-profile__highlight-value">—</strong>
               <span id="profile-stat-worst-note" class="bq5-profile__highlight-note"></span>
             </div>
-            <div class="bq5-profile__highlight" data-kind="best">
+            <div class="bq5-profile__highlight painel-interno" data-kind="best">
               <span class="bq5-profile__highlight-label">Tema em que mais acertou</span>
               <strong id="profile-stat-best-theme" class="bq5-profile__highlight-value">—</strong>
               <span id="profile-stat-best-note" class="bq5-profile__highlight-note"></span>
             </div>
             <!-- Alpha 12: estatísticas de carreira persistentes (agregado em results.js) -->
-            <div class="bq5-profile__highlight" data-kind="mode">
+            <div class="bq5-profile__highlight painel-interno" data-kind="mode">
               <span class="bq5-profile__highlight-label">Modo mais jogado</span>
               <strong id="profile-stat-top-mode" class="bq5-profile__highlight-value">—</strong>
               <span id="profile-stat-top-mode-note" class="bq5-profile__highlight-note"></span>
             </div>
-            <div class="bq5-profile__highlight" data-kind="mpwins">
+            <div class="bq5-profile__highlight painel-interno" data-kind="mpwins">
               <span class="bq5-profile__highlight-label">Vitórias no multiplayer</span>
               <strong id="profile-stat-mp-wins" class="bq5-profile__highlight-value">—</strong>
               <span id="profile-stat-mp-note" class="bq5-profile__highlight-note"></span>
@@ -192,7 +199,7 @@
         </section>
 
         <!-- Transferir perfil (ferramenta discreta no rodapé) -->
-        <section class="bq5-profile__card bq5-profile__card--tools" aria-labelledby="profile-transfer-title">
+        <section class="bq5-profile__card painel bq5-profile__card--tools" aria-labelledby="profile-transfer-title">
           <h2 id="profile-transfer-title" class="bq5-profile__subtitle">Transferir perfil</h2>
           <div class="bq5-profile__row">
             <button class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="profile-export">Exportar</button>
@@ -261,16 +268,18 @@
           <h1 id="profile-md-title" class="bq5-profile__title">Partida</h1>
         </header>
         <p id="profile-md-context" class="bq5-hint"></p>
-        <section class="bq5-profile__card" aria-labelledby="profile-md-score-title">
+        <!-- Alpha #17.2 hotfix: cartões com painel verde e linhas de estatística
+             com moldura interna (.painel-interno), como no Perfil/Resultados. -->
+        <section class="bq5-profile__card painel" aria-labelledby="profile-md-score-title">
           <h2 id="profile-md-score-title" class="bq5-profile__card-title">Resultado</h2>
           <dl class="bq5-profile__stats">
-            <div class="bq5-profile__stat"><dt>Pontuação</dt><dd id="profile-md-score" class="bq5-num">0</dd></div>
-            <div class="bq5-profile__stat"><dt>Acertos</dt><dd id="profile-md-right" class="bq5-num">0</dd></div>
-            <div class="bq5-profile__stat"><dt>Erros</dt><dd id="profile-md-wrong" class="bq5-num">0</dd></div>
-            <div class="bq5-profile__stat"><dt>Aproveitamento</dt><dd id="profile-md-pct" class="bq5-num">—</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Pontuação</dt><dd id="profile-md-score" class="bq5-num">0</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Acertos</dt><dd id="profile-md-right" class="bq5-num">0</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Erros</dt><dd id="profile-md-wrong" class="bq5-num">0</dd></div>
+            <div class="bq5-profile__stat painel-interno"><dt>Aproveitamento</dt><dd id="profile-md-pct" class="bq5-num">—</dd></div>
           </dl>
         </section>
-        <section class="bq5-profile__card" aria-labelledby="profile-md-perf-title">
+        <section class="bq5-profile__card painel" aria-labelledby="profile-md-perf-title">
           <h2 id="profile-md-perf-title" class="bq5-profile__card-title">Desempenho por tema</h2>
           <ul id="profile-md-performance" class="bq5-profile__history"></ul>
           <p id="profile-md-empty" class="bq5-profile__empty" hidden>Esta partida não trouxe desempenho por tema.</p>
@@ -321,7 +330,9 @@
           </section>
         </div>
         <div class="bq5-actionbar">
-          <button id="setup-start" class="bq5-btn bq5-btn--primary bq5-btn--lg" type="button" data-action="start-game">Começar</button>
+          <!-- Alpha #17.2 hotfix: ação principal de "Jogar sozinho" usa o botão dourado
+             (mesma arte do Confirmar da partida e de "Iniciar campanha"). -->
+        <button id="setup-start" class="bq5-btn bq5-btn--gold bq5-btn--lg" type="button" data-action="start-game">Começar</button>
         </div>
       </section>
 
@@ -393,7 +404,7 @@
         <p id="play-live" class="bq5-sr" role="status" aria-live="polite"></p>
 
         <div class="bq5-actionbar">
-          <button id="play-next" class="bq5-btn bq5-btn--primary bq5-btn--lg" type="button" data-action="next" disabled>Confirmar</button>
+          <button id="play-next" class="bq5-btn bq5-btn--gold bq5-btn--lg" type="button" data-action="next" disabled>Confirmar</button>
         </div>
       </section>
 
@@ -424,22 +435,23 @@
           <h1 id="results-title" class="bq5-screen__title" data-outcome="neutral">Resultado da partida</h1>
           <p id="results-context" class="bq5-screen__lead"></p>
         </header>
-        <div class="bq5-hero-score">
+        <!-- Alpha #17.2: pontuação em painel verde; linhas de estatística com moldura interna. -->
+        <div class="bq5-hero-score painel">
           <p class="bq5-hero-score__label">Sua pontuação</p>
           <p id="results-score" class="bq5-hero-score__value bq5-num">0</p>
           <p id="results-record" class="bq5-badge" hidden>Novo recorde!</p>
         </div>
         <dl class="bq5-stats">
-          <div class="bq5-stat"><dt class="bq5-stat__label">Acertos</dt><dd id="results-right" class="bq5-stat__value bq5-num">0</dd></div>
-          <div class="bq5-stat"><dt class="bq5-stat__label">Erros</dt><dd id="results-errors" class="bq5-stat__value bq5-num">0</dd></div>
-          <div class="bq5-stat"><dt class="bq5-stat__label">Perguntas</dt><dd id="results-total" class="bq5-stat__value bq5-num">0</dd></div>
-          <div class="bq5-stat"><dt class="bq5-stat__label">Aproveitamento</dt><dd id="results-pct" class="bq5-stat__value bq5-num">0%</dd></div>
+          <div class="bq5-stat painel-interno"><dt class="bq5-stat__label">Acertos</dt><dd id="results-right" class="bq5-stat__value bq5-num">0</dd></div>
+          <div class="bq5-stat painel-interno"><dt class="bq5-stat__label">Erros</dt><dd id="results-errors" class="bq5-stat__value bq5-num">0</dd></div>
+          <div class="bq5-stat painel-interno"><dt class="bq5-stat__label">Perguntas</dt><dd id="results-total" class="bq5-stat__value bq5-num">0</dd></div>
+          <div class="bq5-stat painel-interno"><dt class="bq5-stat__label">Aproveitamento</dt><dd id="results-pct" class="bq5-stat__value bq5-num">0%</dd></div>
         </dl>
         <section id="results-performance-wrap" class="bq5-section" aria-labelledby="results-performance-title" hidden>
           <h2 id="results-performance-title" class="bq5-section__title">Desempenho por eixo</h2>
           <div id="results-performance" class="bq5-performance"></div>
         </section>
-        <div id="results-stage" class="bq5-card" hidden>
+        <div id="results-stage" class="bq5-card painel" hidden>
           <h2 id="results-stage-title" class="bq5-card__title">Etapa concluída</h2>
           <p id="results-stage-text"></p>
         </div>
@@ -454,7 +466,7 @@
         <div class="bq5-actionbar">
           <button id="results-menu" class="bq5-btn bq5-btn--secondary" type="button" data-action="to-menu">Voltar ao menu principal</button>
           <button id="results-campaign" class="bq5-btn bq5-btn--secondary" type="button" data-action="to-campaign" hidden>Mapa</button>
-          <button id="results-replay" class="bq5-btn bq5-btn--primary" type="button" data-action="replay">Jogar de novo</button>
+          <button id="results-replay" class="bq5-btn bq5-btn--gold" type="button" data-action="replay">Jogar de novo</button>
         </div>
       </section>
 
@@ -465,8 +477,8 @@
           <h1 id="campaign-hub-title" class="bq5-screen__title">Campanha</h1>
           <p class="bq5-screen__lead">Percorra o Brasil do Norte ao Sul em uma jornada por cinco regiões. Em cada uma, supere paradas temáticas e derrote o chefe da região para avançar.</p>
         </header>
-        <button id="campaign-continue-btn" class="bq5-btn bq5-btn--primary bq5-btn--block" type="button" data-action="campaign-continue">Iniciar campanha</button>
-        <button id="campaign-restart-btn" class="bq5-btn bq5-btn--ghost bq5-btn--block" type="button" data-action="campaign-restart">Recomeçar jornada</button>
+        <button id="campaign-continue-btn" class="bq5-btn bq5-btn--gold bq5-btn--block" type="button" data-action="campaign-continue">Iniciar campanha</button>
+        <button id="campaign-restart-btn" class="bq5-btn bq5-btn--red bq5-btn--block" type="button" data-action="campaign-restart">Recomeçar jornada</button>
       </section>
 
       <!-- ===== CAMPANHA: mapa + região em destaque (Alpha #6) ===== -->
@@ -1009,7 +1021,7 @@
 
   <!-- item da classificação final -->
   <template id="tpl-ranking-item">
-    <li class="bq5-ranking__item" data-pos="1">
+    <li class="bq5-ranking__item painel-interno" data-pos="1">
       <span class="bq5-ranking__pos bq5-num"></span>
       <span class="bq5-ranking__name"></span>
       <span class="bq5-ranking__score bq5-num"></span>
@@ -1018,7 +1030,7 @@
 
   <!-- revisão educativa de uma questão -->
   <template id="tpl-review-item">
-    <article class="bq5-review" data-ok="true">
+    <article class="bq5-review painel-interno" data-ok="true">
       <p class="bq5-review__q"></p>
       <p class="bq5-review__line">Sua resposta: <b data-role="chosen"></b></p>
       <p class="bq5-review__line">Resposta certa: <b data-role="correct"></b></p>
@@ -1066,13 +1078,16 @@
   <!-- diálogo de confirmação -->
   <template id="tpl-modal">
     <div class="bq5-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="bq5-modal__panel">
+      <!-- Alpha #17.2 hotfix: diálogo (inclusive a confirmação de saída da partida,
+           em todos os modos) com moldura interna verde; "confirmar" sai em vermelho
+           e o botão de não sair em verde (.bq5-btn--green). -->
+      <div class="bq5-modal__panel painel-interno">
         <h2 id="modal-title" class="bq5-modal__title"></h2>
         <p class="bq5-modal__text"></p>
         <div class="bq5-modal__extra" hidden></div>
         <div class="bq5-modal__actions">
-          <button class="bq5-btn bq5-btn--secondary" type="button" data-action="modal-cancel">Cancelar</button>
-          <button class="bq5-btn bq5-btn--primary" type="button" data-action="modal-confirm">Confirmar</button>
+          <button class="bq5-btn bq5-btn--green" type="button" data-action="modal-cancel">Cancelar</button>
+          <button class="bq5-btn bq5-btn--red" type="button" data-action="modal-confirm">Confirmar</button>
         </div>
       </div>
     </div>

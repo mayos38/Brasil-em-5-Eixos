@@ -203,12 +203,14 @@
   // Alpha #10: monta uma entrada de histórico. Solo mostra só a pontuação;
   // campanha mostra acertos/total; duelos com desfecho oficial ganham selo
   // Vitória/Derrota/Empate. Toda entrada é clicável (abre os detalhes da partida).
-  function buildMatchItem(entry, index) {
+  // `inner` aplica .painel-interno (moldura pixel art) apenas na tela de Perfil;
+  // a tela completa do histórico (#screen-profile-history) não é tocada.
+  function buildMatchItem(entry, index, inner) {
     var doc = global.document;
     var li = doc.createElement('li');
     var button = doc.createElement('button');
     button.type = 'button';
-    button.className = 'bq5-profile__match';
+    button.className = 'bq5-profile__match' + (inner ? ' painel-interno' : '');
     button.setAttribute('data-action', 'profile-match-open');
     button.setAttribute('data-value', String(index));
 
@@ -267,21 +269,21 @@
     return li;
   }
 
-  function fillHistoryList(listId, emptyId, items) {
+  function fillHistoryList(listId, emptyId, items, inner) {
     var list = el(listId);
     var empty = el(emptyId);
     if (!list || typeof list.removeChild !== 'function') return;
     while (list.firstChild) list.removeChild(list.firstChild);
     if (empty) empty.hidden = items.length > 0;
     for (var i = 0; i < items.length; i++) {
-      list.appendChild(buildMatchItem(items[i] || {}, i));
+      list.appendChild(buildMatchItem(items[i] || {}, i, inner));
     }
   }
 
   // Últimas partidas: até 8 resumos do histórico oficial, com barra de
   // aproveitamento (mesma convenção --p do resto da interface).
   function renderHistory(history) {
-    fillHistoryList('#profile-history-list', '#profile-history-empty', history.slice(0, 8));
+    fillHistoryList('#profile-history-list', '#profile-history-empty', history.slice(0, 8), true);
     var more = el('#profile-history-more');
     if (more) more.hidden = history.length === 0;
   }
@@ -347,7 +349,8 @@
     var doc = global.document;
     var pct = box.total > 0 ? Math.round((box.right / box.total) * 100) : 0;
     var li = doc.createElement('li');
-    li.className = 'bq5-profile__match';
+    // Linha por tema na tela de Perfil: mesma moldura pixel art das partidas.
+    li.className = 'bq5-profile__match painel-interno';
 
     var meta = doc.createElement('span');
     meta.className = 'bq5-profile__match-meta';

@@ -234,7 +234,8 @@
     });
     keys.forEach(function (key) {
       var item = global.document.createElement('div');
-      item.className = 'bq5-performance__item';
+      // Alpha #17.2: linhas de desempenho por eixo usam a moldura interna pixel art.
+      item.className = 'bq5-performance__item painel-interno';
       var value = groups[key];
       var pct = value.total ? Math.round((value.right / value.total) * 100) : 0;
       appendText(item, 'span', 'bq5-performance__name', label(config().themeLabels, key, key));

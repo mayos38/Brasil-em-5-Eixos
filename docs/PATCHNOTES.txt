@@ -310,9 +310,39 @@ Update alpha #15.2 hotfix: o dano agora é só o sprite novo; paliativo de satur
 
 Status: Implementado, dia 10-12-2026; regressão completa verde (8/8 suítes) e run_ui_structure OK (440 verificações); checkpoint cp-59.
 
-Update alpha #16: novo mapa da campanha e painéis pixel art no menu e no perfil.
+Update alpha #16: a tela de Perfil ganhou molduras pixel art — cada bloco virou um painel verde e cada linha, uma moldura afundada.
 
-- Mapa: a campanha (hub e região em foco) passa a usar brasil-pixel.png, com mais saturação/brilho; o paliativo de CSS da alpha #15.2 foi removido e o arquivo antigo apagado. Regiões e hotspots idênticos (máscaras conferidas pixel a pixel).
-- Painéis: moldura, textura de fundo e moldura interna aplicadas ao cartão do jogador do menu e à tela de perfil (herói, cartões, pop-ups, histórico e detalhe de partida). Texto escuro sobre a textura e creme sobre a moldura interna. Restante da interface inalterado.
+- Os quatro blocos do perfil (Trilha do explorador, Últimas partidas, Estatísticas por tema e Transferir perfil) usam `painel-verde.png` como borda 9-slice: contorno laranja, banda clara no topo, cantos chanfrados e o "lábio" da base — tudo em ampliação inteira 2× (borda de 12px sobre fatia de 6px), sem borrão.
+- As linhas internas (cada estatística da Trilha, cada partida do histórico resumido e cada linha por tema + destaques) usam `painel-interno-verde.png` (borda de 6px). Raio, sombra e fundo antigos foram desligados só na tela de Perfil; detalhe de partida, histórico completo, botões e mapa ficaram intactos.
+- Texto do painel: valores em creme `#FFF1D8`, rótulos em `#E1D4AF` e títulos em dourado — o dourado pedido (`#EDCD80`) dava apenas 4,33:1 sobre o miolo verde (o mínimo é 4,5:1), então foi clareado no mesmo tom para `#EFD390` (4,56:1). Todos com sombra de texto `0 2px 0 #2A1D12`. O conteúdo fica a 16px da base do painel, longe do lábio.
+- Governança: os dois PNGs entraram no ASSET_CATALOG (§8, X7) com SHA-256; validador estrutural passou a aceitar as classes utilitárias `.painel`/`.painel-interno` (exceção documentada).
 
-Status: Implementado, dia 11-12-2026; run_ui_structure OK (440 verificações).
+Status: Implementado, dia 11-12-2026; run_profile OK e run_ui_structure 438 OK — as 2 falhas restantes são pré-existentes e alheias a esta mudança (`brasil pixel.png` referenciado no HTML/CSS x `brasil-pixel.png` em disco; mapa não mexido); checkpoint cp-60.
+
+Update alpha #17: botões dourados nos atalhos "Perfil" e "Conquistas".
+
+- Chegaram três novas artes de botão (normal/hover/pressionado, 48×48) na pasta de UI; foram aplicadas com a mesma mecânica das molduras verde/vermelha da alpha #15: borda 9-slice (slice 6 fill), sem raio, sombra ou fundo antigos, e cada estado trocando só a imagem.
+- O botão "Perfil" do cartão do jogador no menu inicial e o botão "Conquistas" do herói do perfil agora usam a nova classe `.bq5-btn--gold`. A tinta é escura (--bq5-btn-yellow-ink): contraste medido de 10,02:1 (normal), 10,56:1 (hover) e 7,40:1 (pressionado) sobre os miolos dourados — bem acima do mínimo.
+- Observação: não existe botão "Conquistas" no menu inicial (só no herói do perfil); ele foi dourado onde está. A arte não tem estado desabilitado — esses dois botões nunca são desabilitados.
+
+Status: Implementado, dia 11-12-2026; testes: run_ui_structure.py e regressão completa (ver PROGRESS.md).
+
+Update alpha #17.1: mapa reexportado com as cores certas + dourado/vermelho na campanha e na partida.
+
+- O arquivo do mapa voltou como `brasil-pixel.png` com a tonalidade corrigida (mesmo tamanho, 256×246, e mesma silhueta — a contagem de pixels opacos é idêntica à anterior). A interface agora aponta para o arquivo novo e o paliativo CSS da alpha #15.2 (saturação/brilho forçados no hub e na região em foco) foi removido: o mapa aparece com as cores originais da arte, sem correção.
+- Tela de campanha: "Iniciar/Continuar jornada" passou ao botão dourado; "Recomeçar jornada" ao vermelho (mesmas molduras 9-slice das alpha #15/#17). Na tela da partida, o "Confirmar" também é dourado — como a arte dourada ainda não tem estado desabilitado e o Confirmar começa desabilitado, ele usa a versão pressionada esmaecida até existir um disabled dedicado.
+- Governança: catálogo §8 (X2) atualizado com o novo nome e SHA-256; UI_CONTRACT e NAVEGACAO_BOTOES sincronizados; temporários da pasta raiz do projeto removidos.
+
+Status: Implementado, dia 11-12-2026; run_ui_structure.py 440 OK / 0 falhas (as duas falhas pré-existentes do mapa foram resolvidas com a renomeação) e regressão completa verde; checkpoint cp-62.
+
+Update alpha #17.2: a cara do jogo chega ao menu e aos resultados; cliques mais nítidos.
+
+- Menu principal: os botões de modo ficam menores em telas grandes (altura mínima cai de 68px para 56px, ainda acima do alvo de toque mínimo de 48px; em celular nada muda); a barrinha do perfil ganhou a moldura verde dos painéis e ficou mais estreita — com corte extra no eixo x em telas grandes, centralizada; o botão de configurações ("Opções") agora vive dentro dessa barra, lado a lado com o botão dourado "Perfil", com a moldura interna verde (mesmo estilo das linhas do Perfil) e os textos nas cores dos painéis.
+- Tela de resultados: a pontuação agora vive num painel verde, e as linhas — estatísticas, desempenho por eixo, classificação e revisão de respostas — ganharam a moldura interna, no mesmo estilo da tela de Perfil; "Jogar de novo" virou botão dourado. Textos usam as mesmas cores dos painéis do Perfil (contraste já medido).
+- Cliques mais nítidos: os botões de pixel art (verde, vermelho, dourado e itens do menu) não encolhem mais por uma fração de segundo ao serem pressionados — esse espremimento borrava a moldura; o feedback agora é só a troca para a arte "pressionado".
+- Hotfix 2ª leva (menu): todas as barras do menu — barrinha do perfil incluída — têm o MESMO comprimento: cheias no celular e cortadas para 24rem centralizadas em telas grandes, com mais respiro interno para as palavras não encostarem na moldura; os textos das barras ganharam sombra sutil (1px no celular, 2px em telas grandes) para legibilidade. Na barra do perfil a ordem foi invertida: botão dourado "Perfil" primeiro, "Opções" (moldura interna verde) depois.
+- Hotfix 2ª leva (telas): a tela de detalhe da partida — aberta ao tocar uma linha em "Últimas partidas" no Perfil — usa as mesmas molduras internas verdes e cores do Perfil e dos resultados; o botão "Começar" de Jogar sozinho virou dourado.
+- Hotfix 2ª leva (diálogos): em todos os modos, a confirmação ao sair da partida (e qualquer diálogo) agora tem moldura interna verde — o botão de confirmar/sair ficou vermelho e o de não sair ganhou o botão verde (nova classe `.bq5-btn--green` com a arte botao-verde-*, incluindo estados hover/pressionado/desabilitado).
+- Nenhuma alteração de jogabilidade ou de arte; as demais telas ficaram intocadas.
+
+Status: Implementado, dia 12-12-2026; run_ui_structure.py (440 OK) e regressão completa verdes (ver PROGRESS.md); checkpoints cp-63 e cp-64.
