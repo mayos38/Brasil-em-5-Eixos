@@ -466,7 +466,10 @@ def main():
         html_classes.update(item.attrs.get('class', '').split())
     bq5_html_classes = {value for value in html_classes if value.startswith('bq5-')}
     check('todas as classes bq5-* do HTML estão no CSS', bq5_html_classes <= css_classes, sorted(bq5_html_classes-css_classes))
-    non_prefixed = sorted(value for value in html_classes if not value.startswith('bq5-'))
+    # Alpha #16: utilitários de moldura pixel art do perfil (especificação do usuário):
+    # .painel (blocos) e .painel-interno (linhas de dados), 9-slice slice 6/3 fill.
+    allowed_unprefixed = {'painel', 'painel-interno'}
+    non_prefixed = sorted(value for value in html_classes if not value.startswith('bq5-') and value not in allowed_unprefixed)
     check('classes HTML seguem prefixo bq5-', not non_prefixed, non_prefixed)
     documented_dynamic = contract_dynamic_class_set(contract)
     check('classes dinâmicas estão documentadas no contrato', set(DYNAMIC_CLASSES) <= documented_dynamic, sorted(set(DYNAMIC_CLASSES)-documented_dynamic))
