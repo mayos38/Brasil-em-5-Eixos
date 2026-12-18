@@ -10,18 +10,18 @@ O Brasil é abordado a partir de cinco eixos temáticos:
 
 * **Cultura** — manifestações culturais, patrimônio, identidade e diversidade brasileira.
 * **Economia** — atividades produtivas, circulação, trabalho e organização econômica do território.
-* **Animais** — fauna brasileira e suas relações com os diferentes ambientes.
-* **Natureza** — formações vegetais, biomas e características ambientais: Biogeografia por essência. 
+* **Animais** — Fauna brasileira e suas relações com os diferentes ambientes.
+* **Natureza** — formações vegetais, biomas, clima: Geografia fisica por essência. 
 * **Cidades** — urbanização, população, redes urbanas e organização do espaço urbano.
 
 A intenção é transformar esses conteúdos em uma experiência interativa, na qual o jogador possa testar o que sabe, reconhecer a diversidade regional do país e aprender também ao revisar as respostas e suas explicações. O jogo foi pensado como um recurso lúdico que pode apoiar atividades educativas, sem se limitar a um formato de avaliação tradicional.
 Também tem o propósito de ser um jogo divertido para aqueles que procuram algo casual, seja adquirindo conhecimentos novos, competindo ou passando o tempo.
 
-**Aperte para testar:** [Abrir o jogo](https://mayos38.github.io/Brasil-em-5-Eixos/brasil-quiz/index.html)
+ [Abra o jogo](https://mayos38.github.io/Brasil-em-5-Eixos/brasil-quiz/index.html)
 
 ## Como o jogo funciona
 
-Na modalidade solo atualmente implementada, o jogador configura a partida escolhendo os eixos, o nível de dificuldade e a quantidade de perguntas. Durante o jogo, cada questão apresenta quatro alternativas; o jogador seleciona uma opção e confirma a resposta.
+Na modalidade solo o jogador configura a partida escolhendo os eixos, o nível de dificuldade e a quantidade de perguntas. Durante o jogo, cada questão apresenta quatro alternativas; o jogador seleciona uma opção e confirma a resposta.
 
 Entre os recursos já implementados estão:
 
