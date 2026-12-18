@@ -346,3 +346,32 @@ Update alpha #17.2: a cara do jogo chega ao menu e aos resultados; cliques mais 
 - Nenhuma alteração de jogabilidade ou de arte; as demais telas ficaram intocadas.
 
 Status: Implementado, dia 12-12-2026; run_ui_structure.py (440 OK) e regressão completa verdes (ver PROGRESS.md); checkpoints cp-63 e cp-64.
+
+Update alpha #18: segurança no multiplayer e desempenho.
+
+Através de uma revisão de código, notou-se que alguns dados do outro aparelho eram aceitos sem limites, e que havia trabalho desnecessário no carregamento e nas consultas ao banco. A estrutura modular foi mantida.
+
+- Multiplayer: rodadas, tempos, placar, HP, cartas e modalidade recebidos pela rede são validados; o código da sala/resposta (texto ou QR) tem limite de tamanho.
+- Trapaça no tempo: o anfitrião agora limita o tempo restante informado pelo convidado ao seu próprio relógio, com 1 segundo de folga para a rede (modos clássico e alternativo).
+- Progresso salvo: um registro corrompido volta ao padrão em vez de quebrar a campanha.
+- Banco de questões: `count` e `list` aceitam filtro; contar não copia mais as perguntas, e listar copia só as necessárias.
+- Fontes: Pixeloid Sans e Silkscreen convertidas de TTF para WOFF2 (cerca de 260 KB para 58 KB); removido o carregamento pelo Google Fonts.
+- Limitação conhecida: o gabarito continua presente no banco do convidado; sem um servidor, não há como impedir sua consulta.
+
+Status: Implementado, dia 14-12-2026; run_ui_structure.py (440 OK); e2e_multiplayer.js 47 OK e 1 falha de texto já existente. Pendentes, já presentes antes: falhas em run_setup_play.js, run_audio.py e e2e_alt.js (este não se completa).
+
+Update alpha #18.1: repetição na campanha e dificuldade Padrão.
+
+- Campanha: o botão "Jogar novamente" da tela de resultados agora recomeça a mesma parada.
+- Dificuldade Padrão: passa a sortear somente questões de dificuldade 2 (antes incluía também as de dificuldade 1). Vale para o solo e para a campanha.
+
+Status: Implementado, dia 14-12-2026; verificado no navegador (repetição de parada e sorteio por dificuldade em todos os eixos e regiões). O banco fictício de run_results_v8.py foi ajustado à nova regra.
+
+Update alpha #19: ícones de eixo nas cartas/tags/setup, setas da região em pixel art e dourado completo na "Revanche".
+
+- Ícones dos eixos Cidades/Natureza/Cultura (`art/ui`, X9 no catálogo) com o texto abaixo do ícone: tags de tema da pergunta (solo `#play-tag-theme` e MP clássico `#mp-tag-theme`), cartas do modo alternativo (mão + carta ativa), cartas da luta contra chefes e os chips de eixo da tela inicial do solo (`#setup-themes`). Economia/Animais seguem com o ponto colorido (sem arte própria ainda).
+- Setas da região em foco na campanha (`#campaign-region-prev`/`#campaign-region-next`) trocam os glifos ‹ › pela pixel art `seta-amarela.png` (X10; renomeada de "seta amarela.png" para kebab-case); "próxima região" espelha com `scaleX(-1)` e o hover clareia via filter (a arte não tem estados próprios). `aria-label`s mantidos.
+- Botão dourado em CSS puro eliminado: a "Revanche" do modo alternativo (`#alt-end-rematch`) sai de `.bq5-btn--yellow` para `.bq5-btn--gold`; asserção correspondente em `tests/e2e_alt.js` atualizada (a classe `.bq5-btn--yellow` fica no CSS, sem uso).
+- Docs sincronizados: catálogo X9/X10 com hashes, guia de navegação e PROGRESS.md.
+
+Status: Implementado, dia 17-12-2026; run_ui_structure.py (440 OK) verde; checkpoint cp-66-alpha19-icones-eixos-setas-dourado-20261217.zip. Validação visual no navegador pendente pelo usuário.

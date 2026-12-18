@@ -94,6 +94,8 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 | X6 | Folha de sprites de dano e dano crítico (grade 4×4 de quadros de 32 px) | `brasil-quiz/assets/art/ui/fx-dano.png`, `fx-dano-critico.png` | PNG RGBA 128×128 | Autoria própria | Não exigida | Ver notas do X6 |
 | X7 | Molduras de painel verdes para a tela de Perfil (painel externo + linha interna) | `brasil-quiz/assets/art/ui/painel-verde.png`, `brasil-quiz/assets/art/ui/painel-interno-verde.png` | PNG RGBA 48×48 / 16×16 | Autoria própria | Não exigida | Ver notas do X7 |
 | X8 | Molduras de botão douradas — atalhos "Perfil" e "Conquistas" (3 estados) | `brasil-quiz/assets/art/ui/botao-dourado-{normal,hover,pressionado}.png` | PNG RGBA 48×48 | Autoria própria | Não exigida | Ver notas do X8 |
+| X9 | Ícones de eixo — Cidades, Natureza e Cultura (cartas/tags/chips de setup) | `brasil-quiz/assets/art/ui/cidades.png`, `natureza.png`, `cultura.png` | PNG RGBA 32×32 | Fornecida pelo usuário (Alpha #19) | Não exigida | Ver notas do X9 |
+| X10 | Seta amarela — navegação entre regiões em foco (campanha) | `brasil-quiz/assets/art/ui/seta-amarela.png` | PNG RGBA 32×32 | Fornecida pelo usuário (Alpha #19) | Não exigida | Ver notas do X10 |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
@@ -140,3 +142,13 @@ Notas do X8 (Alpha #17, molduras douradas):
 - `botao-dourado-hover.png`: SHA-256 `ccc53cc21d850a7cd8ad5d170d50cd820a1f01932f835866c4016c208d08ee90` — miolo `#EDBF55`.
 - `botao-dourado-pressionado.png`: SHA-256 `67d9b3e8d1227da11943713b281bf317e1cba1113d1fefca89650236aed71959` — miolo `#CA9F3C`.
 - Em uso na Alpha #17 (2026-12-11): `.bq5-btn--gold` via `border-image` 9-slice (slice 6 fill, borda 6px), mesma mecânica dos X3/X4; aplicado ao botão "Perfil" do menu inicial (`data-action="open-profile"`) e ao botão "Conquistas" do herói do perfil (`data-action="profile-achievements"`). Tinta escura `--bq5-btn-yellow-ink` (#1B1500): contraste medido 10,02:1 (normal), 10,56:1 (hover) e 7,40:1 (pressionado) sobre os miolos. Não há estado disabled na arte — esses dois botões nunca são desabilitados.
+
+Notas do X9 (Alpha #19, ícones de eixo — 2026-12-17):
+- `cidades.png`: SHA-256 `f4e6e19a51a4949c8031ed0d4fa4c75c0d4f13a3132e71e9775377c844d43f58`
+- `natureza.png`: SHA-256 `d8db967a8b87f29cf30b17469832477cdddc1eadf1ed06c997919bc7a8fec81e`
+- `cultura.png`: SHA-256 `7b68976216fc3345287a47dc32fa31542c77fc3c498af53a8fd8b75685fe15bd`
+- Em uso na Alpha #19: ícones 32×32 com o texto abaixo, via `::before` nas tags de tema (`#play-tag-theme`, `#mp-tag-theme`, `#alt-card-theme`), cartas do chefe (`.bq5-boss__card-theme`) e cartas do modo alternativo (`.bq5-altcard__theme`); chips de eixo da tela inicial do solo (`#setup-themes .bq5-choice[data-theme=…]`). Economia/Animais seguem sem arte (ponto colorido).
+
+Notas do X10 (Alpha #19, seta amarela — 2026-12-17):
+- `seta-amarela.png`: SHA-256 `4fa69ad7f6119943d9150e143dc154b8841a989e6ace29fa03cc23a1466beed6` — pixel art 32×32 de seta apontando para a esquerda; recebida como "seta amarela.png" e renomeada para kebab-case em 2026-12-17 (regra de nomenclatura do catálogo).
+- Em uso na Alpha #19: `#campaign-region-prev`/`#campaign-region-next` (região em foco da campanha) substituem os glifos ‹ ›; "próxima região" espelha com `scaleX(-1)`; hover clareia via `filter` (a arte não tem estados próprios).

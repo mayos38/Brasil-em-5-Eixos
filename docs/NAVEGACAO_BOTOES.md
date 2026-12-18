@@ -7,7 +7,7 @@ Criado na Alpha #8, junto com a remoção da faixa global do topo. Este guia diz
 | Função | Onde | Elemento / classe | `data-action` | Como aparece |
 |---|---|---|---|---|
 | Voltar (por tela) | cabeçalho das telas que oferecem retorno | botão `.bq5-btn.bq5-btn--ghost.bq5-btn--sm` no `<header>` da tela | `back` | Texto `← Voltar` |
-| Região anterior / próxima | foco de uma região da campanha | `#campaign-region-prev` / `#campaign-region-next` · `.bq5-btn.bq5-btn--ghost.bq5-cmap__arrow` | `campaign-region-prev` / `campaign-region-next` | Glifos `‹` e `›` |
+| Região anterior / próxima | foco de uma região da campanha | `#campaign-region-prev` / `#campaign-region-next` · `.bq5-btn.bq5-btn--ghost.bq5-cmap__arrow` | `campaign-region-prev` / `campaign-region-next` | Pixel art `seta-amarela.png` (X10); "próxima região" espelhada (`scaleX(-1)`) — alpha #19 |
 | Voltar ao mapa do Brasil | barra pequena no topo da campanha | `#campaign-back-map` · `.bq5-btn--ghost.bq5-btn--sm` | `campaign-map-back` | Texto com `‹` |
 | Sair da campanha | idem | `#campaign-back-menu` | `campaign-back` | Texto |
 | Avançar na partida | partida (solo, parada, duelo) | `#play-next` · `.bq5-btn--primary.bq5-btn--lg` | `next` | Texto "Confirmar" / "Próxima" |
@@ -50,7 +50,8 @@ Molduras aplicadas com `border: 6px solid transparent` + `border-image: url(...)
 - **Verde** (`botao-verde-{normal,hover,pressionado,disabled}.png`): `.bq5-menu__item` (menu principal), `.bq5-mpmode` (submodos MP), `#campaign-tiers .bq5-choice` (dificuldade da campanha). Tinta: `--bq5-btn-green-ink: #FFF1D8` (creme).
 - **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` (inclui "Recomeçar jornada" do hub da campanha, alpha #17.1) e `#campaign-back-menu` (Sair da campanha). Tinta: `--bq5-btn-red-ink` (branco).
 - **Dourado** (`botao-dourado-{normal,hover,pressionado}.png`, alpha #17): `.bq5-btn--gold` — botão "Perfil" do menu inicial e botão "Conquistas" do herói do perfil; na alpha #17.1 também `#campaign-continue-btn` (Iniciar/Continuar jornada) e `#play-next` (Confirmar da partida). Tinta escura `--bq5-btn-yellow-ink`; a arte não tem estado disabled — nos botões que podem começar desabilitados (`#play-next`) o disabled usa a arte pressionada com opacity 0,6 (provisório).
-- Estados trocam apenas o `border-image-source`; hover dentro de `@media (hover: hover)`; `:active`/`:disabled` com arte própria. Cartas e setas ‹ › de região ficam intocadas.
+- Alpha #19 (2026-12-17): `#alt-end-rematch` (Revanche do modo alternativo) trocou o `.bq5-btn--yellow` (CSS puro) pela arte dourada — nenhum botão dourado em CSS puro resta; a asserção correspondente em `tests/e2e_alt.js` foi atualizada.
+- Estados trocam apenas o `border-image-source`; hover dentro de `@media (hover: hover)`; `:active`/`:disabled` com arte própria. Cartas/tags de tema ganharam ícones (Alpha #19, X9 no catálogo) e as setas ‹ › de região viraram pixel art `seta-amarela.png` (Alpha #19, X10); o 9-slice segue exclusivo dos botões de moldura.
 - Contraste medido: vermelho ≥ 4,97:1 em todos os estados; dourado ≥ 7,40:1 (tinta `#1B1500` sobre os miolos #EBB946/#EDBF55/#CA9F3C); verde com tinta creme `#FFF1D8` ≈ 3,47:1 sobre o miolo da arte normal (`#6E8B3D`) — abaixo de 4,5:1 para texto pequeno; se quiser AA, escurecer o miolo do PNG ou voltar a tinta escura.
 
 ## 6. Checklist ao mudar a aparência
