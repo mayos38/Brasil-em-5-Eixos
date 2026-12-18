@@ -471,6 +471,10 @@
     if (currentResult && currentResult.mode === 'solo' && BQ5.screens && BQ5.screens.setup && typeof BQ5.screens.setup.start === 'function') {
       return BQ5.screens.setup.start();
     }
+    // parada de campanha: repete o mesmo ponto
+    if (currentResult && currentResult.mode === 'stage' && BQ5.screens && BQ5.screens.campaign && typeof BQ5.screens.campaign.replayPoint === 'function') {
+      return BQ5.screens.campaign.replayPoint();
+    }
     api.toast('A repetição desta modalidade será conectada ao módulo de partida correspondente.', 'info');
     return { ok: false, code: 'REPLAY_NOT_CONNECTED' };
   }

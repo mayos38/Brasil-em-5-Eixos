@@ -33,11 +33,10 @@
   function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
   function label(map, key, fallback) { return map && map[key] != null ? String(map[key]) : (fallback == null ? String(key) : String(fallback)); }
 
-  function bankQuestions() {
+  function countQuestions(filter) {
     var b = bank();
-    if (!b || typeof b.loaded !== 'function' || !b.loaded() || typeof b.list !== 'function') return [];
-    var list = b.list();
-    return Array.isArray(list) ? list : [];
+    if (!b || typeof b.loaded !== 'function' || !b.loaded() || typeof b.count !== 'function') return 0;
+    return b.count(filter);
   }
 
   // Replica somente a contagem de prévia da regra pública documentada no engine:
@@ -45,17 +44,14 @@
   // A UI nunca escolhe nem embaralha questões; engine.start() é a autoridade final.
   function availableQuestions(theme, diff) {
     var cfg = config();
-    var questions = bankQuestions();
-    var themePool = questions.filter(function (question) {
-      return !theme || theme === 'all' || question.theme === theme;
-    });
+    var inTheme = function (question) { return !theme || theme === 'all' || question.theme === theme; };
     var tiers = cfg.tiers || {};
     var tierValues = Array.isArray(tiers[diff]) ? tiers[diff] : [];
-    if (!tierValues.length) return themePool.length;
-    var tierPool = themePool.filter(function (question) {
-      return tierValues.indexOf(question.difficulty) !== -1;
+    if (!tierValues.length) return countQuestions(inTheme);
+    var tierCount = countQuestions(function (question) {
+      return inTheme(question) && tierValues.indexOf(question.difficulty) !== -1;
     });
-    return tierPool.length < 5 ? themePool.length : tierPool.length;
+    return tierCount < 5 ? countQuestions(inTheme) : tierCount;
   }
 
   function questionTimeMs(diff) {

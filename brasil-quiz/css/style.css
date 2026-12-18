@@ -1735,21 +1735,21 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
    sem eles, o fallback continua sendo Google Fonts + sistema. */
 @font-face {
   font-family: "Pixeloid Sans";
-  src: url("../assets/fonts/PixeloidSans.ttf") format("truetype");
+  src: url("../assets/fonts/PixeloidSans.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Pixeloid Sans";
-  src: url("../assets/fonts/PixeloidSans-Bold.ttf") format("truetype");
+  src: url("../assets/fonts/PixeloidSans-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Silkscreen";
-  src: url("../assets/fonts/Silkscreen-Regular.ttf") format("truetype");
+  src: url("../assets/fonts/Silkscreen-Regular.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -2634,3 +2634,114 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   color: var(--bq5-painel-label);
   text-shadow: 0 2px 0 var(--bq5-painel-shadow);
 }
+
+/* ============================================================
+   Alpha #19 — Ícones de eixo nas cartas/perguntas (Cidades, Natureza, Cultura)
+   PNGs 32×32 de assets/art/ui; ícone no topo, texto fica ABAIXO do ícone.
+   Economia/Animais mantêm o ponto colorido (sem arte ainda).
+   ============================================================ */
+
+/* Etiqueta de tema: solo (#play-tag-theme), MP clássico (#mp-tag-theme)
+e carta ativa do modo alternativo (#alt-card-theme) */
+.bq5-tag[data-kind="theme"][data-theme="cidades"],
+.bq5-tag[data-kind="theme"][data-theme="natureza"],
+.bq5-tag[data-kind="theme"][data-theme="cultura"] {
+  flex-direction: column;
+  gap: var(--bq5-sp-1);
+}
+.bq5-tag[data-kind="theme"][data-theme="cidades"]::before,
+.bq5-tag[data-kind="theme"][data-theme="natureza"]::before,
+.bq5-tag[data-kind="theme"][data-theme="cultura"]::before {
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  background-color: transparent;
+  image-rendering: pixelated;
+}
+.bq5-tag[data-kind="theme"][data-theme="cidades"]::before { background-image: url("../assets/art/ui/cidades.png"); }
+.bq5-tag[data-kind="theme"][data-theme="natureza"]::before { background-image: url("../assets/art/ui/natureza.png"); }
+.bq5-tag[data-kind="theme"][data-theme="cultura"]::before { background-image: url("../assets/art/ui/cultura.png"); }
+
+/* Luta contra chefes (campanha): cartas da mão */
+.bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme,
+.bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme,
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bq5-sp-1);
+}
+.bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme::before,
+.bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme::before,
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/cidades.png"); }
+.bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/natureza.png"); }
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/cultura.png"); }
+
+/* Modo alternativo (1x1): cartas da mão */
+.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme,
+.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme,
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bq5-sp-1);
+}
+.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before,
+.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before,
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/cidades.png"); }
+.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/natureza.png"); }
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/cultura.png"); }
+
+/* ---- Alpha #19 (cont.) — setas da região em foco (campanha) viram pixel art.
+   "seta-amarela.png" (X10 no catálogo, 32×32) aponta para a esquerda; o botão
+   "próxima região" espelha com scaleX(-1). Arte única (sem estados próprios):
+   hover só clareia e o scale() do :active fica neutralizado no "anterior"
+   (política alpha #17.2 de não reamostrar arte no clique; no "próxima" a regra
+   por ID mantém o espelho). Os glifos ‹ › saíram do HTML; os aria-labels
+   ("Região anterior"/"Próxima região") permanecem como nome acessível. ---- */
+#campaign-region-prev,
+#campaign-region-next {
+  background: url('../assets/art/ui/seta-amarela.png') center / 100% 100% no-repeat;
+  border: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+#campaign-region-next { transform: scaleX(-1); }
+#campaign-region-prev:active:not(:disabled) { transform: none; }
+@media (hover: hover) {
+  #campaign-region-prev:hover:not(:disabled),
+  #campaign-region-next:hover:not(:disabled) { filter: brightness(1.08); }
+}
+
+/* ---- Alpha #19 (cont.) — ícones de eixo na tela inicial do solo (#setup-themes):
+   mesmos PNGs 32×32 das cartas/perguntas (X9 no catálogo), com o texto (rótulo + dica)
+   ABAIXO do ícone (.bq5-choice já é flex-column). Economia/Animais seguem sem arte
+   própria (mantêm rótulo/dica como estavam). ---- */
+#setup-themes .bq5-choice[data-theme="cidades"]::before,
+#setup-themes .bq5-choice[data-theme="natureza"]::before,
+#setup-themes .bq5-choice[data-theme="cultura"]::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  margin-block-end: var(--bq5-sp-1);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+#setup-themes .bq5-choice[data-theme="cidades"]::before { background-image: url("../assets/art/ui/cidades.png"); }
+#setup-themes .bq5-choice[data-theme="natureza"]::before { background-image: url("../assets/art/ui/natureza.png"); }
+#setup-themes .bq5-choice[data-theme="cultura"]::before { background-image: url("../assets/art/ui/cultura.png"); }

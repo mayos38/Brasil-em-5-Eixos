@@ -238,7 +238,8 @@
     A.rematch = { asked: false, closed: false, incoming: false };
     void keepRematch;
     A.theme = theme || 'all';
-    A.pool = BQ5.bank.list().filter(function (q) { return A.theme === 'all' || q.theme === A.theme; });
+    var inTheme = function (q) { return A.theme === 'all' || q.theme === A.theme; };
+    A.pool = BQ5.bank.list(inTheme).filter(inTheme);
     if (A.pool.length < 12) return { ok: false, message: 'Não há perguntas suficientes para este tema.' };
     A.hp = BQ5.hp.create({ ids: ['host', 'guest'] });
     K().setPhase('playing');
@@ -388,6 +389,9 @@
 
   // ---------- cliente (ambos): iniciar ----------
 
+  // Inteiro vindo do outro aparelho: fora da faixa => valor padrão.
+  function bounded(v, min, max, fallback) { return isInt(v) && v >= min && v <= max ? v : fallback; }
+
   function applyInit(msg) {
     var keep = A.rematch;
     var wasHost = isHost();
@@ -397,13 +401,13 @@
     }
     void keep;
     var c = msg.cfg || {};
-    A.cfg.rounds = isInt(c.rounds) ? c.rounds : A.cfg.rounds;
-    A.cfg.limitMs = isInt(c.limitMs) ? c.limitMs : A.cfg.limitMs;
-    A.cfg.pickMs = isInt(c.pickMs) ? c.pickMs : A.cfg.pickMs;
-    A.cfg.transitionMs = isInt(c.transitionMs) ? c.transitionMs : A.cfg.transitionMs;
-    A.cfg.eventGapMs = isInt(c.eventGapMs) ? c.eventGapMs : A.cfg.eventGapMs;
+    A.cfg.rounds = bounded(c.rounds, 1, 100, A.cfg.rounds);
+    A.cfg.limitMs = bounded(c.limitMs, 500, 600000, A.cfg.limitMs);
+    A.cfg.pickMs = bounded(c.pickMs, 0, 600000, A.cfg.pickMs);
+    A.cfg.transitionMs = bounded(c.transitionMs, 0, 600000, A.cfg.transitionMs);
+    A.cfg.eventGapMs = bounded(c.eventGapMs, 0, 600000, A.cfg.eventGapMs);
     A.theme = typeof msg.theme === 'string' ? msg.theme : 'all';
-    A.hp = BQ5.hp.create({ ids: ['host', 'guest'], max: isInt(c.hpMax) ? c.hpMax : undefined });
+    A.hp = BQ5.hp.create({ ids: ['host', 'guest'], max: bounded(c.hpMax, 1, 100000, undefined) });
     K().setPhase('playing');
     if (BQ5.engine && typeof BQ5.engine.abort === 'function') BQ5.engine.abort();
   }
@@ -621,7 +625,8 @@
   }
 
   function applyReveal(msg) {
-    if (A.stage !== 'round' || msg.i !== A.round || !Array.isArray(msg.events) || msg.events.length !== 2) return;
+    if (A.stage !== 'round' || msg.i !== A.round || !Array.isArray(msg.events) || msg.events.length !== 2 ||
+      !msg.events.every(function (ev) { return !!ev && (ev.who === 'host' || ev.who === 'guest'); })) return;
     var api = ui();
     clearT('tick');
     if (BQ5.fx) BQ5.fx.urgent(null);
@@ -810,21 +815,24 @@
     switch (msg.t) {
       case 'a:init': if (!host) applyInit(msg); break;
       case 'a:give':
-        if (!host && Array.isArray(msg.cands)) uiPick('give', msg.cands, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
+        if (!host && Array.isArray(msg.cands) && msg.cands.length <= 20) uiPick('give', msg.cands, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
         break;
       case 'a:discard':
-        if (!host && Array.isArray(msg.oppHand)) uiPick('discard', msg.oppHand, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
+        if (!host && Array.isArray(msg.oppHand) && msg.oppHand.length <= 20) uiPick('discard', msg.oppHand, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
         break;
       case 'a:pick': if (host) onPick('guest', msg.kind, msg.cid); break;
       case 'a:round':
-        if (!host && isInt(msg.i) && Array.isArray(msg.hand) && msg.hp) uiRound(msg);
+        if (!host && bounded(msg.i, 0, A.cfg.rounds - 1, null) !== null && bounded(msg.limitMs, 500, 600000, null) !== null &&
+          Array.isArray(msg.hand) && msg.hand.length <= 20 && msg.hp) uiRound(msg);
         break;
       case 'a:ans':
         if (host && msg.i === A.round) {
           var choice = Number(msg.choice);
           if (choice === -1 || (isInt(choice) && choice >= 0 && choice <= 3)) {
             var rem = Number(msg.rem);
-            hostRecord('guest', isInt(msg.cid) ? msg.cid : null, choice, isFinite(rem) ? Math.max(0, Math.min(A.cfg.limitMs, rem)) : 0);
+            // limita pelo relógio do anfitrião (1 s de folga para a rede)
+            var hostRem = Math.max(0, A.qEnd - now()) + 1000;
+            hostRecord('guest', isInt(msg.cid) ? msg.cid : null, choice, isFinite(rem) ? Math.max(0, Math.min(A.cfg.limitMs, hostRem, rem)) : 0);
           }
         }
         break;

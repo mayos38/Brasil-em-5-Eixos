@@ -39,6 +39,8 @@
   var GATHER_TIMEOUT_MS = 4000;      // tempo máximo esperando os candidatos ICE
   var HEARTBEAT_MS = 4000;           // batimento enviado a cada 4 s
   var SILENCE_LIMIT_MS = 15000;      // sem nada recebido por 15 s => conexão considerada perdida
+  var MAX_CODE_CHARS = 20000;    // código colado/lido por QR
+  var MAX_SDP_BYTES = 100000;    // SDP descompactado
   var PING = '~';                    // tipo interno do batimento (nunca chega à aplicação)
 
   function cfg() { return BQ5.config || {}; }
@@ -75,7 +77,24 @@
 
   function inflate(bytes) {
     var input = new global.Blob([bytes]).stream().pipeThrough(new global.DecompressionStream('deflate-raw'));
-    return streamToBytes(input).then(function (out) { return new global.TextDecoder().decode(out); });
+    // lê em blocos e interrompe se passar do limite (evita "bomba" de compressão)
+    var reader = input.getReader();
+    var decoder = new global.TextDecoder();
+    var total = 0;
+    var text = '';
+    function next() {
+      return reader.read().then(function (step) {
+        if (step.done) return text + decoder.decode();
+        total += step.value.length;
+        if (total > MAX_SDP_BYTES) {
+          reader.cancel();
+          return Promise.reject(new Error('Código grande demais.'));
+        }
+        text += decoder.decode(step.value, { stream: true });
+        return next();
+      });
+    }
+    return next();
   }
 
   function canCompress() {
@@ -96,7 +115,7 @@
   function decodeCode(raw) {
     var text = String(raw == null ? '' : raw).replace(/\s+/g, '');
     var match = /^BQ5-([OAoa])-([A-Za-z0-9_-]+)$/.exec(text);
-    if (!match) return Promise.reject(new Error('Código inválido. Confira se copiou o código inteiro.'));
+    if (!match || text.length > MAX_CODE_CHARS) return Promise.reject(new Error('Código inválido. Confira se copiou o código inteiro.'));
     var letter = match[1];
     var kind = letter.toUpperCase();
     var compressed = letter === kind;

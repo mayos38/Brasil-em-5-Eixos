@@ -30,7 +30,7 @@
     tierLabels: {
       edu: 'Fácil', normal: 'Padrão', dificil: 'Difícil', geografo: 'Geógrafo'
     },
-    tiers: { edu: [1], normal: [1, 2], dificil: [3], geografo: [4] },
+    tiers: { edu: [1], normal: [2], dificil: [3], geografo: [4] },
 
     // Pontuação: base por dificuldade + bônus de tempo (segundos restantes, com teto)
     pointsBase: { 1: 10, 2: 20, 3: 40, 4: 80 },

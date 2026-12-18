@@ -233,7 +233,7 @@
       count = c.campaignQuestionsPerStage; // fixo por estágio (6 no config)
     }
 
-    var all = bank().list();
+    var all = bank().list(region || theme === 'all' ? null : function (q) { return q.theme === theme; });
     var quiz = buildQuiz(all, theme === 'all' ? null : theme, diff, count, region);
     if (quiz.length === 0) {
       return { ok: false, code: 'NO_QUESTIONS', errors: ['nenhuma questão disponível para esses parâmetros'] };
@@ -313,8 +313,8 @@
     }
 
     var tierDs = (c.tiers || {})[tier] || [];
-    var all = bank().list();
     var inTier = function (q) { return tierDs.indexOf(q.difficulty) !== -1; };
+    var all = bank().list(inTier);
     // GDD v1.1 §5: prioridade região+eixo+dificuldade. A dificuldade (tier) e,
     // nas paradas temáticas, o tema são TRAVADOS. Se a região não tiver
     // `count` questões do tier, completa com o mesmo tema/tier de outras

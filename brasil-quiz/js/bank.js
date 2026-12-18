@@ -207,7 +207,14 @@
   };
 
   B.loaded = function () { return _state.loaded; };
-  B.count = function () { return _state.loaded ? _state.data.questions.length : 0; };
+  // filter (opcional): função q => boolean. Só LEIA q: é o objeto interno.
+  B.count = function (filter) {
+    if (!_state.loaded) return 0;
+    if (typeof filter !== 'function') return _state.data.questions.length;
+    var n = 0;
+    _state.data.questions.forEach(function (q) { if (filter(q)) n++; });
+    return n;
+  };
 
   // Retorna CÓPIAS (mutações externas não afetam o banco interno).
   B.getQuestion = function (id) {
@@ -216,7 +223,12 @@
       if (_state.data.questions[i].id === id) return clone(_state.data.questions[i]);
     return null;
   };
-  B.list = function () { return _state.loaded ? clone(_state.data.questions) : []; };
+  // Com filter, copia só o que passa (evita clonar o banco inteiro).
+  B.list = function (filter) {
+    if (!_state.loaded) return [];
+    var all = _state.data.questions;
+    return clone(typeof filter === 'function' ? all.filter(function (q) { return filter(q); }) : all);
+  };
 
   // Estatísticas SEMPRE calculadas dinamicamente (sem quantidades fixas em código).
   B.stats = function () {

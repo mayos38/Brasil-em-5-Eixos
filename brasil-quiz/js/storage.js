@@ -42,7 +42,7 @@
 
   S.getProgress = function () {
     const p = S.getJSON(keys().progress, S.defaultProgress());
-    if (!p || typeof p !== 'object' || typeof p.done !== 'object' || typeof p.best !== 'object') return S.defaultProgress();
+    if (!p || typeof p !== 'object' || !p.done || typeof p.done !== 'object' || !p.best || typeof p.best !== 'object') return S.defaultProgress();
     return p;
   };
   S.saveProgress = function (p) { S.setJSON(keys().progress, p); };
@@ -98,7 +98,7 @@
 
   S.getCampaignV2 = function () {
     const v = S.getJSON(keys().campaignV2 || 'bq5_campaign_v2', S.defaultCampaignV2());
-    if (!v || typeof v !== 'object' || typeof v.tiers !== 'object') return S.defaultCampaignV2();
+    if (!v || typeof v !== 'object' || !v.tiers || typeof v.tiers !== 'object') return S.defaultCampaignV2();
     const out = { tiers: {} };
     let migrated = false;
     Object.keys(v.tiers).forEach(function (tier) {

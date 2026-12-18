@@ -144,6 +144,19 @@
 
   function clearAllTimers() { Object.keys(S.timers).forEach(clearTimer); }
 
+  // Limites para valores vindos do outro aparelho (dados não confiáveis).
+  var MAX_ROUNDS = 100;
+  var LAG_TOLERANCE_MS = 1000;   // folga para o atraso da rede no bônus de rapidez
+  var MAX_MS = 600000;
+
+  function inRange(v, min, max) { return typeof v === 'number' && isFinite(v) && v >= min && v <= max; }
+
+  function validAbs(abs) {
+    return !!abs && ['host', 'guest'].every(function (who) {
+      return !!abs[who] && inRange(abs[who].right, 0, MAX_ROUNDS) && inRange(abs[who].points, 0, 1e9);
+    });
+  }
+
   function sanitizeName(value, fallback) {
     var text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, 16);
     return text || fallback || defaultName();
@@ -812,7 +825,7 @@
   function onWelcome(msg) {
     if (S.phase !== 'connecting' && S.phase !== 'setup') return;
     S.oppName = sanitizeName(msg.name, 'Anfitrião');
-    if (typeof msg.variant === 'string' && (msg.variant === 'classic' || variants[msg.variant])) S.variant = msg.variant;
+    if (typeof msg.variant === 'string' && (msg.variant === 'classic' || Object.prototype.hasOwnProperty.call(variants, msg.variant))) S.variant = msg.variant;
     S.phase = 'lobby';
     goWait();
   }
@@ -822,7 +835,7 @@
   function themeCount(theme) {
     var b = bank();
     if (!b || typeof b.list !== 'function' || !b.loaded()) return 0;
-    return b.list().filter(function (q) { return theme === 'all' || q.theme === theme; }).length;
+    return b.count(function (q) { return theme === 'all' || q.theme === theme; });
   }
 
   function renderThemes() {
@@ -926,7 +939,8 @@
   function buildQuiz(theme, total) {
     var b = bank();
     if (!b || typeof b.list !== 'function' || !b.loaded()) return [];
-    var pool = b.list().filter(function (q) { return theme === 'all' || q.theme === theme; });
+    var inTheme = function (q) { return theme === 'all' || q.theme === theme; };
+    var pool = b.list(inTheme).filter(inTheme);
     var weights = params().difficultyWeights;
     var quiz = [];
     while (quiz.length < total && pool.length) {
@@ -1008,7 +1022,8 @@
   function onStart(msg) {
     if (S.phase !== 'lobby') return;
     var total = Number(msg.total), target = Number(msg.target), limit = Number(msg.limitMs);
-    if (!isInt(total) || total < 1 || !isInt(target) || target < 1 || !isInt(limit) || limit < 1000) return;
+    if (!isInt(total) || total < 1 || total > MAX_ROUNDS || !isInt(target) || target < 1 || target > total ||
+      !isInt(limit) || limit < 1000 || limit > MAX_MS) return;
     resetMatch();
     S.theme = typeof msg.theme === 'string' ? msg.theme : 'all';
     S.total = total;
@@ -1035,8 +1050,8 @@
 
   function onQuestionMessage(msg) {
     if (S.phase !== 'reveal' && S.phase !== 'lobby' && S.phase !== 'question') return;
-    if (!isInt(msg.i) || !msg.q || !Array.isArray(msg.q.o) || msg.q.o.length !== 4) return;
-    if (isInt(msg.limitMs) && msg.limitMs >= 1000) S.limitMs = msg.limitMs;
+    if (!isInt(msg.i) || msg.i < 0 || msg.i >= S.total || !msg.q || !Array.isArray(msg.q.o) || msg.q.o.length !== 4) return;
+    if (isInt(msg.limitMs) && msg.limitMs >= 1000 && msg.limitMs <= MAX_MS) S.limitMs = msg.limitMs;
     showQuestion(msg.i, msg.q);
   }
 
@@ -1241,7 +1256,9 @@
     var choice = Number(msg.choice);
     if (choice !== -1 && (!isInt(choice) || choice < 0 || choice > 3)) return;
     var rem = Number(msg.rem);
-    hostRecord('guest', choice, isFinite(rem) ? Math.max(0, Math.min(S.limitMs, rem)) : 0);
+    // o convidado não pode declarar mais tempo do que o relógio do anfitrião permite
+    var hostRem = Math.max(0, S.qEnd - now()) + LAG_TOLERANCE_MS;
+    hostRecord('guest', choice, isFinite(rem) ? Math.max(0, Math.min(S.limitMs, hostRem, rem)) : 0);
   }
 
   function onOppAnswered(msg) {
@@ -1321,7 +1338,8 @@
   // ---------- revelação (anfitrião e convidado) ----------
 
   function applyReveal(msg) {
-    if (S.phase !== 'question' || msg.i !== S.i || !msg.res || !msg.abs) return;
+    if (S.phase !== 'question' || msg.i !== S.i || !msg.res || !validAbs(msg.abs) ||
+      !isInt(msg.a) || msg.a < 0 || msg.a > 3) return;
     var api = ui();
     clearTimer('tick');
     clearTimer('deadline');
@@ -1368,7 +1386,7 @@
 
     renderHud();
     renderOppStatus();
-    var rem = isInt(msg.revealMs) && msg.revealMs > 0 ? msg.revealMs : S.revealMs;
+    var rem = isInt(msg.revealMs) && msg.revealMs > 0 && msg.revealMs <= MAX_MS ? msg.revealMs : S.revealMs;
     S.revealEnd = now() + rem;
     updateButton();
     clearTimer('reveal');
@@ -1442,7 +1460,7 @@
 
   function applyEnd(msg) {
     if (S.phase !== 'reveal' && S.phase !== 'question') return;
-    if (msg.abs) S.abs = msg.abs;
+    if (validAbs(msg.abs)) S.abs = msg.abs;
     var outcome = msg.outcome === 'draw' ? 'draw' : (msg.outcome === meKey() ? 'win' : 'loss');
     return showResult(outcome, msg.reason);
   }

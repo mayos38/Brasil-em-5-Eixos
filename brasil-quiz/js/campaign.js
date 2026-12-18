@@ -382,9 +382,9 @@
     var bossFullMax = isInt(b.bossHp && b.bossHp[tier]) && b.bossHp[tier] > 0 ? b.bossHp[tier] : 1500;
 
     // Pool elegível: região + tier SOMENTE (§8.2).
-    var all = bank().list();
     var tierDs = (c.tiers || {})[tier] || [];
-    var poolRaw = all.filter(function (q) { return q.region === region && tierDs.indexOf(q.difficulty) !== -1; });
+    var eligible = function (q) { return q.region === region && tierDs.indexOf(q.difficulty) !== -1; };
+    var poolRaw = bank().list(eligible).filter(eligible);
 
     // Erro estruturado com conteúdo insuficiente (§8.6): < 3 perguntas ou < 3 temas distintos.
     var themeSet = {};
