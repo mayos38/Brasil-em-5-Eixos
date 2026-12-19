@@ -294,10 +294,9 @@
       appendText(root, 'p', 'bq5-hint', 'A revisão detalhada não foi disponibilizada para esta partida.');
       return;
     }
-    var hideAnswers = isCampaignResult();
-    if (hideAnswers) {
-      appendText(root, 'p', 'bq5-hint', 'No modo campanha as respostas não são exibidas.');
-    }
+    // Alpha #20: na campanha as respostas voltam a ser exibidas; a pergunta
+    // errada é marcada com painel interno vermelho (.painel-interno-vermelho).
+    var campaign = isCampaignResult();
     review.forEach(function (entry, index) {
       var fragment = api.cloneTemplate('tpl-review-item');
       var item = fragment && fragment.querySelector('.bq5-review');
@@ -310,21 +309,30 @@
       var correctText = options[correctIndex] != null ? String(options[correctIndex]) : String(entry && entry.correctAnswer || 'Não informada');
       var questionText = q.txt || q.question || entry && entry.questionText || 'Questão sem enunciado disponível';
       var explanation = q.e || q.explanation || entry && entry.explanation || 'Esta questão não possui explicação cadastrada.';
-      item.setAttribute('data-ok', hideAnswers ? 'none' : (isCorrect(entry) ? 'true' : 'false'));
+      item.setAttribute('data-ok', isCorrect(entry) ? 'true' : 'false');
       var heading = item.querySelector('.bq5-review__q');
       var chosen = item.querySelector('[data-role="chosen"]');
       var correct = item.querySelector('[data-role="correct"]');
       var expl = item.querySelector('.bq5-review__expl');
       if (heading) heading.textContent = (index + 1) + '. ' + String(questionText);
       if (chosen) chosen.textContent = chosenText;
-      if (hideAnswers) {
-        // Oculta a linha da resposta certa e a explicação sem recalcular nada.
-        var correctLine = correct && typeof correct.parentNode === 'object' ? correct.parentNode : null;
-        if (correctLine) correctLine.hidden = true;
-        if (expl) expl.hidden = true;
-      } else {
-        if (correct) correct.textContent = correctText;
-        if (expl) expl.textContent = 'Explicação: ' + String(explanation);
+      // Alpha #20 (ajuste 2): na campanha a resposta correta fica OCULTA — só a
+      // resposta do jogador aparece; o verde/vermelho do painel indica acerto/erro.
+      // Demais modos mantêm o gabarito ("Resposta certa: ...").
+      if (correct) {
+        if (campaign && correct.parentNode) correct.parentNode.removeChild(correct);
+        else correct.textContent = correctText;
+      }
+      // Alpha #20 (ajuste): na campanha NÃO há explicação das respostas — a cor
+      // do painel (verde/vermelho) já indica acerto/erro. Demais modos mantêm.
+      if (expl) {
+        if (campaign && expl.parentNode) expl.parentNode.removeChild(expl);
+        else expl.textContent = 'Explicação: ' + String(explanation);
+      }
+      if (campaign && !isCorrect(entry) && item.classList) {
+        // Pergunta errada na campanha: painel interno vermelho em vez do verde.
+        item.classList.remove('painel-interno');
+        item.classList.add('painel-interno-vermelho');
       }
       root.appendChild(fragment);
     });

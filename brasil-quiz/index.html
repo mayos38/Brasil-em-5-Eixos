@@ -79,7 +79,7 @@
                  com moldura interna verde (.painel-interno). -->
             <button class="bq5-btn bq5-btn--gold bq5-btn--sm" type="button" data-action="open-profile">Perfil</button>
             <div class="bq5-player-card__actions">
-              <button class="bq5-menu-tool painel-interno" type="button" data-action="open-options">
+              <button class="bq5-menu-tool painel-interno" type="button" data-action="open-options" aria-label="Opções">
                 <span class="bq5-menu-tool__icon" aria-hidden="true">⚙</span>
                 <span>Opções</span>
               </button>
@@ -94,11 +94,11 @@
 
         <nav class="bq5-menu" aria-label="Modos de jogo">
           <button class="bq5-menu__item" type="button" data-action="go-campaign">
-            <span class="bq5-icon" aria-hidden="true">🗺️</span>
+            <span class="bq5-icon" aria-hidden="true"></span>
             <span class="bq5-menu__text"><span class="bq5-menu__title">Campanha</span><span class="bq5-menu__hint">Enfrente desafios de Norte a Sul</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-solo">
-            <span class="bq5-icon" aria-hidden="true">🎯</span>
+            <span class="bq5-icon" aria-hidden="true"></span>
             <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Jogue uma partida personalizada e teste seus conhecimentos</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-blitz" id="menu-item-blitz" hidden>
@@ -106,7 +106,7 @@
             <span class="bq5-menu__text"><span class="bq5-menu__title">Blitz<span class="bq5-menu__note">Em breve</span></span><span class="bq5-menu__hint">Desafio contínuo de pontos (Módulo 17)</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-multiplayer">
-            <span class="bq5-icon" aria-hidden="true">⚔️</span>
+            <span class="bq5-icon" aria-hidden="true"></span>
             <span class="bq5-menu__text"><span class="bq5-menu__title">Multiplayer 1x1</span><span class="bq5-menu__hint">Duele contra outros jogadores.</span></span>
           </button>
           <button class="bq5-menu__item" type="button" data-action="go-local" hidden>
@@ -126,9 +126,9 @@
         <!-- Cartão herói: retrato do personagem + emblema do mascote, apelido e posição.
              Alpha #10: o lápis de edição fica no canto superior da borda do retrato e
              "Personagem e mascote" virou um botão pequeno que abre pop-up próprio. -->
-        <section class="bq5-profile__hero" aria-labelledby="profile-hero-name">
+        <section class="bq5-profile__hero painel" aria-labelledby="profile-hero-name">
           <div class="bq5-profile__portrait">
-            <span class="bq5-profile__portrait-art" data-bq5-art-slot="character" data-art aria-hidden="true"></span>
+            <span class="bq5-profile__portrait-art painel-interno" data-bq5-art-slot="character" data-art aria-hidden="true"></span>
             <button id="profile-edit-pin" class="bq5-btn bq5-profile__edit-pin" type="button" data-action="profile-edit-name" aria-label="Editar apelido" aria-expanded="false" aria-controls="profile-editor">✎</button>
           </div>
           <div class="bq5-profile__identity">
@@ -140,7 +140,7 @@
             </div>
           </div>
           <!-- Mascote: coluna própria à direita do cartão (fora do retrato, sem sobreposição). -->
-          <span class="bq5-companion bq5-profile__mascot"><span class="bq5-companion__frame"><span class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></span></span></span>
+          <span class="bq5-companion bq5-profile__mascot"><span class="bq5-companion__frame painel-interno"><span class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></span></span></span>
         </section>
 
         <!-- Trilha do explorador: estatísticas lidas das APIs oficiais -->
@@ -218,7 +218,7 @@
              Painel "loadout": listas de personagem e mascote; painel "name": edição do apelido. -->
         <div id="profile-popup" class="bq5-profile__popup" hidden>
           <span class="bq5-profile__popup-backdrop" aria-hidden="true"></span>
-          <section id="profile-popup-loadout" class="bq5-profile__popup-panel" role="dialog" aria-modal="true" aria-labelledby="profile-loadout-title" hidden>
+          <section id="profile-popup-loadout" class="bq5-profile__popup-panel painel-interno" role="dialog" aria-modal="true" aria-labelledby="profile-loadout-title" hidden>
             <h2 id="profile-loadout-title" class="bq5-profile__popup-title">Personagem e mascote</h2>
             <div class="bq5-profile__loadout">
               <div class="bq5-profile__pickgroup" aria-labelledby="profile-avatar-title">
@@ -232,7 +232,7 @@
             </div>
             <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="profile-popup-close"><span class="bq5-sr-only">Voltar</span></button>
           </section>
-          <section id="profile-popup-name" class="bq5-profile__popup-panel" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title" hidden>
+          <section id="profile-popup-name" class="bq5-profile__popup-panel painel-interno" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title" hidden>
             <h2 id="profile-editor-title" class="bq5-profile__popup-title">Editar apelido</h2>
             <!-- Editor de identidade (alpha #10: vive dentro do pop-up aberto pelo lápis) -->
             <form id="profile-editor" class="bq5-profile__editor" data-form="profile-name" novalidate>
@@ -291,30 +291,30 @@
           <p id="setup-lead" class="bq5-screen__lead">Monte sua partida.</p>
         </header>
         <div class="bq5-screen__body">
-          <section id="setup-section-themes" class="bq5-section" aria-labelledby="setup-themes-title">
+          <section id="setup-section-themes" class="bq5-section painel" aria-labelledby="setup-themes-title">
             <h2 id="setup-themes-title" class="bq5-section__title">Eixo geográfico</h2>
             <div id="setup-themes" class="bq5-choices" role="radiogroup" aria-labelledby="setup-themes-title"></div>
           </section>
-          <section id="setup-section-tiers" class="bq5-section" aria-labelledby="setup-tiers-title">
+          <section id="setup-section-tiers" class="bq5-section painel" aria-labelledby="setup-tiers-title">
             <h2 id="setup-tiers-title" class="bq5-section__title">Dificuldade</h2>
             <div id="setup-tiers" class="bq5-choices" role="radiogroup" aria-labelledby="setup-tiers-title"></div>
           </section>
-          <section id="setup-section-count" class="bq5-section" aria-labelledby="setup-count-title">
+          <section id="setup-section-count" class="bq5-section painel" aria-labelledby="setup-count-title">
             <h2 id="setup-count-title" class="bq5-section__title">Número de perguntas</h2>
-            <div class="bq5-stepper">
-              <button id="setup-count-dec" class="bq5-stepper__btn" type="button" data-action="count-dec" aria-label="Menos perguntas">−</button>
+            <div class="bq5-stepper painel-interno">
+              <button id="setup-count-dec" class="bq5-stepper__btn" type="button" data-action="count-dec" aria-label="Menos perguntas"></button>
               <output id="setup-count-value" class="bq5-stepper__value bq5-num" aria-live="polite">10</output>
-              <button id="setup-count-inc" class="bq5-stepper__btn" type="button" data-action="count-inc" aria-label="Mais perguntas">+</button>
+              <button id="setup-count-inc" class="bq5-stepper__btn" type="button" data-action="count-inc" aria-label="Mais perguntas"></button>
             </div>
             <!-- Alpha 13: contagem de combinações removida da tela (elemento mantém o ID) -->
             <p id="setup-count-hint" class="bq5-hint" hidden></p>
           </section>
-          <section id="setup-section-rules" class="bq5-section" aria-labelledby="setup-rules-title">
+          <section id="setup-section-rules" class="bq5-section painel" aria-labelledby="setup-rules-title">
             <h2 id="setup-rules-title" class="bq5-section__title">Regras da partida</h2>
             <ul id="setup-rules" class="bq5-rules">
-              <li>Selecione uma alternativa para cada questão.</li>
-              <li>Confirme sua resposta antes de o tempo acabar.</li>
-              <li>Cada acerto soma pontos no placar final.</li>
+              <li class="painel-interno">Selecione uma alternativa para cada questão.</li>
+              <li class="painel-interno">Confirme sua resposta antes de o tempo acabar.</li>
+              <li class="painel-interno">Cada acerto soma pontos no placar final.</li>
             </ul>
           </section>
           <section id="setup-section-players" class="bq5-section" aria-labelledby="setup-players-title" hidden>

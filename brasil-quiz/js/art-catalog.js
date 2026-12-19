@@ -15,7 +15,9 @@
 
   global.BQ5_ART_CATALOG = {
     version: 1,
-    revision: 3,
+    /* Alpha #20: revisão 4 — capivara nova (mascots/capivara.png) e onça
+       aprimorada no mesmo caminho; cache-bust para não mostrar versão antiga. */
+    revision: 4,
     defaults: {
       characterId: 'explorador',
       mascotId: 'capivara-cartografica',
@@ -48,20 +50,24 @@
        GIF/WebP animado também funciona: basta usar o arquivo animado em src. */
     mascots: [
       {
+        /* Alpha #20: nova arte de capivara para mascotes (mascots/capivara.png,
+           64×64). O id estável é preservado porque a seleção do jogador fica no
+           storage; a arte antiga ("capivara cartográfica") passou a representar o
+           eixo Animais como assets/art/icons/capivara-icone.png. */
         id: 'capivara-cartografica',
-        name: 'Capivara cartográfica',
-        description: 'Mascote em pixel art (32×64, Piskel). Estados happy/sad ainda apontam para o mesmo arquivo.',
-        src: 'assets/art/mascots/capivara-cartografica.png',
-        alt: 'Capivara em pixel art com pequeno mapa',
+        name: 'Capivara',
+        description: 'Mascote em pixel art (64×64). Estados happy/sad ainda apontam para o mesmo arquivo.',
+        src: 'assets/art/mascots/capivara.png',
+        alt: 'Capivara em pixel art',
         fit: 'contain',
-        /* Sprite 32×32; bounds = área não transparente (px). Só afeta a exibição. */
-        sprite: { size: 32, bounds: { x: 5, y: 6, w: 16, h: 16 } },
+        /* Imagem 64×64; bounds = área não transparente (px). Só afeta a exibição. */
+        sprite: { size: 64, bounds: { x: 10, y: 12, w: 32, h: 33 } },
         moods: {
-          idle: 'assets/art/mascots/capivara-cartografica.png',
-          happy: 'assets/art/mascots/capivara-cartografica.png',
-          sad: 'assets/art/mascots/capivara-cartografica.png'
+          idle: 'assets/art/mascots/capivara.png',
+          happy: 'assets/art/mascots/capivara.png',
+          sad: 'assets/art/mascots/capivara.png'
         },
-        origin: 'Criação interna — Piskel (2026-11-28)',
+        origin: 'Arte fornecida pelo jogo (Alpha 20)',
         license: 'Criação interna — sem dependência externa'
       },
       {
@@ -86,7 +92,7 @@
       {
         id: 'onca-pintada',
         name: 'Onça-pintada',
-        description: 'Mascote do Pantanal e da Caatinga, disponível por padrão desde a Alpha 12.',
+        description: 'Mascote do Pantanal e da Caatinga, disponível por padrão desde a Alpha 12; arte aprimorada na Alpha 20 (mesmo caminho).',
         src: 'assets/art/mascots/onca-pintada.png',
         alt: 'Ilustração de uma onça-pintada',
         fit: 'contain',

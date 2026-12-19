@@ -178,7 +178,7 @@ code {
 :focus-visible { outline: 2px solid var(--bq5-focus); outline-offset: 2px; }
 /* Alpha #4 — fonte de exibição (Silkscreen) em títulos, botões e elementos curtos. */
 .bq5-brand__name, .bq5-screen__title, .bq5-section__title, .bq5-btn, .bq5-menu__item, .bq5-choice { font-family: var(--bq5-font-display); }
-.bq5-num { font-family: var(--bq5-font-mono); font-variant-numeric: tabular-nums; }
+.bq5-num { font-family: var(--bq5-font); font-variant-numeric: tabular-nums; } /* Alpha #20: números na fonte padrão do jogo */
 .bq5-sr {
   position: absolute !important;
   width: 1px;
@@ -378,22 +378,30 @@ code {
 
 .bq5-stepper { display: inline-flex; align-items: center; gap: var(--bq5-sp-3); }
 .bq5-stepper__btn {
-  width: var(--bq5-tap);
-  height: var(--bq5-tap);
-  background: var(--bq5-surface-2);
-  border: 2px solid var(--bq5-border-strong);
-  border-radius: var(--bq5-r-md);
-  font-size: var(--bq5-fs-lg);
-  font-weight: 800;
+  /* Alpha #20 (ajuste): SEM moldura — a arte botao-menos/mais aparece inteira,
+     sem borda/border-image; caixa reduzida ligeiramente (44px → 36px). Os
+     glifos −/+ saíram do HTML e vêm da arte. */
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 32px;
+  border: 0;
+  image-rendering: pixelated;
 }
-.bq5-stepper__btn:active:not(:disabled) { transform: scale(0.94); }
-.bq5-stepper__btn:disabled {
-  background: var(--bq5-disabled-surface);
-  color: var(--bq5-disabled-text);
-  border-color: var(--bq5-disabled-surface);
-  opacity: 1;
-  cursor: default;
-}
+#setup-count-dec { background-image: url('../assets/art/ui/botao-menos.png'); }
+#setup-count-inc { background-image: url('../assets/art/ui/botao-mais.png'); }
+/* Sem scale() no :active (política #17.2): a arte pressionada é o feedback. */
+.bq5-stepper__btn:active:not(:disabled) { transform: none; }
+#setup-count-dec:active:not(:disabled),
+#setup-count-dec:disabled { background-image: url('../assets/art/ui/botao-menos-pressionado.png'); }
+#setup-count-inc:active:not(:disabled),
+#setup-count-inc:disabled { background-image: url('../assets/art/ui/botao-mais-pressionado.png'); }
+/* Alpha #17.1 (precedente do botão dourado): sem estado disabled na arte —
+   usa a pressionada com opacidade 0,6. */
+.bq5-stepper__btn:disabled { opacity: 0.6; cursor: default; }
 .bq5-stepper__value { min-width: 3ch; text-align: center; font-size: var(--bq5-fs-xl); font-weight: 800; }
 
 .bq5-field { display: grid; gap: var(--bq5-sp-1); }
@@ -765,7 +773,7 @@ code {
 .bq5-feedback[data-crit="true"] .bq5-feedback__title { color: var(--bq5-warning); }
 .bq5-feedback[data-kind="wrong"], .bq5-feedback[data-kind="timeout"] { border-left-color: var(--bq5-error); background: var(--bq5-error-bg); }
 .bq5-feedback__title { font-weight: 800; }
-.bq5-feedback__points { font-family: var(--bq5-font-mono); font-weight: 700; }
+.bq5-feedback__points { font-family: var(--bq5-font); font-weight: 700; } /* Alpha #20 */
 .bq5-feedback__text { font-size: var(--bq5-fs-sm); }
 
 /* ---------- 8. TELA: RESULTADOS ---------- */
@@ -1802,12 +1810,12 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   box-shadow: inset 0 1px 0 var(--bq5-sheen);
 }
 .bq5-profile__portrait { grid-area: portrait; position: relative; width: var(--bq5-profile-hero-art); height: var(--bq5-profile-hero-art); }
+/* Alpha #20 (ajuste 2): a moldura de CSS do personagem (borda primária +
+   fundo sombreado + radius) saiu daqui — o .painel-interno no HTML assume
+   como painel interno verde. */
 .bq5-profile__portrait > .bq5-profile__portrait-art {
   display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%;
-  border: 2px solid var(--bq5-primary);
-  border-radius: var(--bq5-r-md);
-  background: var(--bq5-profile-shade);
   overflow: hidden;
 }
 .bq5-profile__portrait-art img { width: 100%; height: 100%; object-fit: contain; }
@@ -1816,12 +1824,11 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   grid-area: mascot; position: static;
   width: var(--bq5-profile-hero-mascot); align-self: center; justify-self: end;
 }
+/* Alpha #20 (ajuste 2): borda/background de CSS saíram daqui — o
+   .painel-interno no HTML assume como painel interno verde. */
 .bq5-profile__mascot .bq5-companion__frame {
   width: var(--bq5-profile-hero-mascot);
   height: var(--bq5-profile-hero-mascot);
-  border: 2px solid var(--bq5-border-strong);
-  border-radius: var(--bq5-r-md);
-  background: var(--bq5-profile-shade);
 }
 .bq5-profile__identity { grid-area: identity; display: grid; gap: var(--bq5-sp-2); min-width: 0; }
 .bq5-profile__name {
@@ -2572,13 +2579,13 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
    ===================================================================== */
 
 /* ---- 4) Comprimento: barra de perfil e botões de modo compartilham o MESMO
-   tamanho — cheios no celular; em telas grandes, todos limitados a 24rem
-   centralizados. Respiro extra nos textos para as palavras não encostarem
-   na moldura verde depois do corte. ---- */
+   tamanho — cheios no celular; em telas grandes, todos centralizados.
+   Alpha #20: limite subiu de 24rem para 31,2rem (+30% nos botões de modo).
+   Respiro extra nos textos para as palavras não encostarem na moldura. ---- */
 @media (min-width: 48rem) {
   .bq5-menu,
   .bq5-screen[data-screen="menu"] .bq5-player-card.painel {
-    max-width: 24rem;
+    max-width: 31.2rem; /* Alpha #20: 24rem × 1,3 */
     margin-inline: auto;
   }
   .bq5-menu__item { padding-inline: var(--bq5-sp-5); }
@@ -2637,35 +2644,48 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 
 /* ============================================================
    Alpha #19 — Ícones de eixo nas cartas/perguntas (Cidades, Natureza, Cultura)
-   PNGs 32×32 de assets/art/ui; ícone no topo, texto fica ABAIXO do ícone.
-   Economia/Animais mantêm o ponto colorido (sem arte ainda).
+   PNGs 32×32; ícone no topo, texto fica ABAIXO do ícone.
+   Alpha #20: os cinco eixos ganham arte própria (assets/art/icons/) — Economia
+   usa economia.png e Animais passa a usar capivara-icone.png (a capivara antiga);
+   o ponto colorido (::before base) deixa de aparecer em qualquer eixo.
    ============================================================ */
 
 /* Etiqueta de tema: solo (#play-tag-theme), MP clássico (#mp-tag-theme)
 e carta ativa do modo alternativo (#alt-card-theme) */
 .bq5-tag[data-kind="theme"][data-theme="cidades"],
 .bq5-tag[data-kind="theme"][data-theme="natureza"],
-.bq5-tag[data-kind="theme"][data-theme="cultura"] {
+.bq5-tag[data-kind="theme"][data-theme="cultura"],
+.bq5-tag[data-kind="theme"][data-theme="economia"],
+.bq5-tag[data-kind="theme"][data-theme="animais"] {
   flex-direction: column;
   gap: var(--bq5-sp-1);
 }
 .bq5-tag[data-kind="theme"][data-theme="cidades"]::before,
 .bq5-tag[data-kind="theme"][data-theme="natureza"]::before,
-.bq5-tag[data-kind="theme"][data-theme="cultura"]::before {
+.bq5-tag[data-kind="theme"][data-theme="cultura"]::before,
+.bq5-tag[data-kind="theme"][data-theme="economia"]::before,
+.bq5-tag[data-kind="theme"][data-theme="animais"]::before {
   width: 32px;
   height: 32px;
   border-radius: 0;
   background-color: transparent;
   image-rendering: pixelated;
 }
-.bq5-tag[data-kind="theme"][data-theme="cidades"]::before { background-image: url("../assets/art/ui/cidades.png"); }
-.bq5-tag[data-kind="theme"][data-theme="natureza"]::before { background-image: url("../assets/art/ui/natureza.png"); }
-.bq5-tag[data-kind="theme"][data-theme="cultura"]::before { background-image: url("../assets/art/ui/cultura.png"); }
+.bq5-tag[data-kind="theme"][data-theme="cidades"]::before { background-image: url("../assets/art/icons/cidades.png"); }
+.bq5-tag[data-kind="theme"][data-theme="natureza"]::before { background-image: url("../assets/art/icons/natureza.png"); }
+.bq5-tag[data-kind="theme"][data-theme="cultura"]::before { background-image: url("../assets/art/icons/cultura.png"); }
+.bq5-tag[data-kind="theme"][data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
+/* Alpha #20 (ajuste): a capivara antiga tem miúdos de 16×16 dentro do canvas
+   32×32 — scale(2) a iguala visualmente aos demais ícones de eixo (o layout da
+   caixa permanece 32×32, sem quebrar o alinhamento). */
+.bq5-tag[data-kind="theme"][data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
 /* Luta contra chefes (campanha): cartas da mão */
 .bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme,
 .bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme,
-.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme {
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme,
+.bq5-boss__card[data-theme="economia"] .bq5-boss__card-theme,
+.bq5-boss__card[data-theme="animais"] .bq5-boss__card-theme {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2673,21 +2693,27 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 }
 .bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme::before,
 .bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme::before,
-.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before {
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before,
+.bq5-boss__card[data-theme="economia"] .bq5-boss__card-theme::before,
+.bq5-boss__card[data-theme="animais"] .bq5-boss__card-theme::before {
   content: "";
   width: 32px;
   height: 32px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
-.bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/cidades.png"); }
-.bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/natureza.png"); }
-.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before { background-image: url("../assets/art/ui/cultura.png"); }
+.bq5-boss__card[data-theme="cidades"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/cidades.png"); }
+.bq5-boss__card[data-theme="natureza"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/natureza.png"); }
+.bq5-boss__card[data-theme="cultura"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/cultura.png"); }
+.bq5-boss__card[data-theme="economia"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/economia.png"); }
+.bq5-boss__card[data-theme="animais"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
 /* Modo alternativo (1x1): cartas da mão */
 .bq5-altcard[data-theme="cidades"] .bq5-altcard__theme,
 .bq5-altcard[data-theme="natureza"] .bq5-altcard__theme,
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme {
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme,
+.bq5-altcard[data-theme="economia"] .bq5-altcard__theme,
+.bq5-altcard[data-theme="animais"] .bq5-altcard__theme {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2695,16 +2721,20 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 }
 .bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before,
 .bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before,
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before {
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before,
+.bq5-altcard[data-theme="economia"] .bq5-altcard__theme::before,
+.bq5-altcard[data-theme="animais"] .bq5-altcard__theme::before {
   content: "";
   width: 32px;
   height: 32px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
-.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/cidades.png"); }
-.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/natureza.png"); }
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before { background-image: url("../assets/art/ui/cultura.png"); }
+.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/cidades.png"); }
+.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/natureza.png"); }
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/cultura.png"); }
+.bq5-altcard[data-theme="economia"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/economia.png"); }
+.bq5-altcard[data-theme="animais"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
 /* ---- Alpha #19 (cont.) — setas da região em foco (campanha) viram pixel art.
    "seta-amarela.png" (X10 no catálogo, 32×32) aponta para a esquerda; o botão
@@ -2730,10 +2760,14 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 /* ---- Alpha #19 (cont.) — ícones de eixo na tela inicial do solo (#setup-themes):
    mesmos PNGs 32×32 das cartas/perguntas (X9 no catálogo), com o texto (rótulo + dica)
    ABAIXO do ícone (.bq5-choice já é flex-column). Economia/Animais seguem sem arte
-   própria (mantêm rótulo/dica como estavam). ---- */
+   própria (mantêm rótulo/dica como estavam). Alpha #20: os cinco eixos têm arte
+   (economia.png / capivara-icone.png) e o ícone fica CENTRALizado no botão. ---- */
+#setup-themes .bq5-choice { align-items: center; text-align: center; }
 #setup-themes .bq5-choice[data-theme="cidades"]::before,
 #setup-themes .bq5-choice[data-theme="natureza"]::before,
-#setup-themes .bq5-choice[data-theme="cultura"]::before {
+#setup-themes .bq5-choice[data-theme="cultura"]::before,
+#setup-themes .bq5-choice[data-theme="economia"]::before,
+#setup-themes .bq5-choice[data-theme="animais"]::before {
   content: "";
   width: 32px;
   height: 32px;
@@ -2742,6 +2776,94 @@ e carta ativa do modo alternativo (#alt-card-theme) */
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
-#setup-themes .bq5-choice[data-theme="cidades"]::before { background-image: url("../assets/art/ui/cidades.png"); }
-#setup-themes .bq5-choice[data-theme="natureza"]::before { background-image: url("../assets/art/ui/natureza.png"); }
-#setup-themes .bq5-choice[data-theme="cultura"]::before { background-image: url("../assets/art/ui/cultura.png"); }
+#setup-themes .bq5-choice[data-theme="cidades"]::before { background-image: url("../assets/art/icons/cidades.png"); }
+#setup-themes .bq5-choice[data-theme="natureza"]::before { background-image: url("../assets/art/icons/natureza.png"); }
+#setup-themes .bq5-choice[data-theme="cultura"]::before { background-image: url("../assets/art/icons/cultura.png"); }
+#setup-themes .bq5-choice[data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
+#setup-themes .bq5-choice[data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
+
+/* =====================================================================
+   Alpha #20 — Atualização "Consistência" (docs/PATCHNOTES.txt).
+   Círculos das etiquetas de partida removidos; painel interno vermelho na
+   revisão da campanha; menu com ícones pixel art, +30% de comprimento em
+   telas grandes e "Opções" só com engrenagem no celular; cartão-herói e
+   pop-ups do Perfil com moldura verde interna. Números passam a usar a
+   fonte textual padrão (Pixeloid Sans) — ver .bq5-num / .bq5-feedback__points.
+   ===================================================================== */
+
+/* ---- 1) Interface das partidas (todos os modos): o "círculo azul" — pílula
+   com borda colorida no tom azulado --bq5-border-strong, igual ao avatar do
+   menu — some das etiquetas de eixo, dificuldade e região. Os ícones dos
+   eixos (32px, topo da etiqueta) ficam à mesma altura em solo, MP clássico e
+   modo alternativo; o texto de dificuldade e região fica na MESMA altura do
+   texto do eixo — etiquetas alinhadas pela base (Alpha #20, ajuste). ---- */
+.bq5-question__tags { align-items: flex-end; }
+.bq5-question__tags .bq5-tag {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding-inline: 0;
+}
+
+/* ---- 2) Painel interno vermelho: mesma moldura do verde, arte vermelha
+   (16×16). Marca a pergunta errada na revisão da tela de resultados da
+   campanha (results.js troca .painel-interno por esta classe). ---- */
+.painel-interno-vermelho {
+  border-style: solid;
+  border-width: 6px;
+  border-image: url('../assets/art/ui/painel-interno-vermelho.png') 3 fill / 6px;
+  image-rendering: pixelated;
+  padding: var(--bq5-sp-2) var(--bq5-sp-4);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.bq5-review.painel-interno-vermelho .bq5-review__q { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+.bq5-review.painel-interno-vermelho .bq5-review__line,
+.bq5-review.painel-interno-vermelho .bq5-review__expl { color: var(--bq5-painel-value); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+
+/* ---- 3) Menu (Alpha #20): ícones dos modos em pixel art (assets/art/icons/).
+   Campanha = brasil-pixel-menu.png, Jogar sozinho = solo.png, Multiplayer 1x1 =
+   multiplayer.png. Os emojis saíram do HTML; o span continua aria-hidden e os
+   títulos seguem como nome acessível. Blitz e grupo seguem ocultos (sem arte). ---- */
+/* Alpha #20 (ajuste 2): ícones voltam para a ESQUERDA do texto (o order: 2
+   saiu) e espadas/livrinho são ampliados em fator INTEIRO ×2 para acompanhar
+   o mapa — pixel art continua nítida, sem escala fracionária:
+   campanha = mapa 64×62 (1:1), multiplayer = espadas 32→64×64,
+   solo = livrinho 38×32→76×64. */
+.bq5-menu__item[data-action="go-campaign"] .bq5-icon { width: 64px; height: 62px; background: url('../assets/art/icons/brasil-pixel-menu.png') center / 64px 62px no-repeat; image-rendering: pixelated; }
+.bq5-menu__item[data-action="go-solo"] .bq5-icon { width: 76px; height: 64px; background: url('../assets/art/icons/solo.png') center / 76px 64px no-repeat; image-rendering: pixelated; }
+.bq5-menu__item[data-action="go-multiplayer"] .bq5-icon { width: 64px; height: 64px; background: url('../assets/art/icons/multiplayer.png') center / 64px 64px no-repeat; image-rendering: pixelated; }
+
+/* "Opções" em telas pequenas: apenas o ícone de engrenagem. O texto some mas o
+   botão mantém nome acessível via aria-label (HTML). ---- */
+@media (max-width: 47.99rem) {
+  .bq5-menu-tool[data-action="open-options"] > span:not(.bq5-menu-tool__icon) { display: none; }
+}
+
+/* ---- 4) Perfil (Alpha #20): o cartão-herói deixa de ser translúcido e passa
+   a usar painéis verdes. Ajuste 2: o herói usa o painel verde CHEIO (.painel —
+   mesma especificidade, regra mais nova neutraliza o radial-gradient antigo);
+   personagem e mascote trocam as molduras de CSS por .painel-interno (as
+   regras-base perderam border/background). Os pop-ups ("Personagem e mascote"
+   e "Editar apelido") recebem a MESMA moldura do diálogo de confirmação de
+   saída da partida. ---- */
+#screen-profile .bq5-profile__hero.painel { padding: var(--bq5-sp-4); }
+#screen-profile .bq5-profile__hero.painel .bq5-profile__name { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__hero.painel .bq5-profile__rank { color: var(--bq5-painel-label); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__popup-panel.painel-interno { padding: var(--bq5-sp-4); color: var(--bq5-painel-value); }
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__popup-title { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__subtitle,
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__label,
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__hint { color: var(--bq5-painel-label); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+
+/* ---- Alpha #20 (ajuste) — Tela "Jogar sozinho": painéis verdes (.painel nas
+   seções) + painéis internos (.painel-interno no stepper e em cada regra), a
+   mesma linguagem visual do Perfil/Resultados. O texto sobre o miolo verde usa
+   a paleta --bq5-painel-* (contraste); as bolinhas da lista de regras saem — a
+   moldura interna já separa cada linha. Os botões −/+ ficam SEM moldura e
+   ligeiramente menores (regra .bq5-stepper__btn acima). ---- */
+#screen-setup .painel .bq5-section__title { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-setup #setup-rules { list-style: none; padding-left: 0; gap: var(--bq5-sp-2); }
+#screen-setup #setup-rules > li.painel-interno { color: var(--bq5-painel-value); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-setup .painel-interno .bq5-stepper__value { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }

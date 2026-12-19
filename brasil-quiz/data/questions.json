@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "brasil-quiz-prototipo.html — banco original auditado e ampliado em 15/11/2026; banco expandido e auditado novamente em 17/11/2026; banco ampliado e revisado em 28/11/2026 (eixo Vegetação renomeado para Natureza, que passa a incluir clima e relevo; +140 questões); +195 questões (Fácil e Difícil, cobertura regional por eixo) em 29/11/2026",
-  "count": 843,
+  "count": 1053,
   "questions": [
     {
       "id": 0,
@@ -12647,6 +12647,3156 @@
       ],
       "answer": 0,
       "explanation": "Em uma tríplice fronteira há grande circulação de pessoas e mercadorias, e isso exige conciliar comércio, turismo e segurança."
+    },
+    {
+          "id": 843,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "A sucuri, a maior serpente do Brasil, vive principalmente em qual tipo de ambiente?",
+          "options": [
+            "Campos de altitude",
+            "Rios e áreas alagadas",
+            "Áreas secas e rochosas",
+            "Dunas e restingas"
+          ],
+          "answer": 1,
+          "explanation": "A sucuri é excelente nadadora e vive em águas rasas, brejos e rios do Pantanal, da Amazônia e de outras áreas alagadas."
+        },
+        {
+          "id": 844,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual planície alagável do Centro-Oeste é famosa pela pesca esportiva de peixes como o pintado e o dourado?",
+          "options": [
+            "Caatinga",
+            "Pampa",
+            "Pantanal",
+            "Mata Atlântica"
+          ],
+          "answer": 2,
+          "explanation": "O Pantanal atrai turistas de pesca esportiva, atividade regulada por regras como o período de piracema e o tamanho mínimo dos peixes."
+        },
+        {
+          "id": 845,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Em quais biomas do Centro-Oeste é comum encontrar o quati, mamífero de cauda anelada que vive em bandos?",
+          "options": [
+            "Cerrado e Pantanal",
+            "Caatinga e Pampa",
+            "Restinga e manguezal",
+            "Campos de altitude e dunas"
+          ],
+          "answer": 0,
+          "explanation": "O quati vive em bandos e é comum em matas e áreas abertas do Cerrado e do Pantanal, além de outros biomas do país."
+        },
+        {
+          "id": 846,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual estado do Nordeste é o principal polo de pesca e exportação de lagosta do país?",
+          "options": [
+            "Maranhão",
+            "Ceará",
+            "Alagoas",
+            "Sergipe"
+          ],
+          "answer": 1,
+          "explanation": "O Ceará, com o litoral de Fortaleza e o litoral oeste, é o grande polo da pesca e da exportação de lagosta, atividade regulada por períodos de defeso."
+        },
+        {
+          "id": 847,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "O sagui-de-tufos-brancos, pequeno primata de cauda anelada, é nativo de qual região do Brasil?",
+          "options": [
+            "Norte",
+            "Nordeste",
+            "Centro-Oeste",
+            "Sul"
+          ],
+          "answer": 1,
+          "explanation": "Nativo do Nordeste, o sagui foi levado a outras regiões e hoje é considerado espécie invasora em matas do Sudeste e do Sul."
+        },
+        {
+          "id": 848,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual bioma nordestino é o principal habitat do galo-de-campina, ave de cabeça e topete vermelhos?",
+          "options": [
+            "Pantanal",
+            "Pampa",
+            "Amazônia",
+            "Caatinga"
+          ],
+          "answer": 3,
+          "explanation": "O galo-de-campina, ou cardeal-do-nordeste, é típico da Caatinga e de áreas abertas do semiárido."
+        },
+        {
+          "id": 849,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Em qual grande bacia hidrográfica vive o poraquê, peixe conhecido por produzir descargas elétricas?",
+          "options": [
+            "Bacia do São Francisco",
+            "Bacia do Uruguai",
+            "Bacia Amazônica",
+            "Bacia do Paraná"
+          ],
+          "answer": 2,
+          "explanation": "O poraquê vive em rios, igarapés e lagos da Bacia Amazônica, onde usa descargas elétricas para se orientar e capturar presas."
+        },
+        {
+          "id": 850,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual gigante de água doce, típico da Bacia Amazônica, tem a pesca manejada por comunidades ribeirinhas em reservas como Mamirauá?",
+          "options": [
+            "Piracanjuba",
+            "Pirarucu",
+            "Piraputanga",
+            "Dourado"
+          ],
+          "answer": 1,
+          "explanation": "O pirarucu é um dos maiores peixes de água doce e é manejado por comunidades amazônicas, com cotas e contagem dos peixes."
+        },
+        {
+          "id": 851,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual animal de grande porte, criado solto nos campos alagados da Ilha de Marajó (PA), é símbolo da região e fornece carne e queijos?",
+          "options": [
+            "Búfalo",
+            "Cabra",
+            "Jumento",
+            "Ovelha"
+          ],
+          "answer": 0,
+          "explanation": "Na Ilha de Marajó, a criação de búfalos nos campos alagáveis é tradicional e dá origem a carnes e queijos típicos."
+        },
+        {
+          "id": 852,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "A saíra-sete-cores, ave de plumagem muito colorida, é típica de qual bioma do Sudeste?",
+          "options": [
+            "Campos do Pampa gaúcho",
+            "Pantanal mato-grossense",
+            "Caatinga sertaneja",
+            "Mata Atlântica"
+          ],
+          "answer": 3,
+          "explanation": "A saíra-sete-cores vive em florestas e bordas de mata da Mata Atlântica, sobretudo no Sudeste e no Sul."
+        },
+        {
+          "id": 853,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Em qual cidade paulista fica o Instituto Butantan, que produz soros a partir do veneno de serpentes como a jararaca?",
+          "options": [
+            "Santos",
+            "Ribeirão Preto",
+            "São Paulo",
+            "Campinas"
+          ],
+          "answer": 2,
+          "explanation": "O Instituto Butantan fica na capital paulista e é referência na produção de soros e vacinas."
+        },
+        {
+          "id": 854,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual ilha paulista, com visitação proibida ao público, é conhecida pela grande concentração de serpentes da espécie jararaca-ilhoa?",
+          "options": [
+            "Ilha da Queimada Grande",
+            "Ilha Comprida",
+            "Ilha do Cardoso",
+            "Ilha Anchieta, em Ubatuba"
+          ],
+          "answer": 0,
+          "explanation": "A Ilha da Queimada Grande, no litoral sul de São Paulo, tem acesso restrito e é a casa da jararaca-ilhoa."
+        },
+        {
+          "id": 855,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "O tatu-mulita, conhecido no Sul como 'mulita', é típico dos campos de qual bioma?",
+          "options": [
+            "Pantanal",
+            "Caatinga",
+            "Pampa",
+            "Manguezal"
+          ],
+          "answer": 2,
+          "explanation": "O tatu-mulita escava tocas nos campos do Pampa, no extremo sul do país."
+        },
+        {
+          "id": 856,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual parque de Curitiba é conhecido por abrigar muitas capivaras, que convivem com os visitantes?",
+          "options": [
+            "Parque Barigui",
+            "Parque Tingui",
+            "Parque Tanguá",
+            "Jardim Botânico"
+          ],
+          "answer": 0,
+          "explanation": "O Parque Barigui, em Curitiba, é conhecido pelas capivaras que vivem às margens do lago e do rio Barigui."
+        },
+        {
+          "id": 857,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "O gato-palheiro, pequeno felino ameaçado, está associado a campos abertos de qual bioma do Sul?",
+          "options": [
+            "Mata Atlântica",
+            "Pantanal",
+            "Pampa",
+            "Caatinga"
+          ],
+          "answer": 2,
+          "explanation": "O gato-palheiro vive em campos e pastagens naturais do Pampa, que vêm sendo convertidos em lavouras e silvicultura."
+        },
+        {
+          "id": 858,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Em qual estado nordestino fica a Baía dos Golfinhos, em Tibau do Sul, famosa pela presença frequente de golfinhos?",
+          "options": [
+            "Rio Grande do Norte",
+            "Paraíba",
+            "Rio Grande do Sul",
+            "Alagoas"
+          ],
+          "answer": 0,
+          "explanation": "A Baía dos Golfinhos, perto da praia de Pipa, no Rio Grande do Norte, é conhecida pelos golfinhos que frequentam suas águas."
+        },
+        {
+          "id": 859,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Em qual estado fica a Reserva Mamirauá, onde vive o uacari-branco, primata de rosto vermelho?",
+          "options": [
+            "Acre",
+            "Amazonas",
+            "Pará",
+            "Roraima"
+          ],
+          "answer": 1,
+          "explanation": "A Reserva de Desenvolvimento Sustentável Mamirauá fica no Amazonas, no Médio Solimões, em floresta de várzea."
+        },
+        {
+          "id": 860,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Em qual estado fica o Parque Nacional da Serra do Divisor, conhecido pela grande diversidade de aves e de outros animais?",
+          "options": [
+            "Acre",
+            "Rondônia",
+            "Roraima",
+            "Amapá"
+          ],
+          "answer": 0,
+          "explanation": "O Parque Nacional da Serra do Divisor fica no extremo oeste do Acre, na fronteira com o Peru, e abriga grande diversidade de aves e outros animais."
+        },
+        {
+          "id": 861,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Em qual estado do Sudeste fica o litoral norte onde a tartaruga-de-couro, a maior tartaruga marinha, desova?",
+          "options": [
+            "Rio de Janeiro",
+            "Minas Gerais",
+            "Espírito Santo",
+            "São Paulo"
+          ],
+          "answer": 2,
+          "explanation": "A tartaruga-de-couro desova em praias do litoral norte do Espírito Santo, onde há áreas monitoradas pelo Projeto Tamar."
+        },
+        {
+          "id": 862,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "A piabanha, peixe ameaçado que sobe rios para desovar, é característica de qual bacia do Sudeste?",
+          "options": [
+            "Bacia do rio Doce, no Espírito Santo",
+            "Bacia do rio Tietê, em São Paulo",
+            "Bacia do rio São Francisco, em Minas Gerais",
+            "Bacia do rio Paraíba do Sul"
+          ],
+          "answer": 3,
+          "explanation": "A piabanha é um peixe típico da bacia do Paraíba do Sul, que corta SP, RJ e MG, e está ameaçado."
+        },
+        {
+          "id": 863,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "O jacaré-de-papo-amarelo, que vive em lagoas, rios e mangues do litoral, é típico de qual bioma?",
+          "options": [
+            "Floresta Amazônica",
+            "Mata Atlântica",
+            "Caatinga sertaneja",
+            "Campos de altitude"
+          ],
+          "answer": 1,
+          "explanation": "Ocorre sobretudo em áreas úmidas da Mata Atlântica e de ambientes costeiros."
+        },
+        {
+          "id": 864,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual parque nacional do litoral gaúcho é uma importante parada de aves migratórias vindas de regiões distantes?",
+          "options": [
+            "Parque Nacional da Lagoa do Peixe",
+            "Parque Nacional de Aparados da Serra",
+            "Parque Nacional do Iguaçu",
+            "Parque Nacional de São Joaquim"
+          ],
+          "answer": 0,
+          "explanation": "O Parque Nacional da Lagoa do Peixe, entre o mar e a Lagoa dos Patos, é área de descanso e alimentação para muitas aves migratórias."
+        },
+        {
+          "id": 865,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Entre quais estados o papagaio-charão se desloca no inverno em busca de pinhões?",
+          "options": [
+            "Rio Grande do Sul e Mato Grosso do Sul",
+            "Rio Grande do Sul e Santa Catarina",
+            "Paraná e São Paulo",
+            "Santa Catarina e Paraná"
+          ],
+          "answer": 1,
+          "explanation": "O papagaio-charão, ameaçado, se desloca entre o Rio Grande do Sul e Santa Catarina para aproveitar a safra de pinhões."
+        },
+        {
+          "id": 866,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Em Laguna (SC), qual é a base da pesca cooperativa entre botos e pescadores artesanais?",
+          "options": [
+            "Os botos afastam os cardumes para proteger as redes dos pescadores",
+            "Os botos conduzem os cardumes de tainha até as redes dos pescadores",
+            "Os pescadores usam os botos como isca viva para atrair as tainhas",
+            "Os pescadores treinam os botos para buscar peixes no fundo do mar"
+          ],
+          "answer": 1,
+          "explanation": "Em Laguna, botos-nariz-de-garrafa e pescadores artesanais formam uma parceria tradicional, em que os animais sinalizam e conduzem os cardumes."
+        },
+        {
+          "id": 867,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual é o objetivo de uma reserva biológica marinha, como a do Arvoredo, em Santa Catarina?",
+          "options": [
+            "Incentivar a pesca comercial de grandes embarcações em ilhas e recifes",
+            "Proteger ecossistemas marinhos, com forte restrição de visitação e de pesca",
+            "Permitir a construção de resorts e marinas em ilhas protegidas",
+            "Abrigar portos para o escoamento de grãos e de contêineres"
+          ],
+          "answer": 1,
+          "explanation": "A Reserva Biológica Marinha do Arvoredo, ao largo de Florianópolis, protege ilhas e águas com tartarugas e aves marinhas, com restrições a visitação e pesca."
+        },
+        {
+          "id": 868,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "A ampliação da navegação comercial na hidrovia Paraguai-Paraná preocupa ambientalistas porque pode:",
+          "options": [
+            "Alterar o leito e o regime de cheias, afetando peixes e aves",
+            "Reduzir a erosão e aumentar o número de peixes migratórios",
+            "Aumentar a quantidade de predadores aquáticos e o volume de chuvas",
+            "Eliminar a necessidade de períodos de cheia e de vazante na planície"
+          ],
+          "answer": 0,
+          "explanation": "Obras como dragagem e retificação podem modificar o fluxo da água e o pulso de cheias, de que depende a fauna."
+        },
+        {
+          "id": 869,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "Para reduzir conflitos entre pecuaristas e onças-pintadas, qual estratégia ajuda a conciliar renda e conservação?",
+          "options": [
+            "Retirar todas as presas naturais da região para afastar os felinos das fazendas",
+            "Aumentar a abertura de pastagens sobre áreas de mata nativa próximas",
+            "Permitir a caça das onças que se aproximem das fazendas e dos currais",
+            "Manejo do rebanho com proteção dos bezerros e compensação por perdas"
+          ],
+          "answer": 3,
+          "explanation": "Cercas, vigilância e programas de compensação reduzem perdas e a retaliação contra os animais."
+        },
+        {
+          "id": 870,
+          "theme": "animais",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "O manejo integrado do fogo em áreas protegidas do Cerrado ajuda a fauna principalmente por:",
+          "options": [
+            "Substituir a vegetação nativa por florestas de eucalipto para exportação",
+            "Reduzir grandes incêndios tardios, com queimas controladas e planejadas",
+            "Aumentar a área de pastagem plantada para o gado nas áreas protegidas",
+            "Eliminar totalmente qualquer tipo de fogo do bioma, inclusive o natural"
+          ],
+          "answer": 1,
+          "explanation": "Queimas prescritas no início da seca formam mosaicos de vegetação e reduzem incêndios severos, que ameaçam animais e plantas."
+        },
+        {
+          "id": 871,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Nos recifes da Costa dos Corais, o branqueamento está ligado principalmente ao aumento da temperatura da água porque:",
+          "options": [
+            "O calor faz os corais crescerem mais rápido, o que dilui o pigmento natural do esqueleto",
+            "A água quente dissolve o sal presente no esqueleto e torna o recife quebradiço e branco",
+            "O aquecimento atrai grandes cardumes de peixes que devoram os pólipos e deixam o recife claro",
+            "O estresse faz os corais expulsarem as algas que lhes dão cor e alimento"
+          ],
+          "answer": 3,
+          "explanation": "Sob estresse térmico, os corais expulsam as microalgas simbiontes; sem elas, perdem cor e alimento e podem morrer."
+        },
+        {
+          "id": 872,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Por que a criação de caprinos e ovinos é muito comum no semiárido nordestino?",
+          "options": [
+            "Preferem áreas alagadas e matas fechadas, comuns em todo o sertão",
+            "Exigem pastagens irrigadas e abundantes durante todo o ano, como no Sul",
+            "Só sobrevivem em regiões de clima frio, como a serra gaúcha e catarinense",
+            "Esses animais toleram melhor a seca e aproveitam a vegetação da Caatinga"
+          ],
+          "answer": 3,
+          "explanation": "Caprinos e ovinos se adaptam a regiões de pouca chuva e aproveitam a vegetação nativa, o que torna a criação importante no sertão."
+        },
+        {
+          "id": 873,
+          "theme": "animais",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A instalação de viveiros de camarão em áreas de manguezal pode comprometer a fauna local principalmente porque:",
+          "options": [
+            "Aumenta o número de predadores naturais dos peixes jovens",
+            "Reduz a salinidade de todo o litoral nordestino de forma permanente",
+            "Remove a vegetação que serve de abrigo e berçário",
+            "Cria novas áreas de desova para caranguejos e peixes da região"
+          ],
+          "answer": 2,
+          "explanation": "O manguezal funciona como abrigo e berçário de peixes, crustáceos e aves; sua remoção reduz esses recursos."
+        },
+        {
+          "id": 874,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Em áreas de pesca esportiva do Rio Negro, o 'pesque e solte' do tucunaré busca principalmente:",
+          "options": [
+            "Eliminar a reprodução natural das espécies nativas",
+            "Gerar renda turística sem retirar grandes predadores dos rios",
+            "Substituir a pesca de subsistência das comunidades ribeirinhas",
+            "Aumentar a captura de peixes para a venda em frigoríficos"
+          ],
+          "answer": 1,
+          "explanation": "A devolução dos peixes à água permite ganho econômico com turismo e reduz a retirada de predadores do ambiente."
+        },
+        {
+          "id": 875,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Em rios amazônicos com garimpo, por que peixes predadores podem acumular mais mercúrio que peixes menores?",
+          "options": [
+            "Peixes menores eliminam todo o metal que ingerem",
+            "Predadores vivem em águas mais profundas e frias",
+            "O mercúrio é produzido pelo organismo dos predadores",
+            "O metal se concentra ao longo da cadeia alimentar"
+          ],
+          "answer": 3,
+          "explanation": "O mercúrio se acumula e se amplia ao longo da cadeia alimentar (biomagnificação), afetando também as pessoas que consomem peixe."
+        },
+        {
+          "id": 876,
+          "theme": "animais",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A captura de peixes ornamentais em Barcelos, no Médio Rio Negro (AM), é vista como atividade de uso sustentável principalmente porque:",
+          "options": [
+            "Depende da pesca de arrasto em áreas de mar aberto e de grandes redes",
+            "Substitui o uso do rio para a navegação e o transporte das comunidades",
+            "Exige derrubar a floresta de igapó para instalar tanques de criação",
+            "Gera renda para famílias ribeirinhas sem exigir derrubar a mata alagada"
+          ],
+          "answer": 3,
+          "explanation": "Barcelos é conhecida pela captura de peixes ornamentais, como o cardinal, atividade tradicional que mantém a renda sem exigir a derrubada da floresta."
+        },
+        {
+          "id": 877,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "Por que os botos-cinza da Baía de Guanabara são considerados bons indicadores da qualidade ambiental?",
+          "options": [
+            "Dependem de peixes e águas que sofrem com poluição e tráfego de barcos",
+            "Migram para a Amazônia a cada inverno e só voltam ao Sudeste no verão",
+            "Alimentam-se de lixo e esgoto, por isso aumentam onde há mais poluição",
+            "Vivem apenas em águas limpas e profundas, longe da costa e das cidades do litoral"
+          ],
+          "answer": 0,
+          "explanation": "Como predadores de topo costeiros, refletem a saúde de toda a cadeia alimentar e sofrem com poluição, redes e embarcações."
+        },
+        {
+          "id": 878,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "A morte de bugios (guaribas) pode servir de alerta em saúde pública porque eles:",
+          "options": [
+            "São os transmissores diretos da febre amarela às pessoas nas cidades",
+            "Impedem a circulação do vírus e funcionam como barreira natural",
+            "Adoecem de febre amarela, mostrando que o vírus circula na mata",
+            "Só adoecem quando há surtos urbanos de dengue ou de chikungunya"
+          ],
+          "answer": 2,
+          "explanation": "Macacos adoecem e morrem pela febre amarela silvestre; sua morte sinaliza a circulação do vírus e orienta a vacinação."
+        },
+        {
+          "id": 879,
+          "theme": "animais",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "Mesmo em florestas bem preservadas, a caça pode causar 'defaunação', o que significa:",
+          "options": [
+            "Substituição de espécies nativas apenas por plantas exóticas",
+            "Perda de animais que compromete a regeneração da floresta",
+            "Maior produção de frutos pela falta de predadores e dispersores",
+            "Aumento da cobertura vegetal graças à ausência de animais herbívoros"
+          ],
+          "answer": 1,
+          "explanation": "Sem dispersores e polinizadores, a floresta perde diversidade; é a chamada 'floresta vazia'."
+        },
+        {
+          "id": 880,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "A pesca com espinhel pode ameaçar albatrozes do Atlântico Sul porque:",
+          "options": [
+            "Eles mordem as iscas e acabam presos nos anzóis",
+            "Só se alimentam de peixes de grande porte da pesca",
+            "São atraídos pelo calor emitido pelos cabos de aço",
+            "Confundem as boias de sinalização com locais de ninho"
+          ],
+          "answer": 0,
+          "explanation": "Aves marinhas capturadas acidentalmente nos anzóis são uma das principais ameaças aos albatrozes."
+        },
+        {
+          "id": 881,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Por que o litoral do Sul do Brasil é muito produtivo para a pesca e atrai aves e mamíferos marinhos?",
+          "options": [
+            "O encontro da corrente quente do Brasil com a fria das Malvinas favorece a produtividade",
+            "A proximidade com o Equador mantém as águas quentes e ricas em nutrientes o ano todo",
+            "A ausência de ventos e ondas deixa o mar parado e concentra os cardumes na superfície",
+            "O encontro de grandes rios com o mar eleva a salinidade e atrai cardumes de água doce"
+          ],
+          "answer": 0,
+          "explanation": "A Convergência Subtropical, onde a Corrente do Brasil encontra a Corrente das Malvinas, aumenta a disponibilidade de nutrientes e sustenta peixes, aves e mamíferos marinhos."
+        },
+        {
+          "id": 882,
+          "theme": "animais",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Por que muitos pinguins-de-magalhães aparecem debilitados no litoral brasileiro durante o inverno?",
+          "options": [
+            "Buscam locais para nidificar nas praias do Rio de Janeiro e do Espírito Santo",
+            "São levados por ventos de norte até áreas do interior do continente",
+            "Fogem do calor e do excesso de sal nas águas do litoral sul brasileiro",
+            "Seguem presas e correntes frias e chegam exaustos ao fim da migração"
+          ],
+          "answer": 3,
+          "explanation": "Os pinguins migram do sul seguindo o alimento; filhotes e jovens chegam muitas vezes debilitados e sem energia."
+        },
+        {
+          "id": 883,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual cidade goiana é famosa por suas águas termais e recebe milhares de turistas?",
+          "options": [
+            "Caldas Novas",
+            "Anápolis",
+            "Alto Paraíso de Goiás",
+            "Pirenópolis"
+          ],
+          "answer": 0,
+          "explanation": "Caldas Novas, em Goiás, é conhecida pelas águas quentes, que sustentam o turismo de lazer."
+        },
+        {
+          "id": 884,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual cidade de Mato Grosso, próxima a Cuiabá, é destino de turismo de natureza por seus paredões e cachoeiras?",
+          "options": [
+            "Rondonópolis",
+            "Chapada dos Guimarães",
+            "Santo Antônio de Leverger",
+            "Cáceres"
+          ],
+          "answer": 1,
+          "explanation": "Chapada dos Guimarães fica a cerca de 60 km de Cuiabá e atrai visitantes por seus cânions e quedas d'água."
+        },
+        {
+          "id": 885,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual cidade goiana, entre Goiânia e Brasília, abriga um dos principais polos industriais e logísticos de Goiás?",
+          "options": [
+            "Anápolis",
+            "Catalão",
+            "Jataí",
+            "Rio Verde"
+          ],
+          "answer": 0,
+          "explanation": "Anápolis, no centro-sul de Goiás, tem um distrito agroindustrial e posição estratégica entre as duas capitais."
+        },
+        {
+          "id": 886,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual capital nordestina, cortada pelos rios Capibaribe e Beberibe, é a capital de Pernambuco?",
+          "options": [
+            "Olinda",
+            "Recife",
+            "Aracaju",
+            "Maceió"
+          ],
+          "answer": 1,
+          "explanation": "Recife é a capital de Pernambuco e tem o centro cortado por rios, canais e pontes."
+        },
+        {
+          "id": 887,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual é a capital do Piauí, única capital nordestina que não fica no litoral?",
+          "options": [
+            "São Luís",
+            "Teresina",
+            "Parnaíba",
+            "Fortaleza"
+          ],
+          "answer": 1,
+          "explanation": "Teresina fica no interior, na confluência dos rios Parnaíba e Poti, e é a única capital nordestina fora do litoral."
+        },
+        {
+          "id": 888,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual cidade baiana é associada à chegada da esquadra de Pedro Álvares Cabral, em 1500?",
+          "options": [
+            "Salvador",
+            "Porto Seguro",
+            "Ilhéus",
+            "Vitória da Conquista"
+          ],
+          "answer": 1,
+          "explanation": "A região de Porto Seguro é ligada ao desembarque da frota de Cabral e é destino turístico no sul da Bahia."
+        },
+        {
+          "id": 889,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual capital, conhecida como 'Cidade das Mangueiras', fica às margens da Baía do Guajará?",
+          "options": [
+            "Santarém",
+            "Manaus",
+            "Macapá",
+            "Belém"
+          ],
+          "answer": 3,
+          "explanation": "Belém, capital do Pará, é famosa por suas ruas arborizadas com mangueiras e por sua posição junto à Baía do Guajará."
+        },
+        {
+          "id": 890,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual cidade do Acre, a segunda mais populosa do estado, fica no Vale do Juruá, perto da fronteira com o Peru?",
+          "options": [
+            "Plácido de Castro",
+            "Sena Madureira",
+            "Cruzeiro do Sul",
+            "Tarauacá"
+          ],
+          "answer": 2,
+          "explanation": "Cruzeiro do Sul é a principal cidade do Vale do Juruá, no extremo oeste do Acre."
+        },
+        {
+          "id": 891,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual cidade do sudeste do Pará fica no encontro dos rios Tocantins e Itacaiúnas e é um polo regional?",
+          "options": [
+            "Itaituba",
+            "Altamira",
+            "Marabá",
+            "Castanhal"
+          ],
+          "answer": 2,
+          "explanation": "Marabá é uma das maiores cidades do interior paraense e se desenvolveu junto aos rios Tocantins e Itacaiúnas."
+        },
+        {
+          "id": 892,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual cidade fluminense, de casario colonial e ruas de pedra, é conhecida por seu centro histórico e pela Festa Literária?",
+          "options": [
+            "Angra dos Reis",
+            "Petrópolis",
+            "Paraty",
+            "Búzios"
+          ],
+          "answer": 2,
+          "explanation": "Paraty, no litoral sul do Rio de Janeiro, tem centro histórico colonial reconhecido pela Unesco."
+        },
+        {
+          "id": 893,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual cidade paulista, na Serra da Mantiqueira, é muito procurada no inverno por seu clima frio?",
+          "options": [
+            "Campos do Jordão",
+            "Ribeirão Preto",
+            "Santos",
+            "Presidente Prudente"
+          ],
+          "answer": 0,
+          "explanation": "Campos do Jordão fica a cerca de 1.600 m de altitude, na Serra da Mantiqueira, e recebe turistas e festivais no inverno."
+        },
+        {
+          "id": 894,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual cidade fluminense é ligada ao Rio de Janeiro por uma grande ponte sobre a Baía de Guanabara?",
+          "options": [
+            "Duque de Caxias",
+            "Nova Iguaçu",
+            "Petrópolis",
+            "Niterói"
+          ],
+          "answer": 3,
+          "explanation": "A Ponte Rio-Niterói atravessa a Baía de Guanabara, ligando as duas cidades."
+        },
+        {
+          "id": 895,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual cidade catarinense é conhecida por suas praias e por muitos arranha-céus à beira-mar?",
+          "options": [
+            "Blumenau",
+            "São Francisco do Sul",
+            "Balneário Camboriú",
+            "Chapecó"
+          ],
+          "answer": 2,
+          "explanation": "Balneário Camboriú, no litoral de Santa Catarina, é destino turístico com forte verticalização."
+        },
+        {
+          "id": 896,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual cidade gaúcha é famosa por seus doces tradicionais, como o doce de ovos, e por sua história ligada às charqueadas?",
+          "options": [
+            "Pelotas",
+            "Passo Fundo",
+            "Santa Maria",
+            "Uruguaiana"
+          ],
+          "answer": 0,
+          "explanation": "Pelotas, no sul do Rio Grande do Sul, tem tradição doceira reconhecida e passado ligado ao charque."
+        },
+        {
+          "id": 897,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual município é o ponto mais ao sul do Brasil e faz fronteira seca com o Uruguai?",
+          "options": [
+            "Santana do Livramento",
+            "Jaguarão",
+            "Bagé",
+            "Chuí"
+          ],
+          "answer": 3,
+          "explanation": "O Chuí, no extremo sul do Rio Grande do Sul, tem uma fronteira urbana com a cidade uruguaia de Chuy."
+        },
+        {
+          "id": 898,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "Como se chamam as divisões administrativas do Distrito Federal, como Taguatinga e Ceilândia?",
+          "options": [
+            "Subprefeituras regionais",
+            "Municípios autônomos",
+            "Distritos administrativos",
+            "Regiões Administrativas"
+          ],
+          "answer": 3,
+          "explanation": "O Distrito Federal não tem municípios; é dividido em Regiões Administrativas."
+        },
+        {
+          "id": 899,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "Qual apelido é dado a Campo Grande (MS), em referência à cor do solo da região?",
+          "options": [
+            "Cidade Verde",
+            "Cidade Vermelha",
+            "Cidade Branca",
+            "Cidade Morena"
+          ],
+          "answer": 3,
+          "explanation": "Campo Grande é conhecida como 'Cidade Morena' por causa da cor do seu solo."
+        },
+        {
+          "id": 900,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Por que Recife é chamada de 'Veneza brasileira'?",
+          "options": [
+            "Por ter sido fundada por colonos italianos que copiaram os canais da Itália",
+            "Pelos rios, canais e muitas pontes que cortam a cidade",
+            "Por ter canais construídos apenas no século XXI para atrair turismo",
+            "Por ter praias de águas verdes e muitas gôndolas coloridas"
+          ],
+          "answer": 1,
+          "explanation": "Recife se desenvolveu entre rios, ilhas e mangues, e as pontes ligam diferentes bairros."
+        },
+        {
+          "id": 901,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Qual estrutura liga a Cidade Baixa à Cidade Alta, em Salvador, e é um dos cartões-postais da capital baiana?",
+          "options": [
+            "Ponte Hercílio Luz",
+            "Bondinho de Santa Teresa",
+            "Viaduto do Chá",
+            "Elevador Lacerda"
+          ],
+          "answer": 3,
+          "explanation": "O Elevador Lacerda transporta pessoas entre a Cidade Baixa e a Cidade Alta desde a década de 1870."
+        },
+        {
+          "id": 902,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Qual fortificação, às margens do rio Potengi, marca a origem da cidade de Natal?",
+          "options": [
+            "Forte dos Reis Magos",
+            "Forte de Copacabana",
+            "Forte do Presépio",
+            "Forte Príncipe da Beira"
+          ],
+          "answer": 0,
+          "explanation": "O Forte dos Reis Magos foi iniciado em 1598 e deu origem ao núcleo urbano que viria a ser Natal."
+        },
+        {
+          "id": 903,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Qual cidade do litoral sul da Bahia, ligada à região cacaueira, é cenário de obras de Jorge Amado, como 'Gabriela, Cravo e Canela'?",
+          "options": [
+            "Feira de Santana",
+            "Ilhéus",
+            "Porto Seguro",
+            "Vitória da Conquista"
+          ],
+          "answer": 1,
+          "explanation": "Ilhéus foi o centro da economia do cacau e serve de cenário a romances de Jorge Amado."
+        },
+        {
+          "id": 904,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Qual cidade cearense recebe romarias em torno da memória do Padre Cícero?",
+          "options": [
+            "Iguatu",
+            "Crato",
+            "Sobral",
+            "Juazeiro do Norte"
+          ],
+          "answer": 3,
+          "explanation": "Juazeiro do Norte, no Cariri cearense, atrai milhares de romeiros, ligados à devoção ao Padre Cícero."
+        },
+        {
+          "id": 905,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual capital da Região Norte tem traçado urbano radial, que lembra as linhas de um leque?",
+          "options": [
+            "Macapá",
+            "Palmas",
+            "Porto Velho",
+            "Boa Vista"
+          ],
+          "answer": 3,
+          "explanation": "Boa Vista, capital de Roraima, foi planejada com ruas que partem do centro em forma de leque."
+        },
+        {
+          "id": 906,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual cidade capixaba é a mais antiga do estado e abriga o Convento da Penha?",
+          "options": [
+            "Santa Teresa",
+            "Cariacica",
+            "Vitória",
+            "Vila Velha"
+          ],
+          "answer": 3,
+          "explanation": "Vila Velha é a cidade mais antiga do Espírito Santo e abriga o Convento da Penha, no alto de um morro."
+        },
+        {
+          "id": 907,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual cidade do norte do Paraná, de ruas arborizadas e traçado planejado, é conhecida como 'Cidade Canção'?",
+          "options": [
+            "Guarapuava",
+            "Maringá",
+            "Cascavel",
+            "Ponta Grossa"
+          ],
+          "answer": 1,
+          "explanation": "Maringá foi planejada na década de 1940, durante a colonização do norte do Paraná."
+        },
+        {
+          "id": 908,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Uruguaiana, no Rio Grande do Sul, é conhecida por abrigar o maior porto seco da América Latina. Qual é a função de um porto seco?",
+          "options": [
+            "Receber grandes navios de calado profundo em lagos do interior",
+            "Fazer o desembaraço aduaneiro de cargas em terra",
+            "Armazenar apenas produtos importados em galpões refrigerados",
+            "Abastecer aviões em rotas internacionais de carga"
+          ],
+          "answer": 1,
+          "explanation": "Os portos secos são terminais alfandegados no interior, onde ocorre a fiscalização e a liberação de mercadorias."
+        },
+        {
+          "id": 909,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "O crescimento de ocupações irregulares no Distrito Federal evidencia principalmente:",
+          "options": [
+            "A falta de interesse da população em se mudar para a capital, por causa do clima",
+            "Uma política que proíbe qualquer novo bairro em áreas já urbanizadas",
+            "A dificuldade de acesso à moradia formal por parte de famílias de menor renda no DF",
+            "O abandono das áreas centrais da cidade pela administração pública"
+          ],
+          "answer": 2,
+          "explanation": "O custo da terra e da moradia formal empurra famílias de baixa renda para ocupações irregulares."
+        },
+        {
+          "id": 910,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "Corumbá (MS) é um ponto importante de articulação internacional porque:",
+          "options": [
+            "Fica distante de qualquer rio navegável, longe de fronteiras e de ferrovias",
+            "Fica na fronteira com a Bolívia, no rio Paraguai, e tem porto fluvial e ferrovia",
+            "É a capital do estado de Mato Grosso do Sul e sede do governo estadual",
+            "É uma cidade planejada para abrigar órgãos federais e embaixadas"
+          ],
+          "answer": 1,
+          "explanation": "Corumbá liga o Brasil à Bolívia por estrada e ferrovia e tem porto no rio Paraguai, o que dinamiza o comércio."
+        },
+        {
+          "id": 911,
+          "theme": "cidades",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "Em cidades planejadas como Palmas, os grandes vazios urbanos entre bairros tendem a causar:",
+          "options": [
+            "Redução do preço do solo nas áreas centrais e aumento da densidade",
+            "Menor necessidade de vias e redes de água e esgoto por habitante",
+            "Aumento da densidade demográfica e do uso do transporte coletivo",
+            "Maior custo de infraestrutura e de transporte público por habitante"
+          ],
+          "answer": 3,
+          "explanation": "A baixa densidade exige estender redes de água, energia e transporte por distâncias longas."
+        },
+        {
+          "id": 912,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A expansão de empreendimentos turísticos e imobiliários no litoral de Fortaleza tende a gerar qual efeito urbano?",
+          "options": [
+            "Redução do preço dos terrenos à beira-mar e aumento das áreas públicas",
+            "Redução do fluxo de turistas e fechamento de hotéis na orla",
+            "Diminuição da procura por moradias na orla e queda dos aluguéis",
+            "Valorização do solo litorâneo e pressão sobre comunidades tradicionais"
+          ],
+          "answer": 3,
+          "explanation": "A atividade turística e imobiliária valoriza áreas litorâneas e pode deslocar moradores tradicionais."
+        },
+        {
+          "id": 913,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Em cidades litorâneas do Nordeste, construir prédios e muros muito perto da praia pode acelerar a erosão costeira porque:",
+          "options": [
+            "Cria falésias novas, que protegem a orla das ondas e das marés de sizígia",
+            "Reduz a ação das marés, o que acelera o acúmulo de lixo e de algas na faixa de areia",
+            "Aumenta o aporte de areia trazido pelos rios e eleva continuamente o nível da praia",
+            "Reduz a faixa de areia que absorve a energia das ondas e impede sua recomposição"
+          ],
+          "answer": 3,
+          "explanation": "Construções sobre a praia ou a duna bloqueiam o fornecimento de areia e a recomposição natural da faixa de areia, o que favorece o avanço do mar."
+        },
+        {
+          "id": 914,
+          "theme": "cidades",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Por que a maré alta em São Luís (MA) é muito mais intensa que em muitas capitais brasileiras?",
+          "options": [
+            "A proximidade com o Equador faz os rios secarem nos períodos de maré",
+            "A grande altitude da cidade em relação ao nível do mar concentra as ondas",
+            "A costa recortada e a plataforma continental larga ampliam a amplitude das marés",
+            "As correntes frias do Pacífico chegam à costa maranhense e elevam o nível do mar"
+          ],
+          "answer": 2,
+          "explanation": "A costa do Maranhão tem grandes amplitudes de maré, ampliadas pela plataforma continental larga e pelos golfos e baías recortados, como a Baía de São Marcos."
+        },
+        {
+          "id": 915,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A posição de Marabá, perto de rodovias, ferrovia e hidrovia, ajuda a explicar por que ela se tornou um polo regional porque:",
+          "options": [
+            "Concentra apenas atividades de pesca artesanal e de turismo de praia",
+            "Reúne fluxos de cargas e serviços ligados à mineração e ao interior paraense",
+            "É a capital administrativa do estado e sede dos órgãos federais",
+            "Fica isolada, sem acesso por estradas, e depende só de barcos para cargas e pessoas"
+          ],
+          "answer": 1,
+          "explanation": "Marabá combina transportes, comércio e serviços voltados à mineração e à região sudeste do Pará."
+        },
+        {
+          "id": 916,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "O aumento da chegada de migrantes e refugiados venezuelanos a Roraima gerou, em Boa Vista, principalmente um desafio de:",
+          "options": [
+            "Diminuir a demanda por serviços públicos por causa da migração",
+            "Ampliar serviços públicos e moradia para uma população maior",
+            "Reduzir a população urbana e transferir a capital para outro estado",
+            "Eliminar a necessidade de acolhimento em abrigos e programas"
+          ],
+          "answer": 1,
+          "explanation": "A chegada de milhares de migrantes pressionou saúde, educação e moradia, exigindo ações de acolhimento."
+        },
+        {
+          "id": 917,
+          "theme": "cidades",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A integração por rodovia entre o Acre e o Peru (Estrada do Pacífico) pode influenciar cidades acreanas porque:",
+          "options": [
+            "Elimina a necessidade de transporte fluvial e de portos na região",
+            "Transfere a capital do estado para a fronteira com o Peru",
+            "Isola o estado dos mercados vizinhos e elimina o comércio internacional de produtos",
+            "Abre rotas de comércio e circulação, mas exige cuidado com o desmatamento"
+          ],
+          "answer": 3,
+          "explanation": "Novas rotas ampliam trocas e turismo, mas também podem estimular ocupação e desmatamento ao longo do eixo."
+        },
+        {
+          "id": 918,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "No Rio de Janeiro, a expansão de favelas sobre encostas se relaciona, entre outros fatores, a:",
+          "options": [
+            "Altos salários dos moradores das encostas, que preferem a vista do mar",
+            "Proibição legal de construir em áreas planas, o que empurra moradias para as encostas",
+            "Falta de moradia acessível e disponibilidade de terrenos de menor valor",
+            "Excesso de áreas reservadas a moradias populares nos bairros planos"
+          ],
+          "answer": 2,
+          "explanation": "Terrenos íngremes foram historicamente ocupados por quem não tinha acesso a moradias mais caras e bem localizadas."
+        },
+        {
+          "id": 919,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "O papel de metrópole de Campinas (SP) está ligado, em parte, a:",
+          "options": [
+            "Universidades, polos tecnológicos e posição logística próxima à capital",
+            "Basear sua economia exclusivamente na pesca e no extrativismo vegetal",
+            "Ser a capital do estado de São Paulo e concentrar o porto marítimo mais movimentado",
+            "Estar isolada das principais rodovias e longe de grandes centros urbanos"
+          ],
+          "answer": 0,
+          "explanation": "A cidade reúne ensino e pesquisa, indústria e serviços, além de boa articulação rodoviária e aeroportuária."
+        },
+        {
+          "id": 920,
+          "theme": "cidades",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "Cubatão (SP) ficou conhecida nos anos 1980 pela poluição do ar. Qual fator geográfico agravava o problema?",
+          "options": [
+            "A localização em planalto aberto, com ventos fortes que mantêm os poluentes na cidade",
+            "O clima seco do sertão paulista, que concentra gases e fumaça perto do solo",
+            "A posição em vale cercado pela Serra do Mar dificulta a dispersão dos poluentes",
+            "A ausência de montanhas no entorno, o que deixa o ar parado e concentra a fumaça"
+          ],
+          "answer": 2,
+          "explanation": "Cubatão, na Baixada Santista, tem polo industrial ao pé da Serra do Mar, onde o relevo dificulta a circulação do ar; a recuperação ambiental começou no fim dos anos 1980."
+        },
+        {
+          "id": 921,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Cidades como Maringá e Londrina, no norte do Paraná, tiveram traçado ordenado em grande parte porque:",
+          "options": [
+            "Surgiram de antigos fortes militares construídos para defender a fronteira",
+            "Nasceram do crescimento espontâneo de arraiais de mineração de ouro",
+            "Foram construídas para abrigar a capital federal e seus órgãos",
+            "Foram planejadas por companhias colonizadoras ligadas ao café"
+          ],
+          "answer": 3,
+          "explanation": "A colonização do norte do Paraná foi organizada por empresas, que loteavam as terras e traçavam cidades."
+        },
+        {
+          "id": 922,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "A região do Vale do Itajaí (SC) sofre com enchentes frequentes, entre outros motivos, porque:",
+          "options": [
+            "As cidades ficam em áreas de planalto seco, com solo muito permeável",
+            "O solo da região é totalmente impermeável por natureza, como pedra pura",
+            "Não há rios na região, e as chuvas escorrem direto para o mar sem acumular",
+            "Relevo de vales encaixados e chuvas intensas concentram a água rapidamente nos rios"
+          ],
+          "answer": 3,
+          "explanation": "A forma dos vales, os rios que convergem e as chuvas fortes elevam o nível rapidamente."
+        },
+        {
+          "id": 923,
+          "theme": "cidades",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Santana do Livramento e Rivera formam uma cidade-gêmea de 'fronteira seca', o que significa que:",
+          "options": [
+            "As duas cidades são separadas por uma cadeia de montanhas",
+            "A divisa é urbana, sem rio entre as duas cidades",
+            "A divisa é feita por uma ponte internacional sobre um rio",
+            "Há um grande rio navegável separando as duas cidades"
+          ],
+          "answer": 1,
+          "explanation": "Livramento (Brasil) e Rivera (Uruguai) se encontram em uma divisa urbana, em que as pessoas circulam entre as duas cidades."
+        },
+        {
+          "id": 924,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual prato goiano, uma torta salgada com recheios de frango, linguiça, queijo e guariroba, é muito servido em festas?",
+          "options": [
+            "Arroz carreteiro",
+            "Empadão goiano",
+            "Galinhada",
+            "Pamonha salgada"
+          ],
+          "answer": 1,
+          "explanation": "O empadão goiano é uma torta de massa amanteigada com recheio de frango, linguiça e guariroba, entre outros."
+        },
+        {
+          "id": 925,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual arquiteto projetou os principais edifícios públicos de Brasília, como o Palácio da Alvorada e a Catedral?",
+          "options": [
+            "Oscar Niemeyer",
+            "Vilanova Artigas",
+            "Lúcio Costa",
+            "Burle Marx"
+          ],
+          "answer": 0,
+          "explanation": "Oscar Niemeyer desenhou prédios como a Catedral, o Palácio da Alvorada e o Congresso Nacional, em Brasília."
+        },
+        {
+          "id": 926,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual prato de macarrão em caldo, de origem japonesa e muito popular em Campo Grande (MS), é a marca da culinária local?",
+          "options": [
+            "Feijão tropeiro",
+            "Vatapá",
+            "Tacacá",
+            "Sobá"
+          ],
+          "answer": 3,
+          "explanation": "O sobá, de origem japonesa (Okinawa), foi adaptado em Campo Grande e se tornou prato típico da cidade."
+        },
+        {
+          "id": 927,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual alimento nordestino, feito de goma de mandioca e servido com recheios doces ou salgados, é uma herança indígena?",
+          "options": [
+            "Tapioca",
+            "Cuscuz",
+            "Acarajé",
+            "Pamonha"
+          ],
+          "answer": 0,
+          "explanation": "A tapioca é feita com a goma extraída da mandioca, de origem indígena, e é consumida em todo o Brasil."
+        },
+        {
+          "id": 928,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual festa de Salvador, com cortejo de baianas que lavam as escadarias de uma igreja, mistura tradições católicas e afro-brasileiras?",
+          "options": [
+            "Lavagem do Bonfim",
+            "Festa de Iemanjá",
+            "Cavalhadas",
+            "Festa de São João"
+          ],
+          "answer": 0,
+          "explanation": "A Lavagem do Bonfim reúne devotos e baianas que lavam as escadarias da Igreja do Senhor do Bonfim, em janeiro."
+        },
+        {
+          "id": 929,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual religião de matriz africana, com orixás, terreiros e forte presença na Bahia, foi trazida por povos escravizados?",
+          "options": [
+            "Budismo",
+            "Xintoísmo",
+            "Candomblé",
+            "Espiritismo kardecista"
+          ],
+          "answer": 2,
+          "explanation": "O candomblé se organiza em terreiros e cultua orixás, voduns e inquices, e tem forte presença na Bahia."
+        },
+        {
+          "id": 930,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual personagem do folclore amazônico, mulher metade peixe que encanta com o canto e vive nos rios, é conhecida como mãe-d'água?",
+          "options": [
+            "Mapinguari",
+            "Iara",
+            "Saci",
+            "Boitatá"
+          ],
+          "answer": 1,
+          "explanation": "A Iara é uma figura do folclore amazônico que atrai pescadores com seu canto e é conhecida como mãe-d'água."
+        },
+        {
+          "id": 931,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual povo indígena, que vive em Roraima e no Amazonas, tem a maior Terra Indígena do Brasil em extensão?",
+          "options": [
+            "Kaingang",
+            "Yanomami",
+            "Guarani",
+            "Xavante"
+          ],
+          "answer": 1,
+          "explanation": "A Terra Indígena Yanomami, entre Roraima e Amazonas, é a maior do país em extensão."
+        },
+        {
+          "id": 932,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual objeto de origem indígena, feito de fios trançados e preso entre dois pontos, é muito usado para dormir e descansar no Norte e no Nordeste?",
+          "options": [
+            "Cuia",
+            "Rede",
+            "Jirau",
+            "Esteira"
+          ],
+          "answer": 1,
+          "explanation": "A rede de dormir foi incorporada ao cotidiano brasileiro a partir dos povos indígenas, sobretudo no Norte e no Nordeste."
+        },
+        {
+          "id": 933,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual prato brasileiro, feito com feijão-preto e carnes de porco, é muito associado ao Rio de Janeiro e ao sábado?",
+          "options": [
+            "Vatapá",
+            "Feijoada",
+            "Cuscuz paulista",
+            "Baião de dois"
+          ],
+          "answer": 1,
+          "explanation": "A feijoada, de feijão-preto com carnes e acompanhamentos, é um prato popular em todo o país e símbolo no Rio."
+        },
+        {
+          "id": 934,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual gênero musical, surgido no Rio de Janeiro no fim dos anos 1950, tem voz suave e violão com batida característica?",
+          "options": [
+            "Bossa nova",
+            "Frevo",
+            "Samba-canção",
+            "Carimbó"
+          ],
+          "answer": 0,
+          "explanation": "A bossa nova nasceu no Rio de Janeiro e ganhou fama mundial com artistas como João Gilberto e Tom Jobim."
+        },
+        {
+          "id": 935,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual estádio carioca, inaugurado para a Copa de 1950, é um dos mais famosos do futebol mundial?",
+          "options": [
+            "Mineirão",
+            "Pacaembu",
+            "Maracanã",
+            "Morumbi"
+          ],
+          "answer": 2,
+          "explanation": "O Maracanã, no Rio de Janeiro, foi construído para a Copa de 1950 e também sediou a final de 2014."
+        },
+        {
+          "id": 936,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual data é celebrada no Rio Grande do Sul como o início da Revolução Farroupilha, de 1835?",
+          "options": [
+            "20 de setembro",
+            "21 de abril",
+            "7 de setembro",
+            "15 de novembro"
+          ],
+          "answer": 0,
+          "explanation": "O 20 de setembro marca o início da Revolução Farroupilha e é feriado estadual no Rio Grande do Sul."
+        },
+        {
+          "id": 937,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual bolo coberto por uma farofa doce, de origem alemã, é muito popular no Sul do Brasil?",
+          "options": [
+            "Cuca",
+            "Bolo de rolo",
+            "Brigadeiro",
+            "Quindim"
+          ],
+          "answer": 0,
+          "explanation": "A cuca, trazida por imigrantes alemães, é um bolo com cobertura de farofa de açúcar e manteiga."
+        },
+        {
+          "id": 938,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual instrumento, também chamado de gaita de botão, é muito usado na música tradicional gaúcha?",
+          "options": [
+            "Pandeiro",
+            "Acordeão",
+            "Berimbau",
+            "Viola de cocho"
+          ],
+          "answer": 1,
+          "explanation": "O acordeão, também chamado de gaita, marca a música tradicionalista gaúcha e outras tradições do Sul."
+        },
+        {
+          "id": 939,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "Por que a polca paraguaia é muito presente na música de Mato Grosso do Sul?",
+          "options": [
+            "Pela influência da música gaúcha trazida por tropeiros do Sul",
+            "Pela proximidade e pela troca cultural com o Paraguai, na fronteira",
+            "Pela chegada de imigrantes italianos que se instalaram no Pantanal",
+            "Pela origem indígena exclusiva da música de todo o Centro-Oeste"
+          ],
+          "answer": 1,
+          "explanation": "Mato Grosso do Sul faz fronteira com o Paraguai, e a polca e a guarânia fazem parte da música popular sul-mato-grossense."
+        },
+        {
+          "id": 940,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "Na Cidade de Goiás, o que é a Procissão do Fogaréu, realizada na Semana Santa?",
+          "options": [
+            "Uma competição de cavalgada entre cavaleiros mouros e cristãos",
+            "Um desfile de carros alegóricos, com música sertaneja e rodeio",
+            "Uma procissão noturna, com tochas e encapuzados, que reencena a busca por Cristo",
+            "Uma festa de colheita, com danças de roda e comidas típicas de Goiás"
+          ],
+          "answer": 2,
+          "explanation": "A Procissão do Fogaréu, na Semana Santa, é uma das mais conhecidas tradições da Cidade de Goiás, com tochas, tambores e figuras encapuzadas."
+        },
+        {
+          "id": 941,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual festa tradicional de Alter do Chão (PA) mistura rituais católicos e indígenas e inclui um cortejo com símbolos do 'sairé'?",
+          "options": [
+            "Festa do Sairé",
+            "Círio de Nazaré",
+            "Festival de Parintins",
+            "Festa do Peão"
+          ],
+          "answer": 0,
+          "explanation": "O Sairé, em Alter do Chão (Santarém-PA), combina elementos indígenas e católicos em cortejos e danças."
+        },
+        {
+          "id": 942,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "A Marujada de Bragança é uma festa tradicional de qual estado?",
+          "options": [
+            "Pará",
+            "Amazonas",
+            "Rondônia",
+            "Maranhão"
+          ],
+          "answer": 0,
+          "explanation": "A Marujada de Bragança é uma festa de devoção a São Benedito com música e dança, realizada no Pará."
+        },
+        {
+          "id": 943,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual manifestação, com grupos que percorrem casas cantando e tocando para celebrar a visita dos Reis Magos, é muito comum no Sudeste?",
+          "options": [
+            "Maracatu rural",
+            "Marabaixo",
+            "Folia de Reis",
+            "Cavalhadas"
+          ],
+          "answer": 2,
+          "explanation": "A Folia de Reis reúne foliões que visitam casas em cortejo, entre dezembro e janeiro, com música e devoção."
+        },
+        {
+          "id": 944,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual instrumento, de cordas duplas, caracteriza a música caipira do interior paulista e mineiro?",
+          "options": [
+            "Cavaquinho",
+            "Violão de sete cordas",
+            "Rabeca",
+            "Viola caipira"
+          ],
+          "answer": 3,
+          "explanation": "A viola caipira, de cordas em pares, é o instrumento marcante da música do interior do Sudeste e do Centro-Oeste."
+        },
+        {
+          "id": 945,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual museu, instalado na Estação da Luz, em São Paulo, é dedicado ao idioma e à cultura do português?",
+          "options": [
+            "Museu do Ipiranga",
+            "Museu de Arte Moderna de São Paulo",
+            "Museu da Língua Portuguesa",
+            "Museu Afro Brasil"
+          ],
+          "answer": 2,
+          "explanation": "O Museu da Língua Portuguesa fica na Estação da Luz e tem exposições interativas sobre o idioma."
+        },
+        {
+          "id": 946,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual cidade catarinense sedia a Festa Nacional do Pinhão, que celebra a semente da araucária?",
+          "options": [
+            "Joinville",
+            "Chapecó",
+            "Criciúma",
+            "Lages"
+          ],
+          "answer": 3,
+          "explanation": "A Festa Nacional do Pinhão, em Lages, no planalto serrano catarinense, valoriza a cultura da região."
+        },
+        {
+          "id": 947,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "A Califórnia da Canção Nativa, importante festival de música regional, está ligada a qual cultura?",
+          "options": [
+            "Italiana",
+            "Açoriana",
+            "Gaúcha",
+            "Alemã"
+          ],
+          "answer": 2,
+          "explanation": "A Califórnia da Canção Nativa, em Uruguaiana (RS), é um festival tradicional da música nativista gaúcha."
+        },
+        {
+          "id": 948,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "O que caracteriza a chula, dança tradicional gaúcha?",
+          "options": [
+            "Roda de casais com xotes e requebrados, ao som de sanfona e triângulo",
+            "Cortejo com tambores e fantasias, que encena a coroação de reis",
+            "Sapateado masculino ritmado, com movimentos feitos sobre uma lança no chão",
+            "Dança coletiva de mulheres, com cestos e vestidos floridos nas colheitas"
+          ],
+          "answer": 2,
+          "explanation": "A chula é uma dança masculina de sapateado com bastão ou lança, dançada tradicionalmente em disputas de habilidade."
+        },
+        {
+          "id": 949,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "A expansão da música sertaneja nas últimas décadas mostra que a cultura popular:",
+          "options": [
+            "Está restrita ao meio rural e nunca chegou às grandes cidades",
+            "Não é influenciada por mercado, tecnologia ou meios de comunicação",
+            "Permanece idêntica ao que era no século XIX, sem qualquer mudança de estilo ou de público",
+            "Dialoga com a indústria cultural e se transforma ao longo do tempo"
+          ],
+          "answer": 3,
+          "explanation": "A música de raiz caipira se urbanizou e se integrou ao mercado, com novos estilos e públicos."
+        },
+        {
+          "id": 950,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "O reconhecimento oficial de territórios quilombolas, como o da comunidade Mata Cavalo (MT), tem como objetivo principal:",
+          "options": [
+            "Garantir o direito à terra e a continuidade dos modos de vida tradicionais da comunidade",
+            "Transformar as áreas em unidades de conservação sem moradores",
+            "Retirar os moradores dos territórios para criar áreas de preservação integral",
+            "Impedir o acesso das comunidades a políticas públicas de saúde e educação"
+          ],
+          "answer": 0,
+          "explanation": "A titulação garante o território, base para a cultura, a memória e a produção da comunidade."
+        },
+        {
+          "id": 951,
+          "theme": "cultura",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "O extrativismo do pequi, realizado por comunidades do Cerrado, destaca-se na cultura porque:",
+          "options": [
+            "Elimina o uso de frutos nativos na culinária e nas festas regionais",
+            "Dispensa o conhecimento dos povos tradicionais e das comunidades locais",
+            "Une conhecimento tradicional, geração de renda e uso sustentável do bioma",
+            "Substitui o uso de plantas nativas por culturas exóticas voltadas à exportação em larga escala"
+          ],
+          "answer": 2,
+          "explanation": "A coleta do pequi une saber tradicional, alimentação e renda, muitas vezes por meio de cooperativas."
+        },
+        {
+          "id": 952,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A obra 'Vidas Secas', de Graciliano Ramos, é muito usada para compreender o Nordeste porque retrata:",
+          "options": [
+            "A rotina de pescadores e marisqueiras dos manguezais e das praias do litoral",
+            "A abundância de água e as lavouras irrigadas do litoral e das ilhas do Nordeste",
+            "A industrialização acelerada das capitais nordestinas e do polo petroquímico",
+            "A vida de famílias sertanejas diante da seca, da pobreza e da migração"
+          ],
+          "answer": 3,
+          "explanation": "O romance, de 1938, mostra uma família de retirantes no sertão, afetada pela seca, pela desigualdade e pela falta de terra."
+        },
+        {
+          "id": 953,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A difusão do forró no Sudeste está relacionada principalmente a:",
+          "options": [
+            "Migrações de nordestinos, que levaram música, dança e hábitos",
+            "Um decreto federal que proibia outros gêneros nas rádios do Sudeste",
+            "Isolamento cultural entre as regiões durante todo o século XX",
+            "Desaparecimento do forró no Nordeste, que levou os músicos para o Sul"
+          ],
+          "answer": 0,
+          "explanation": "Com a migração de nordestinos para cidades do Sudeste, o forró passou a circular e a se transformar."
+        },
+        {
+          "id": 954,
+          "theme": "cultura",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Ao registrar um saber artesanal como a renda de bilros, uma política cultural deve considerar:",
+          "options": [
+            "Apenas o valor estético da peça",
+            "As condições de trabalho e renda de quem produz",
+            "A substituição imediata por produção industrial",
+            "A exclusão das comunidades produtoras"
+          ],
+          "answer": 1,
+          "explanation": "Para a salvaguarda ser efetiva, é preciso garantir o reconhecimento, a renda e as condições de trabalho dos detentores."
+        },
+        {
+          "id": 955,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A demarcação de terras indígenas contribui para a preservação cultural porque:",
+          "options": [
+            "Impede o contato entre povos indígenas e a sociedade, evitando mudanças",
+            "Substitui a necessidade de escolas e de educação própria nas aldeias",
+            "Protege o território, base dos modos de vida, línguas e rituais",
+            "Elimina as diferenças culturais entre os diversos povos indígenas"
+          ],
+          "answer": 2,
+          "explanation": "O território sustenta práticas, conhecimentos e redes sociais; sua proteção ajuda a garantir a continuidade cultural."
+        },
+        {
+          "id": 956,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Mitos como o do Curupira, protetor da mata, podem ser interpretados como:",
+          "options": [
+            "Textos oficiais sobre a propriedade de terras e a pesca na região",
+            "Provas científicas sobre a existência de animais extintos e seres híbridos na floresta",
+            "Formas de transmitir regras de respeito ao ambiente e ao uso dos recursos",
+            "Instruções de navegação para rios e igarapés da Amazônia na cheia"
+          ],
+          "answer": 2,
+          "explanation": "Lendas ajudam a transmitir valores e limites no uso da floresta, por exemplo o respeito à caça."
+        },
+        {
+          "id": 957,
+          "theme": "cultura",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "O Festival de Parintins movimenta a economia local, mas exige atenção porque:",
+          "options": [
+            "O turismo sazonal sobrecarrega os serviços e concentra a renda em poucos dias do ano",
+            "Reduz a procura por hospedagem e serviços no restante do ano e fecha comércios",
+            "Impede a participação das comunidades locais nas apresentações dos bois",
+            "Elimina a necessidade de infraestrutura de transporte, água e saneamento"
+          ],
+          "answer": 0,
+          "explanation": "Eventos grandes geram renda temporária, mas pressionam transporte, saneamento e serviços na cidade."
+        },
+        {
+          "id": 958,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "O hip hop nas periferias urbanas do Sudeste é considerado uma forma de expressão cultural porque:",
+          "options": [
+            "Foi criado exclusivamente por gravadoras para vender discos nas periferias",
+            "Reúne música, dança, arte visual e discurso sobre a vida nas cidades e nas periferias",
+            "Substitui todas as demais artes e linguagens nas periferias",
+            "Restringe-se a concertos de música clássica em teatros"
+          ],
+          "answer": 1,
+          "explanation": "Rap, breaking e grafite articulam arte e crítica social, e movimentam a cena cultural das periferias."
+        },
+        {
+          "id": 959,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "A presença de bairros como a Liberdade, em São Paulo, revela principalmente:",
+          "options": [
+            "A origem indígena do bairro e dos seus primeiros moradores",
+            "Uma política oficial de isolar grupos étnicos em bairros afastados",
+            "A extinção da cultura japonesa no Brasil por causa da assimilação total",
+            "A permanência da cultura de imigrantes, que se mistura à vida urbana e ao comércio"
+          ],
+          "answer": 3,
+          "explanation": "Imigrantes japoneses e descendentes formaram comunidades que mantêm tradições e dialogam com a cidade."
+        },
+        {
+          "id": 960,
+          "theme": "cultura",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "A transformação de antigas fábricas em centros culturais, como o Sesc Pompeia (SP), ilustra:",
+          "options": [
+            "O abandono total dos edifícios históricos nas áreas centrais das cidades",
+            "A substituição de áreas urbanas por áreas rurais de produção",
+            "O fim da produção industrial em todo o país nas últimas décadas",
+            "O reaproveitamento do patrimônio industrial para novos usos culturais e de convivência"
+          ],
+          "answer": 3,
+          "explanation": "O projeto de Lina Bo Bardi converteu uma antiga fábrica em centro de cultura e convivência."
+        },
+        {
+          "id": 961,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Os Centros de Tradições Gaúchas surgiram em meados do século XX. Isso mostra que algumas tradições:",
+          "options": [
+            "Existem desde a época dos primeiros povos e nunca foram reorganizadas",
+            "Foram impostas por decreto do governo federal a todos os estados",
+            "São construídas e reorganizadas ao longo da história",
+            "Nunca mudam com o tempo, pois são idênticas às do passado"
+          ],
+          "answer": 2,
+          "explanation": "O movimento tradicionalista organizou símbolos e práticas ao longo do século XX, mostrando que tradição também é construída."
+        },
+        {
+          "id": 962,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Em Curitiba e no Paraná, a herança da imigração polonesa e ucraniana aparece em:",
+          "options": [
+            "Igrejas, festas, culinária e nomes de bairros e cidades",
+            "Somente em documentos antigos guardados em arquivos",
+            "Apenas na vegetação local e nos nomes de animais da região",
+            "Exclusivamente em feriados nacionais e em documentos oficiais"
+          ],
+          "answer": 0,
+          "explanation": "Esses imigrantes deixaram marcas na paisagem, na culinária, nas festas e na arquitetura religiosa."
+        },
+        {
+          "id": 963,
+          "theme": "cultura",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "A proibição da 'farra do boi' em Santa Catarina por decisão do STF, em 1997, exemplifica o debate entre:",
+          "options": [
+            "Liberdade de imprensa e propaganda eleitoral gratuita no rádio",
+            "Tradição cultural e proteção contra a crueldade com animais",
+            "Saneamento básico e transporte público nas pequenas cidades",
+            "Industrialização do Sul e liberalização do comércio exterior de carnes"
+          ],
+          "answer": 1,
+          "explanation": "O STF considerou que a prática submetia animais a crueldade, mesmo sendo tradição de comunidades açorianas."
+        },
+        {
+          "id": 964,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual atividade, com granjas e frigoríficos em cidades como Rio Verde (GO), produz carne de frango para o país e o mundo?",
+          "options": [
+            "Sericicultura",
+            "Piscicultura",
+            "Avicultura",
+            "Cafeicultura"
+          ],
+          "answer": 2,
+          "explanation": "A avicultura é forte em Goiás, Mato Grosso e Mato Grosso do Sul, com granjas e frigoríficos integrados."
+        },
+        {
+          "id": 965,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual minério, usado na produção de aço inoxidável, é extraído em Niquelândia e Barro Alto, em Goiás?",
+          "options": [
+            "Estanho",
+            "Cobre",
+            "Prata",
+            "Níquel"
+          ],
+          "answer": 3,
+          "explanation": "Goiás abriga jazidas de níquel em Niquelândia e Barro Alto, usado em ligas como o aço inoxidável."
+        },
+        {
+          "id": 966,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual ferrovia, com trechos em Goiás e Tocantins, liga o Centro-Oeste ao Norte e ao litoral para escoar grãos e minérios?",
+          "options": [
+            "Ferrovia do Aço",
+            "Ferrovia Norte-Sul",
+            "Ferrovia Madeira-Mamoré",
+            "Estrada de Ferro Vitória a Minas"
+          ],
+          "answer": 1,
+          "explanation": "A Ferrovia Norte-Sul atravessa Tocantins e Goiás e conecta regiões produtoras a portos do Norte e do Sudeste."
+        },
+        {
+          "id": 967,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual planta de fibras resistentes, cultivada no semiárido da Bahia, é usada para fazer cordas, tapetes e artesanato?",
+          "options": [
+            "Juta",
+            "Linho",
+            "Sisal",
+            "Algodão"
+          ],
+          "answer": 2,
+          "explanation": "A Bahia é a maior produtora de sisal do país, cultivado no semiárido por sua resistência à seca."
+        },
+        {
+          "id": 968,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual criação de organismos aquáticos, feita em viveiros no litoral do Rio Grande do Norte e do Ceará, abastece a exportação de frutos do mar?",
+          "options": [
+            "Ostreicultura (criação de ostras)",
+            "Mitilicultura (criação de mexilhões)",
+            "Avicultura (criação de aves)",
+            "Carcinicultura (criação de camarão)"
+          ],
+          "answer": 3,
+          "explanation": "O Nordeste concentra a criação de camarão em viveiros, atividade conhecida como carcinicultura."
+        },
+        {
+          "id": 969,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual porto cearense, perto de Fortaleza, abriga uma zona industrial voltada à exportação?",
+          "options": [
+            "Porto de Suape",
+            "Porto de Itaqui",
+            "Porto de Salvador",
+            "Porto do Pecém"
+          ],
+          "answer": 3,
+          "explanation": "O Complexo do Pecém, no Ceará, reúne porto e zona de processamento de exportação."
+        },
+        {
+          "id": 970,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual produto, matéria-prima do chocolate, é cultivado em grande escala no Pará, em áreas como a Transamazônica?",
+          "options": [
+            "Soja",
+            "Cacau",
+            "Cana-de-açúcar",
+            "Trigo"
+          ],
+          "answer": 1,
+          "explanation": "O Pará se destacou na produção de cacau, com cultivo em municípios ao longo da Transamazônica, como Medicilândia."
+        },
+        {
+          "id": 971,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual palmeira, de cujo fruto se extrai um óleo muito usado na culinária e na indústria, é cultivada em larga escala no Pará?",
+          "options": [
+            "Dendezeiro (dendê)",
+            "Palmeira de babaçu",
+            "Palmeira de carnaúba",
+            "Juçara"
+          ],
+          "answer": 0,
+          "explanation": "O Pará é o principal produtor brasileiro de óleo de palma, extraído do fruto do dendezeiro."
+        },
+        {
+          "id": 972,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual hidrelétrica, no rio Xingu, no Pará, é uma das maiores do Brasil em potência instalada?",
+          "options": [
+            "Itaipu",
+            "Santo Antônio",
+            "Tucuruí",
+            "Belo Monte"
+          ],
+          "answer": 3,
+          "explanation": "A Usina de Belo Monte fica no rio Xingu, perto de Altamira, e é uma das maiores do país."
+        },
+        {
+          "id": 973,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual cidade fluminense abriga a Companhia Siderúrgica Nacional (CSN), símbolo da industrialização do país?",
+          "options": [
+            "Campos dos Goytacazes",
+            "Volta Redonda",
+            "Nova Friburgo",
+            "Macaé"
+          ],
+          "answer": 1,
+          "explanation": "A CSN foi inaugurada em Volta Redonda e impulsionou a indústria brasileira do aço."
+        },
+        {
+          "id": 974,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual porto capixaba, localizado em Vitória, é um dos principais pontos de exportação de minério de ferro?",
+          "options": [
+            "Porto de Rio Grande",
+            "Porto de Santos",
+            "Porto de Tubarão",
+            "Porto de Paranaguá"
+          ],
+          "answer": 2,
+          "explanation": "O Complexo de Tubarão, no Espírito Santo, é um grande terminal de exportação de minério de ferro."
+        },
+        {
+          "id": 975,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Em qual cidade fluminense ficam as usinas nucleares brasileiras, em uma central ao lado do mar?",
+          "options": [
+            "Resende",
+            "Angra dos Reis",
+            "Niterói",
+            "Campos dos Goytacazes"
+          ],
+          "answer": 1,
+          "explanation": "A Central Nuclear Almirante Álvaro Alberto fica em Angra dos Reis e abriga as usinas Angra 1 e Angra 2."
+        },
+        {
+          "id": 976,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual cultura é muito importante em Santa Cruz do Sul (RS) e em vales do Sul, com secagem em estufas?",
+          "options": [
+            "Fumo (tabaco)",
+            "Café",
+            "Algodão",
+            "Cana-de-açúcar"
+          ],
+          "answer": 0,
+          "explanation": "O Sul concentra a produção de fumo, com destaque para o Vale do Rio Pardo, no Rio Grande do Sul."
+        },
+        {
+          "id": 977,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual recurso mineral, usado para gerar energia, é extraído no sul de Santa Catarina, na região de Criciúma?",
+          "options": [
+            "Carvão mineral",
+            "Manganês",
+            "Minério de ferro",
+            "Petróleo"
+          ],
+          "answer": 0,
+          "explanation": "O sul catarinense e o Rio Grande do Sul concentram as jazidas de carvão mineral do país."
+        },
+        {
+          "id": 978,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual cidade catarinense é conhecida como polo de criação e processamento de suínos e aves?",
+          "options": [
+            "Chapecó",
+            "Florianópolis",
+            "Joinville",
+            "Itajaí"
+          ],
+          "answer": 0,
+          "explanation": "O oeste catarinense, com Chapecó e Concórdia, tem forte agroindústria de aves e suínos."
+        },
+        {
+          "id": 979,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Em qual estado fica o Polo Gesseiro do Araripe, responsável pela maior parte do gesso produzido no Brasil?",
+          "options": [
+            "Bahia",
+            "Pernambuco",
+            "Ceará",
+            "Rio Grande do Norte"
+          ],
+          "answer": 1,
+          "explanation": "O Polo Gesseiro do Araripe, no sertão pernambucano, concentra a maior parte da produção nacional de gesso."
+        },
+        {
+          "id": 980,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Como é chamada a região agrícola formada por áreas do Maranhão, Tocantins, Piauí e Bahia, de expansão recente do agronegócio?",
+          "options": [
+            "Amazônia Legal",
+            "Zona da Mata",
+            "Cinturão Verde",
+            "Matopiba"
+          ],
+          "answer": 3,
+          "explanation": "A sigla Matopiba reúne áreas de MA, TO, PI e BA, de forte expansão de grãos e algodão."
+        },
+        {
+          "id": 981,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Em qual estado, na região do Recôncavo, ocorreu a primeira descoberta de petróleo no Brasil, em 1939?",
+          "options": [
+            "Bahia",
+            "Rio de Janeiro",
+            "Espírito Santo",
+            "Sergipe"
+          ],
+          "answer": 0,
+          "explanation": "O poço de Lobato, em Salvador, descoberto em 1939, marca o início da história do petróleo no país; o Recôncavo baiano foi a primeira região produtora."
+        },
+        {
+          "id": 982,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual minério, matéria-prima do alumínio, é extraído em áreas do Pará, como no Rio Trombetas?",
+          "options": [
+            "Bauxita",
+            "Calcário",
+            "Manganês",
+            "Cassiterita"
+          ],
+          "answer": 0,
+          "explanation": "A bauxita é a principal matéria-prima do alumínio e é explorada em municípios paraenses, como Oriximiná."
+        },
+        {
+          "id": 983,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Em qual estado fica a província de Urucu, produtora de gás natural e petróleo no meio da floresta?",
+          "options": [
+            "Amazonas",
+            "Acre",
+            "Rondônia",
+            "Pará"
+          ],
+          "answer": 0,
+          "explanation": "A província petrolífera de Urucu fica no Amazonas, perto de Coari, e produz gás natural e petróleo."
+        },
+        {
+          "id": 984,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual município paraense, ao longo da Transamazônica, é conhecido como a 'capital do cacau'?",
+          "options": [
+            "Novo Progresso",
+            "Tucuruí",
+            "Medicilândia",
+            "Altamira"
+          ],
+          "answer": 2,
+          "explanation": "Medicilândia, no Pará, destaca-se na produção de cacau e se orgulha do título de capital do cacau."
+        },
+        {
+          "id": 985,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual metal, usado em ligas de aço de alta resistência, é produzido em Araxá (MG), onde está a maior reserva conhecida?",
+          "options": [
+            "Lítio",
+            "Cobre",
+            "Bauxita",
+            "Nióbio"
+          ],
+          "answer": 3,
+          "explanation": "O Brasil detém a maior parte das reservas conhecidas de nióbio, com destaque para Araxá (MG)."
+        },
+        {
+          "id": 986,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual porto fluminense, no Sudeste, é um grande terminal de exportação de minério e carvão?",
+          "options": [
+            "Porto de Itaguaí",
+            "Porto de Vitória",
+            "Porto de Rio Grande",
+            "Porto de Santos"
+          ],
+          "answer": 0,
+          "explanation": "O Porto de Itaguaí, no Rio de Janeiro, movimenta granéis como minério de ferro e carvão."
+        },
+        {
+          "id": 987,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual produto marca o polo industrial de São Bento do Sul, em Santa Catarina, conhecido pelo setor moveleiro?",
+          "options": [
+            "Calçados",
+            "Têxteis",
+            "Automóveis",
+            "Móveis"
+          ],
+          "answer": 3,
+          "explanation": "São Bento do Sul e a Serra Gaúcha são polos moveleiros, com forte uso de madeira."
+        },
+        {
+          "id": 988,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual matéria-prima, plantada em grandes áreas do Paraná e de Santa Catarina, abastece as fábricas de papel e celulose?",
+          "options": [
+            "Palmeira-juçara e açaí",
+            "Seringueira e cacau",
+            "Pinus e eucalipto",
+            "Cana-de-açúcar e sorgo"
+          ],
+          "answer": 2,
+          "explanation": "O Sul tem grandes áreas de florestas plantadas de pinus e eucalipto, usadas na indústria de papel, celulose e madeira."
+        },
+        {
+          "id": 989,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Por que os portos de Itajaí e Navegantes (SC) concentram exportações de carnes e contêineres?",
+          "options": [
+            "Estão no centro do país, longe de qualquer área produtora",
+            "Têm exclusividade legal para exportar produtos de todo o Brasil",
+            "Ficam perto de áreas produtoras do Sul e de grandes rodovias",
+            "Ficam em águas profundas do Pantanal, ligadas por hidrovias"
+          ],
+          "answer": 2,
+          "explanation": "Os portos do Vale do Itajaí ficam próximos às áreas de produção do Sul e a eixos rodoviários, o que facilita o escoamento de carnes e contêineres."
+        },
+        {
+          "id": 990,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Por que o Porto do Rio Grande (RS) é estratégico para a economia do Sul?",
+          "options": [
+            "Fica na Amazônia, ligado por ferrovias aos portos do Norte",
+            "É o único porto brasileiro com acesso ao Oceano Pacífico",
+            "Atende apenas turismo de cruzeiros, sem cargas comerciais",
+            "Recebe navios de grande porte e escoa grãos, fertilizantes e contêineres"
+          ],
+          "answer": 3,
+          "explanation": "O Porto do Rio Grande é o principal porto marítimo do Rio Grande do Sul e movimenta grãos, fertilizantes e contêineres."
+        },
+        {
+          "id": 991,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "Por que a agricultura de precisão, com GPS e sensores, é muito usada em grandes fazendas do Centro-Oeste?",
+          "options": [
+            "Elimina a necessidade de máquinas agrícolas e de mão de obra qualificada nas lavouras",
+            "Substitui as chuvas por irrigação artificial em todas as lavouras de grãos",
+            "Reduz a área plantada a uma pequena parte das fazendas, apenas em áreas sem solo fértil",
+            "Permite aplicar sementes e insumos de forma localizada, reduzindo custos e desperdícios"
+          ],
+          "answer": 3,
+          "explanation": "Mapas e sensores indicam onde aplicar sementes, adubo e defensivos, o que reduz custos e desperdícios em lavouras de grande escala."
+        },
+        {
+          "id": 992,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "O fortalecimento dos portos do Arco Norte busca principalmente:",
+          "options": [
+            "Concentrar toda a carga do país em uma única cidade portuária",
+            "Aumentar a dependência dos portos do Sul e do Sudeste para exportar grãos",
+            "Reduzir distâncias e custos de exportação dos grãos produzidos no Centro-Oeste",
+            "Impedir a exportação de soja e de milho para a Europa e a Ásia"
+          ],
+          "answer": 2,
+          "explanation": "Portos de Barcarena, Santarém e Itaqui encurtam o trajeto de grãos de Mato Grosso até mercados externos."
+        },
+        {
+          "id": 993,
+          "theme": "economia",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "Uma economia regional muito dependente de commodities agrícolas é vulnerável principalmente a:",
+          "options": [
+            "Excesso de diversificação industrial e de serviços na economia",
+            "Oscilações de preços internacionais e do câmbio",
+            "Ausência de safras e de áreas disponíveis para plantio",
+            "Falta de contato comercial com outros países e mercados"
+          ],
+          "answer": 1,
+          "explanation": "Quando os preços e o câmbio mudam, a renda e o emprego regionais também oscilam."
+        },
+        {
+          "id": 994,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Em cidades turísticas do litoral nordestino, a sazonalidade do turismo gera qual desafio econômico?",
+          "options": [
+            "Substituição total do turismo por agricultura de exportação",
+            "Manutenção do pleno emprego e da renda durante todos os meses do ano",
+            "Oscilação do emprego e da renda entre alta e baixa temporada",
+            "Redução das necessidades de infraestrutura em cidades turísticas"
+          ],
+          "answer": 2,
+          "explanation": "Quando a demanda cai fora da alta temporada, empregos e renda oscilam, o que pede diversificação."
+        },
+        {
+          "id": 995,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "As festas de São João em cidades como Caruaru e Campina Grande movimentam a economia porque:",
+          "options": [
+            "Substituem a agricultura de subsistência e eliminam o trabalho no campo",
+            "Atraem turistas e estimulam comércio, serviços e a produção cultural",
+            "Reduzem a demanda por hospedagem, bares e comércio nas cidades festeiras",
+            "Impedem a circulação de pessoas e de mercadorias nas cidades"
+          ],
+          "answer": 1,
+          "explanation": "Os festejos reúnem turismo, comércio e artistas, gerando renda e empregos temporários."
+        },
+        {
+          "id": 996,
+          "theme": "economia",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A expansão de grandes complexos portuário-industriais, como Suape (PE), exige planejamento porque pode:",
+          "options": [
+            "Diminuir o número de empregos indiretos e de serviços na região",
+            "Reduzir a necessidade de energia, água e transporte das indústrias instaladas",
+            "Eliminar a pesca artesanal sem causar impactos sobre os moradores",
+            "Afetar comunidades pescadoras, manguezais e a ocupação do território do entorno do porto"
+          ],
+          "answer": 3,
+          "explanation": "Grandes obras trazem empregos e investimentos, mas pressionam moradores, pescadores e ecossistemas costeiros."
+        },
+        {
+          "id": 997,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A valorização do açaí em mercados distantes pode melhorar a renda de comunidades extrativistas, desde que:",
+          "options": [
+            "Haja organização local e acesso a transporte, beneficiamento e preço justo",
+            "As florestas nativas sejam substituídas por pastagens para ampliar rapidamente a produção",
+            "O produtor evite qualquer forma de organização coletiva ou cooperativa",
+            "O açaí seja vendido apenas para fora do país, sem consumo regional"
+          ],
+          "answer": 0,
+          "explanation": "Sem organização e infraestrutura, a maior parte do valor fica com intermediários e indústrias."
+        },
+        {
+          "id": 998,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A discussão sobre a reconstrução da BR-319 (Manaus–Porto Velho) envolve um dilema entre:",
+          "options": [
+            "Reduzir a população urbana e abandonar as estradas existentes",
+            "Integração e custos de transporte versus risco de desmatamento",
+            "Preservar a floresta e fechar todos os portos da região Norte",
+            "Aumentar a navegabilidade dos rios e reduzir a produção agrícola local"
+          ],
+          "answer": 1,
+          "explanation": "A rodovia reduz isolamento, mas pode abrir novas frentes de ocupação em áreas hoje preservadas."
+        },
+        {
+          "id": 999,
+          "theme": "economia",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Qual a vantagem da rastreabilidade da carne bovina para a conservação da Amazônia?",
+          "options": [
+            "Permite identificar a origem do gado e excluir fazendas com desmatamento ilegal",
+            "Aumenta o preço da carne ao consumidor, sem nenhum efeito sobre a origem do gado e a floresta",
+            "Torna a criação de gado desnecessária, pois os frigoríficos passam a importar carne",
+            "Elimina a necessidade de fiscalização ambiental, pois o rebanho passa a ser autorregulado"
+          ],
+          "answer": 0,
+          "explanation": "Registrar o gado do nascimento ao abate ajuda a rastrear o animal e a excluir fornecedores com desmatamento ilegal."
+        },
+        {
+          "id": 1000,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "A queda da participação da indústria no PIB, em regiões industriais do Sudeste, costuma ser chamada de:",
+          "options": [
+            "Industrialização tardia e acelerada",
+            "Desindustrialização relativa",
+            "Modernização agrícola e agroindustrial",
+            "Ruralização completa do território"
+          ],
+          "answer": 1,
+          "explanation": "Pode ocorrer quando serviços crescem mais rápido que a indústria, mesmo sem fechamento total de fábricas."
+        },
+        {
+          "id": 1001,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "O crescimento de trabalhadores em aplicativos de entrega e transporte nas metrópoles do Sudeste evidencia:",
+          "options": [
+            "O fim do setor de serviços e a volta de toda a economia urbana ao campo",
+            "A substituição de todo o trabalho formal por vagas industriais fixas",
+            "A redução da demanda por serviços urbanos, como transporte e alimentação",
+            "Uma ampliação do trabalho informal e flexível no setor de serviços"
+          ],
+          "answer": 3,
+          "explanation": "As plataformas ampliam a oferta de serviços, mas com vínculos de trabalho flexíveis e informais."
+        },
+        {
+          "id": 1002,
+          "theme": "economia",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "Faixas de produção de hortaliças próximas a grandes metrópoles, chamadas de cinturões verdes, existem porque:",
+          "options": [
+            "Os consumidores só compram produtos industrializados e congelados",
+            "Hortaliças não precisam de transporte nem de refrigeração, por isso podem ser produzidas longe",
+            "A terra urbana é muito barata e pouco disputada por moradias e indústrias",
+            "Alimentos frescos perecem rápido e se beneficiam da proximidade do mercado"
+          ],
+          "answer": 3,
+          "explanation": "A proximidade reduz custos e perdas no transporte de produtos perecíveis, como verduras e legumes."
+        },
+        {
+          "id": 1003,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Quando uma estiagem reduz a safra de soja no Rio Grande do Sul, o efeito econômico se espalha porque:",
+          "options": [
+            "Só atinge empresas de outros países que compram a soja gaúcha",
+            "Não altera o consumo local nem a arrecadação dos municípios",
+            "Afeta renda rural, comércio, indústrias e arrecadação dos municípios gaúchos",
+            "Beneficia todos os produtores rurais igualmente, pois eleva os preços"
+          ],
+          "answer": 2,
+          "explanation": "A queda da colheita reduz renda dos produtores e a atividade de comércio, serviços e agroindústrias ligadas à soja."
+        },
+        {
+          "id": 1004,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Os royalties pagos por Itaipu a municípios lindeiros servem, em tese, para:",
+          "options": [
+            "Substituir os impostos locais e reduzir a arrecadação dos municípios",
+            "Financiar atividades de mineração nas áreas do reservatório",
+            "Pagar dívidas externas do país com outros governos",
+            "Compensar os efeitos da formação do reservatório e financiar serviços"
+          ],
+          "answer": 3,
+          "explanation": "Municípios afetados pelo reservatório recebem compensações financeiras pela energia gerada."
+        },
+        {
+          "id": 1005,
+          "theme": "economia",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "As barreiras sanitárias de alguns países à carne suína brasileira podem afetar o Sul porque:",
+          "options": [
+            "Só o Nordeste exporta carne suína para outros países",
+            "O Sul não produz carne e depende de importações do exterior",
+            "As barreiras reduzem os custos dos frigoríficos da região",
+            "A região é grande produtora e exportadora de carne suína"
+          ],
+          "answer": 3,
+          "explanation": "Santa Catarina, Paraná e Rio Grande do Sul concentram a produção e a exportação, sensíveis a regras sanitárias."
+        },
+        {
+          "id": 1006,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "O Pantanal foi reconhecido pela Unesco, no ano 2000, como qual tipo de patrimônio?",
+          "options": [
+            "Patrimônio Cultural da Humanidade",
+            "Patrimônio Histórico das Américas",
+            "Patrimônio Imaterial da Humanidade",
+            "Patrimônio Natural da Humanidade"
+          ],
+          "answer": 3,
+          "explanation": "A Unesco inscreveu a Área de Conservação do Pantanal na lista do Patrimônio Natural Mundial, em 2000."
+        },
+        {
+          "id": 1007,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual grande reservatório subterrâneo de água doce se estende por áreas do Centro-Oeste, do Sudeste e do Sul do Brasil?",
+          "options": [
+            "Aquífero Alter do Chão",
+            "Aquífero Cabeças",
+            "Aquífero Guarani",
+            "Aquífero Urucuia"
+          ],
+          "answer": 2,
+          "explanation": "O Aquífero Guarani é um dos maiores do mundo e se estende por vários estados brasileiros e países vizinhos."
+        },
+        {
+          "id": 1008,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 1,
+          "question": "Qual lago artificial, formado pelo represamento de um rio, cerca parte de Brasília?",
+          "options": [
+            "Lago Paranoá",
+            "Lago de Tucuruí",
+            "Lago de Itaipu",
+            "Lagoa Rodrigo de Freitas"
+          ],
+          "answer": 0,
+          "explanation": "O Lago Paranoá foi formado em 1959 e 1960 pelo represamento do rio Paranoá, e é parte da paisagem de Brasília."
+        },
+        {
+          "id": 1009,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual praia pernambucana é famosa pelas piscinas naturais formadas por recifes na maré baixa?",
+          "options": [
+            "Genipabu",
+            "Boa Viagem",
+            "Porto de Galinhas",
+            "Maragogi"
+          ],
+          "answer": 2,
+          "explanation": "Porto de Galinhas, em Ipojuca (PE), é conhecida pelas piscinas naturais que se formam entre os recifes na maré baixa."
+        },
+        {
+          "id": 1010,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual vila cearense, com dunas, lagoas e uma famosa pedra furada, está dentro de um parque nacional?",
+          "options": [
+            "Jericoacoara",
+            "Porto de Galinhas",
+            "Canoa Quebrada",
+            "Maragogi"
+          ],
+          "answer": 0,
+          "explanation": "Jericoacoara, no Ceará, é cercada por dunas e lagoas e integra um parque nacional."
+        },
+        {
+          "id": 1011,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 1,
+          "question": "Qual rio faz grande parte da divisa entre o Piauí e o Maranhão e deságua no Atlântico, formando um delta?",
+          "options": [
+            "Rio Jaguaribe",
+            "Rio Itapecuru",
+            "Rio Parnaíba",
+            "Rio Mearim"
+          ],
+          "answer": 2,
+          "explanation": "O Parnaíba separa o Piauí do Maranhão e forma um delta ao desaguar no oceano."
+        },
+        {
+          "id": 1012,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Qual árvore gigante da Amazônia, conhecida como a 'rainha da floresta', pode ultrapassar 60 metros de altura?",
+          "options": [
+            "Sumaúma",
+            "Araucária",
+            "Ipê-amarelo",
+            "Carnaúba"
+          ],
+          "answer": 0,
+          "explanation": "A sumaúma tem tronco com grandes raízes tabulares e copa que se destaca acima do dossel da floresta."
+        },
+        {
+          "id": 1013,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "Como se chama o fenômeno em que uma grande onda sobe contra a correnteza de rios como o Araguari, no Amapá?",
+          "options": [
+            "Maré vermelha",
+            "Ressaca",
+            "Pororoca",
+            "Piracema"
+          ],
+          "answer": 2,
+          "explanation": "A pororoca ocorre quando a maré alta empurra a água do mar contra a correnteza do rio, formando uma onda."
+        },
+        {
+          "id": 1014,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 1,
+          "question": "O Monte Roraima, de topo plano, fica na tríplice fronteira entre Brasil, Venezuela e qual outro país?",
+          "options": [
+            "Peru",
+            "Suriname",
+            "Guiana",
+            "Colômbia"
+          ],
+          "answer": 2,
+          "explanation": "O Monte Roraima é um tepui, de paredões verticais e topo plano, na fronteira entre Brasil, Venezuela e Guiana."
+        },
+        {
+          "id": 1015,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual pico, na divisa entre Minas Gerais e Espírito Santo, é um dos mais altos do Brasil, com cerca de 2.890 m?",
+          "options": [
+            "Pedra Azul",
+            "Pico das Agulhas Negras",
+            "Pico da Bandeira",
+            "Pico da Neblina"
+          ],
+          "answer": 2,
+          "explanation": "O Pico da Bandeira, no Parque Nacional do Caparaó, é o terceiro mais alto do país."
+        },
+        {
+          "id": 1016,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "Qual floresta, replantada no século XIX, é uma das maiores florestas urbanas do mundo e fica no Rio de Janeiro?",
+          "options": [
+            "Floresta do Caparaó",
+            "Floresta de Itatiaia",
+            "Floresta da Tijuca",
+            "Floresta Nacional de Ipanema"
+          ],
+          "answer": 2,
+          "explanation": "A Floresta da Tijuca foi reflorestada no século XIX e integra o Parque Nacional da Tijuca."
+        },
+        {
+          "id": 1017,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 1,
+          "question": "O rio Paraíba do Sul é importante para o abastecimento da região metropolitana de qual capital?",
+          "options": [
+            "Vitória",
+            "Belo Horizonte",
+            "São Paulo",
+            "Rio de Janeiro"
+          ],
+          "answer": 3,
+          "explanation": "Parte da água do Paraíba do Sul é desviada para o sistema Guandu, que abastece a região metropolitana do Rio de Janeiro."
+        },
+        {
+          "id": 1018,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual cânion, nos Aparados da Serra, entre o Rio Grande do Sul e Santa Catarina, tem paredões de mais de 600 m?",
+          "options": [
+            "Guartelá",
+            "Fortaleza",
+            "Itaimbezinho",
+            "Sempre Vivas"
+          ],
+          "answer": 2,
+          "explanation": "O Cânion Itaimbezinho fica no Parque Nacional de Aparados da Serra e tem paredões de basalto."
+        },
+        {
+          "id": 1019,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual ilha do litoral paranaense, de praias, trilhas e preservação ambiental, só pode ser visitada com restrições?",
+          "options": [
+            "Ilha do Mel",
+            "Ilha Grande",
+            "Ilha do Bananal",
+            "Ilha de Santa Catarina"
+          ],
+          "answer": 0,
+          "explanation": "A Ilha do Mel, no litoral do Paraná, é uma unidade de conservação com regras de visitação e sem carros."
+        },
+        {
+          "id": 1020,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 1,
+          "question": "Qual é a maior laguna do Brasil, no Rio Grande do Sul, ligada ao mar por um canal estreito em Rio Grande?",
+          "options": [
+            "Lagoa Rodrigo de Freitas",
+            "Lagoa dos Patos",
+            "Lagoa de Araruama",
+            "Lagoa Mirim"
+          ],
+          "answer": 1,
+          "explanation": "A Lagoa dos Patos é a maior laguna da América do Sul e se liga ao oceano por um canal, perto de Rio Grande."
+        },
+        {
+          "id": 1021,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "No Cerrado, o que diferencia o campo limpo do campo sujo?",
+          "options": [
+            "O campo sujo tem arbustos e subarbustos entre o capim; o limpo quase não os tem",
+            "O campo limpo tem árvores altas e copas fechadas, e o campo sujo é apenas uma floresta densa",
+            "O campo limpo só ocorre à beira de rios e o campo sujo, em áreas muito secas",
+            "O campo sujo é totalmente desprovido de vegetação e o limpo tem plantas no solo todo"
+          ],
+          "answer": 0,
+          "explanation": "O Cerrado é um mosaico de formações campestres e florestais; o campo sujo tem plantas lenhosas esparsas."
+        },
+        {
+          "id": 1022,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "No Pantanal, como são chamadas as lagoas permanentes e os pequenos canais que ligam áreas alagadas?",
+          "options": [
+            "Coxilhas e banhados",
+            "Veredas e brejos",
+            "Igapós e igarapés",
+            "Baías e corixos"
+          ],
+          "answer": 3,
+          "explanation": "No Pantanal, baías são lagoas e corixos são canais entre áreas inundáveis, importantes para a fauna."
+        },
+        {
+          "id": 1023,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 2,
+          "question": "A Chapada dos Parecis, em Mato Grosso, é importante por funcionar como:",
+          "options": [
+            "Divisor de águas entre as bacias Amazônica e do Paraguai, em Mato Grosso",
+            "Barreira que impede a chuva de chegar ao Centro-Oeste",
+            "Foz de rios que seguem em direção ao Sul do país",
+            "Limite entre o Cerrado e a Caatinga, separando duas vegetações"
+          ],
+          "answer": 0,
+          "explanation": "A Chapada dos Parecis separa a drenagem que vai para o Amazonas daquela que segue para o Pantanal."
+        },
+        {
+          "id": 1024,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Os 'brejos de altitude', como em Triunfo (PE) e Baturité (CE), são ilhas de vegetação mais úmida em meio à Caatinga porque:",
+          "options": [
+            "Estão em serras onde o relevo favorece chuvas mais frequentes e menor temperatura",
+            "Estão em áreas sem relevo, onde o solo fica encharcado o ano todo",
+            "Ficam junto ao mar, na faixa litorânea, onde a brisa traz muita umidade",
+            "Recebem água de grandes rios que atravessam todo o sertão"
+          ],
+          "answer": 0,
+          "explanation": "Em serras úmidas do Nordeste, a altitude favorece nuvens e chuva, formando enclaves de mata em pleno semiárido."
+        },
+        {
+          "id": 1025,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 2,
+          "question": "Qual cânion, entre Alagoas e Sergipe, foi formado pelo rio São Francisco e hoje abriga uma usina hidrelétrica?",
+          "options": [
+            "Cânion do Xingó",
+            "Cânion Fortaleza",
+            "Cânion do Guartelá",
+            "Cânion do Itaimbezinho"
+          ],
+          "answer": 0,
+          "explanation": "O Cânion do Xingó foi entalhado pelo São Francisco e é famoso por seus paredões e pela usina de Xingó."
+        },
+        {
+          "id": 1026,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual arquipélago fluvial, no rio Negro, é um dos maiores do mundo e abriga um parque nacional?",
+          "options": [
+            "Bananal",
+            "Anavilhanas",
+            "Fernando de Noronha",
+            "Marajó"
+          ],
+          "answer": 1,
+          "explanation": "O Arquipélago de Anavilhanas reúne centenas de ilhas no rio Negro e é protegido por um parque nacional."
+        },
+        {
+          "id": 1027,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "A expressão 'arco do desmatamento' se refere a uma faixa em que a Amazônia:",
+          "options": [
+            "Está protegida por reservas integrais e por fiscalização permanente em tempo real",
+            "É formada por manguezais ao longo de todo o litoral do Norte",
+            "Encontra áreas de agropecuária e sofre maior pressão de desmatamento",
+            "Tem apenas vegetação de campos naturais e pouca presença de árvores"
+          ],
+          "answer": 2,
+          "explanation": "É a faixa leste-sul da Amazônia, da qual a expansão agropecuária avança sobre a floresta."
+        },
+        {
+          "id": 1028,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 2,
+          "question": "Qual vegetação de savana ocorre em Roraima e é conhecida como lavrado?",
+          "options": [
+            "Caatinga arbórea de terras secas e solos rasos",
+            "Floresta densa de araucárias e pinheiros do planalto",
+            "Savana amazônica de campos e arbustos",
+            "Mata de cocais de palmeiras babaçu e carnaúba"
+          ],
+          "answer": 2,
+          "explanation": "O lavrado é um mosaico de campos abertos no norte de Roraima, chamado também de savana amazônica."
+        },
+        {
+          "id": 1029,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual foi o primeiro parque nacional criado no Brasil, em 1937, na Serra da Mantiqueira?",
+          "options": [
+            "Parque Nacional de Brasília",
+            "Parque Nacional do Itatiaia",
+            "Parque Nacional da Serra do Mar",
+            "Parque Nacional da Tijuca"
+          ],
+          "answer": 1,
+          "explanation": "O Itatiaia, na divisa entre o Rio de Janeiro e Minas Gerais, foi o primeiro parque nacional do país."
+        },
+        {
+          "id": 1030,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "Qual a situação da Mata Atlântica, que hoje tem cerca de 12% da cobertura original?",
+          "options": [
+            "Tem poucos remanescentes, concentrados em serras e áreas protegidas",
+            "Cobre mais da metade da área original e se expande em todos os estados",
+            "Está totalmente protegida por leis, sem perdas desde o século XX",
+            "Desapareceu por completo, restando apenas áreas plantadas"
+          ],
+          "answer": 0,
+          "explanation": "A maior parte da floresta foi derrubada ao longo de séculos; os remanescentes estão sobretudo em áreas de relevo acidentado."
+        },
+        {
+          "id": 1031,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 2,
+          "question": "O Parque Nacional da Restinga de Jurubatiba, no litoral norte do Rio de Janeiro, protege qual ambiente?",
+          "options": [
+            "Vegetação de restinga e lagoas costeiras",
+            "Floresta de araucárias e campos de altitude em serras",
+            "Floresta amazônica de várzea inundada por rios de água branca",
+            "Savana de altitude com cactos e arbustos espinhosos"
+          ],
+          "answer": 0,
+          "explanation": "Jurubatiba protege restinga e dezenas de lagoas entre as cidades de Macaé e Quissamã."
+        },
+        {
+          "id": 1032,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Qual estrada de serra, em Santa Catarina, é famosa pelas curvas e por paisagens que ligam o planalto ao litoral?",
+          "options": [
+            "Serra Dona Francisca",
+            "Serra do Rio do Rastro",
+            "Serra Geral de Santa Catarina",
+            "Serra do Corvo Branco"
+          ],
+          "answer": 1,
+          "explanation": "A Serra do Rio do Rastro liga o planalto catarinense ao litoral sul do estado e é conhecida pelas curvas e pela vista."
+        },
+        {
+          "id": 1033,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "O que costuma provocar um ciclone extratropical no litoral Sul do Brasil?",
+          "options": [
+            "Neve em todo o litoral e geadas no verão",
+            "Ventos fortes, ressacas e chuva intensa",
+            "Calor extremo e ondas de calor por semanas",
+            "Seca prolongada e queda forte da umidade do ar"
+          ],
+          "answer": 1,
+          "explanation": "Esses sistemas de baixa pressão causam ventos, ondas altas e chuvas, afetando o litoral e o interior do Sul."
+        },
+        {
+          "id": 1034,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "Os Campos de Cima da Serra, no Rio Grande do Sul e em Santa Catarina, são formados principalmente por:",
+          "options": [
+            "Caatinga arbustiva com cactos e plantas espinhosas de solo seco",
+            "Mangues e restingas, com vegetação adaptada ao sal e à areia da costa",
+            "Campos de altitude com gramíneas e capões de mata com araucárias nos planaltos",
+            "Floresta amazônica de terra firme com árvores de grande porte"
+          ],
+          "answer": 2,
+          "explanation": "O planalto serrano combina campos nativos e manchas de floresta com araucária."
+        },
+        {
+          "id": 1035,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 2,
+          "question": "A Floresta Ombrófila Densa, na faixa litorânea do Sul e do Sudeste, é um tipo de Mata Atlântica caracterizado por:",
+          "options": [
+            "Gramíneas e árvores esparsas em solos rasos e pobres em água",
+            "Muita umidade, árvores altas e muitas epífitas",
+            "Plantas que perdem todas as folhas no inverno e ficam secas",
+            "Plantas espinhosas, solo seco e pouca água durante quase todo o ano"
+          ],
+          "answer": 1,
+          "explanation": "Chuvas abundantes ao longo do ano sustentam árvores altas, lianas, bromélias e orquídeas."
+        },
+        {
+          "id": 1036,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "A conversão de áreas nativas do Cerrado em lavouras pode comprometer a recarga de aquíferos porque:",
+          "options": [
+            "Impede a evaporação em áreas de campo, mantendo o solo sempre úmido",
+            "Faz o solo reter menos água pelo excesso de raízes profundas",
+            "Reduz a infiltração e altera a vegetação de raízes profundas",
+            "Aumenta a profundidade do solo orgânico, que passa a reter água"
+          ],
+          "answer": 2,
+          "explanation": "A vegetação nativa favorece a infiltração; a retirada das plantas e a compactação aumentam o escoamento e reduzem a recarga."
+        },
+        {
+          "id": 1037,
+          "theme": "natureza",
+          "region": "centro-oeste",
+          "difficulty": 3,
+          "question": "A construção de pequenas centrais hidrelétricas em rios do planalto pode afetar o Pantanal, uma planície a jusante, porque:",
+          "options": [
+            "Impede o crescimento de capim nas áreas altas do Cerrado",
+            "Altera o regime de cheias e a dinâmica de sedimentos",
+            "Elimina totalmente as chuvas na bacia do Alto Paraguai",
+            "Aumenta a evaporação na planície e reduz a temperatura do ar"
+          ],
+          "answer": 1,
+          "explanation": "Mudanças no fluxo de água a montante alteram o pulso de inundação, de que dependem fauna e flora."
+        },
+        {
+          "id": 1038,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Núcleos de desertificação no semiárido, como o Seridó (RN/PB), resultam principalmente de:",
+          "options": [
+            "Presença de grandes florestas úmidas que absorvem a água da chuva",
+            "Resfriamento do clima e aumento da cobertura de nuvens na região",
+            "Chuvas excessivas e inundações frequentes que erodem o solo das encostas",
+            "Uso intensivo do solo e retirada de vegetação em clima de pouca chuva e solos frágeis"
+          ],
+          "answer": 3,
+          "explanation": "Em áreas semiáridas, o desmatamento e o uso inadequado degradam o solo e reduzem sua capacidade de regeneração."
+        },
+        {
+          "id": 1039,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "A Mata Atlântica ao norte do rio São Francisco, no Centro de Endemismo Pernambuco, foi muito fragmentada principalmente por:",
+          "options": [
+            "Exploração de petróleo em alto-mar e instalação de plataformas",
+            "Criação de grandes hidrovias e canais de navegação no interior",
+            "Plantações de cacau em encostas úmidas, que substituíram a floresta",
+            "Séculos de cultivo de cana-de-açúcar e urbanização"
+          ],
+          "answer": 3,
+          "explanation": "A cana-de-açúcar e a urbanização reduziram muito a floresta litorânea nordestina, restando fragmentos pequenos."
+        },
+        {
+          "id": 1040,
+          "theme": "natureza",
+          "region": "nordeste",
+          "difficulty": 3,
+          "question": "Manguezais e restingas protegem o litoral contra ressacas porque:",
+          "options": [
+            "Suas raízes e vegetação fixam sedimentos e dissipam a energia das ondas e das marés",
+            "Evaporam toda a água do mar que chega à costa e impedem a formação de ondas",
+            "Impedem a formação de marés e mantêm o nível do mar sempre estável",
+            "Substituem os recifes de coral, que deixam de existir perto da costa"
+          ],
+          "answer": 0,
+          "explanation": "A vegetação costeira estabiliza o solo e amortece o impacto de ondas e marés altas."
+        },
+        {
+          "id": 1041,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Os chamados 'rios voadores' ajudam a explicar a influência da Amazônia sobre as chuvas em outras regiões porque:",
+          "options": [
+            "São rios subterrâneos que cruzam o país e levam água do Norte ao Sul",
+            "Transportam vapor de água produzido pela floresta para o Centro-Sul do país",
+            "Formam-se apenas sobre desertos e áreas com muito pouca vegetação",
+            "Carregam água salgada do Atlântico para o interior da Amazônia"
+          ],
+          "answer": 1,
+          "explanation": "A evapotranspiração da floresta e os ventos levam umidade a regiões como o Centro-Oeste e o Sudeste."
+        },
+        {
+          "id": 1042,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Em florestas amazônicas úmidas, o fogo é especialmente prejudicial porque:",
+          "options": [
+            "As árvores não são adaptadas ao fogo e tendem a morrer",
+            "O fogo aumenta a umidade do solo e favorece o crescimento da mata",
+            "A floresta evoluiu com queimadas anuais e depende delas para se renovar",
+            "As árvores têm casca muito grossa, que as protege de qualquer fogo"
+          ],
+          "answer": 0,
+          "explanation": "Ao contrário do Cerrado, a Amazônia evoluiu sem fogo frequente, e o fogo mata muitas árvores."
+        },
+        {
+          "id": 1043,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Pesquisadores falam em 'ponto de não retorno' da Amazônia porque o desmatamento e a mudança climática podem:",
+          "options": [
+            "Transformar partes da floresta em vegetação de savana, mais seca",
+            "Eliminar toda a vegetação nativa do território brasileiro de uma só vez",
+            "Transformar a floresta em manguezal em toda a faixa litorânea",
+            "Aumentar a umidade e a densidade da mata em toda a bacia amazônica"
+          ],
+          "answer": 0,
+          "explanation": "Acima de certos limites, a perda de chuva e a degradação podem levar a um novo estado, com vegetação mais aberta."
+        },
+        {
+          "id": 1044,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "Nos rios amazônicos de água branca, o fenômeno das 'terras caídas' consiste em:",
+          "options": [
+            "Formação de grandes dunas de areia na foz dos rios amazônicos",
+            "Crescimento de ilhas flutuantes de vegetação que fecham os canais",
+            "Desabamento das margens por erosão, que reconfigura o leito do rio",
+            "Aumento rápido do nível dos rios durante a seca, com alagamento das margens"
+          ],
+          "answer": 2,
+          "explanation": "A erosão e a variação do nível da água fazem barrancos desabarem, mudando o traçado de ilhas e canais."
+        },
+        {
+          "id": 1045,
+          "theme": "natureza",
+          "region": "norte",
+          "difficulty": 3,
+          "question": "A seca histórica registrada na Amazônia em 2023 afetou comunidades ribeirinhas principalmente porque:",
+          "options": [
+            "Houve aumento da navegabilidade em todas as bacias, o que facilitou o abastecimento das aldeias",
+            "As chuvas dobraram em áreas de várzea e alagaram as comunidades ribeirinhas",
+            "Rios e igarapés baixaram muito, o que dificultou a navegação e o acesso a serviços",
+            "O degelo dos Andes inundou os rios e destruiu as plantações das margens"
+          ],
+          "answer": 2,
+          "explanation": "Com os rios muito baixos, barcos encalharam e comunidades ficaram isoladas, sem acesso a serviços e alimentos."
+        },
+        {
+          "id": 1046,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "A conservação da Mata Atlântica em serras próximas a metrópoles, como na Cantareira (SP), é importante porque:",
+          "options": [
+            "As árvores reduzem o consumo de água da população e das indústrias locais",
+            "Florestas só servem para o turismo e para a produção de madeira",
+            "As florestas protegem nascentes e regulam a qualidade e a vazão da água dos mananciais",
+            "A mata impede a infiltração da água no solo e seca as nascentes"
+          ],
+          "answer": 2,
+          "explanation": "A cobertura florestal ajuda a infiltrar água, reduz o assoreamento e sustenta mananciais."
+        },
+        {
+          "id": 1047,
+          "theme": "natureza",
+          "region": "sudeste",
+          "difficulty": 3,
+          "question": "O rompimento da barragem de rejeitos em Mariana (MG), em 2015, mostrou que a mineração pode afetar:",
+          "options": [
+            "Apenas o local da barragem, sem efeito sobre rios ou áreas habitadas",
+            "A salinidade do oceano em todo o planeta, por causa da lama",
+            "Rios e áreas costeiras muito distantes da mina, ao longo de toda a bacia",
+            "Somente áreas de floresta amazônica, que ficam longe das minas"
+          ],
+          "answer": 2,
+          "explanation": "A lama de rejeitos percorreu o Rio Doce até a foz, no Espírito Santo, afetando ecossistemas e pessoas."
+        },
+        {
+          "id": 1048,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "A araucária, símbolo do Sul, é considerada ameaçada porque:",
+          "options": [
+            "É cortada em larga escala apenas para virar barragens e linhas de transmissão",
+            "Só cresce em áreas desérticas e foi afetada pela expansão do clima seco no Sul",
+            "Não se reproduz por sementes e depende só de mudas de viveiros",
+            "Teve grande parte das florestas derrubada pela madeira e pelo uso do solo"
+          ],
+          "answer": 3,
+          "explanation": "A exploração madeireira e a conversão de terras reduziram muito as florestas com araucária."
+        },
+        {
+          "id": 1049,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Em anos de El Niño, a região Sul do Brasil costuma registrar:",
+          "options": [
+            "Chuvas acima da média, com risco de enchentes",
+            "Secas severas durante todo o inverno e redução da vazão dos rios",
+            "Temperaturas sempre mais baixas que o normal em todas as estações",
+            "Redução total da nebulosidade, com céu limpo na maior parte do ano"
+          ],
+          "answer": 0,
+          "explanation": "O El Niño altera a circulação atmosférica e tende a aumentar as chuvas no Sul do Brasil."
+        },
+        {
+          "id": 1050,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "No Sul do Brasil, tornados e chuvas de granizo estão associados principalmente a:",
+          "options": [
+            "Atividade vulcânica recente em áreas do planalto e da serra, que lançam cinzas ao ar",
+            "Terremotos frequentes nas serras do Sul, que desestabilizam a atmosfera",
+            "Ausência de nuvens em dias muito quentes, com ar seco e parado",
+            "Instabilidade forte, causada pelo encontro de massas de ar muito diferentes"
+          ],
+          "answer": 3,
+          "explanation": "O ar quente e úmido encontra ar frio e forma tempestades severas com ventos e granizo."
+        },
+        {
+          "id": 1051,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "O cultivo de arroz irrigado em planícies do Sul exige equilíbrio com banhados e áreas úmidas porque:",
+          "options": [
+            "O arroz só cresce em solo seco, longe de qualquer área alagada",
+            "As áreas úmidas regulam a água e abrigam fauna; a drenagem excessiva as ameaça",
+            "As aves migratórias impedem a colheita e devem ser afastadas das lavouras",
+            "Os banhados aumentam o gasto de água dos arrozais e por isso devem ser todos drenados"
+          ],
+          "answer": 1,
+          "explanation": "Retirada de água e drenagem podem reduzir banhados, que sustentam aves, peixes e recarga hídrica."
+        },
+        {
+          "id": 1052,
+          "theme": "natureza",
+          "region": "sul",
+          "difficulty": 3,
+          "question": "Cânions como Itaimbezinho se explicam, em grande parte, por:",
+          "options": [
+            "Terremotos periódicos ligados aos Andes e à Cordilheira",
+            "Erosão de rios e do clima em derrames de basalto do planalto",
+            "Lava de vulcões em atividade recente no planalto do Sul do país",
+            "Congelamento de geleiras no Pleistoceno, que escavaram os vales"
+          ],
+          "answer": 1,
+          "explanation": "O planalto sulino é formado por basalto de antigos derrames vulcânicos, que a erosão fragmentou em vales profundos."
+        }
+      ]
     }
-  ]
-}
