@@ -375,3 +375,49 @@ Update alpha #19: ícones de eixo nas cartas/tags/setup, setas da região em pix
 - Docs sincronizados: catálogo X9/X10 com hashes, guia de navegação e PROGRESS.md.
 
 Status: Implementado, dia 17-12-2026; run_ui_structure.py (440 OK) verde; checkpoint cp-66-alpha19-icones-eixos-setas-dourado-20261217.zip. Validação visual no navegador pendente pelo usuário.
+
+Update alpha #20: Atualização "Consistência" — painéis, pixel art e números + ajustes de aprovação do usuário.
+
+- Tela de resultados: na campanha a revisão volta com painel interno vermelho (X14) na pergunta errada; AJUSTE pedido pelo usuário — sem explicação das respostas na campanha (demais modos mantêm). AJUSTE 2 — na campanha a linha "Resposta certa" some por completo: fica apenas a resposta do jogador (verde/vermelho do painel indica acerto/erro); demais modos mantêm o gabarito. Números de todas as telas passam à fonte textual padrão em pixel art (Pixeloid Sans): `.bq5-num` e pontos do feedback.
+- Jogar sozinho: botões −/+ com arte própria (X13); AJUSTE — sem moldura (a border-image do painel interno verde foi removida a pedido) e caixa reduzida ligeiramente (44px → 36px). Ícones dos eixos centralizados nos chips. AJUSTE — a tela aplica painel verde (.painel nas seções) + painéis internos (.painel-interno no stepper e em cada regra), com a paleta --bq5-painel-* para contraste.
+- Interface das partidas (todos os modos): o "círculo azul" (pílula com borda azuada) some das etiquetas de eixo, dificuldade e região; AJUSTE — o texto de dificuldade/região fica na MESMA altura do texto do eixo (etiquetas alinhadas pela base). Os cinco eixos ganham arte 32×32 (X11); a capivara antiga (miúdos 16×16 no canvas 32×32) usa `transform: scale(2)` para igualar o tamanho dos demais ícones.
+- Tela de perfil: cartão-herói com painel interno verde (.painel-interno, sem translucidez); AJUSTE 2 — o herói passa ao painel verde cheio (.painel) e personagem/mascote trocam as molduras de CSS (borda + fundo sombreado) pelo painel interno verde (.painel-interno no HTML; regras-base limpas). Pop-ups "Personagem e mascote" e "Editar apelido" com a mesma moldura do diálogo de confirmação de saída da partida.
+- Tela de menu: ícones dos modos em pixel art (X12) — AJUSTE: no tamanho original 1:1 (o `contain` remostava a pixel art e deixava pixels irregulares); AJUSTE 2: voltam para a ESQUERDA do texto, e espadas/livrinho são ampliados em fator inteiro ×2 para acompanhar o mapa (espadas 32→64×64; livrinho 38×32→76×64) — escalas inteiras mantêm os pixels nítidos. Botões +30% mais compridos em telas grandes (max-width 24rem → 31,2rem); "Opções" em telas pequenas mostra só a engrenagem (aria-label mantido).
+- Arte: capivara antiga = eixo Animais; nova capivara de mascote e onça-pintada aprimorada (X15); Banco de questões ampliado para 1053.
+- Testes: run_ui_structure.py 440 OK / 0 falhas; regressão completa TUDO VERDE (8/8 runners). Docs sincronizados (catálogo X9–X15 + hashes, PATCHNOTES, PROGRESS).
+
+Status: Implementado, dia 19-12-2026; checkpoint cp-68-alpha20-consistencia-ajustes-20261219.zip. Validação visual no navegador pendente pelo usuário.
+
+Update alpha #21: Desafio diário, painéis por eixo e barra de acertos.
+
+- Novo modo "Desafio diário": botão ao lado de Jogar sozinho; tela do dia informa o tema fixo (ciclo de 30 dias, cada um dos 15 temas em k e k+15) e as tentativas. São 5 perguntas de dificuldades normal/difícil sorteadas com semente fixa por dia — rejogável nas até 3 tentativas; sair no meio conta como tentativa; ao esgotar as 3, os resultados mostram resumo das três + detalhe da última.
+- Painel dinâmico na tela de partida: a moldura externa e interna mudam conforme o eixo (tema) da questão atual — cultura/economia/animais/cidades com arte própria; natureza reutiliza o verde. Troca com corte seco, sem transição.
+- Barra de acertos em pixel art real: os pips do progresso usam sprites de uma folha única (cinza/verde/vermelho), sem cor CSS improvisada.
+- Estatísticas por eixo infinitas no perfil (o histórico visível segue com 60 partidas): melhor/pior agora por aproveitamento %, só com ≥5 questões e nunca o mesmo eixo nos dois cartões. O diário entra apenas como registro, fora da carreira e das estatísticas de eixo.
+
+Status: Implementado, dia 23-12-2026; run_daily.py 19/19 + regressão completa TUDO VERDE (9/9 runners). Checkpoint cp-71-alpha21-final-20261223.zip. Validação visual no navegador pendente pelo usuário.
+
+Update alpha #21 — hotfix (2ª leva, dia 24-12-2026).
+
+- "Desafie-me" corrigido: a URL dos dados diários gerava `daily.jsdata/...` (404) e o início tentava montar o quiz antes do fetch terminar; agora aguarda os dados e mostra o erro real no cartão. A tela do Desafio diário ganhou botão vermelho "Voltar".
+- Menu: Jogar sozinho e Desafio diário ficam sempre lado a lado, dividindo o espaço do botão solo (em telas pequenas só some a frase de apoio).
+- Painéis por eixo agora valem em todas as telas de partida — solo/diário, duelo clássico, modo alternativo e chefe da campanha — não só no play.
+
+Status: Implementado, dia 24-12-2026; run_daily.py 29/29 + estrutural 449 OK / 0 falhas. Checkpoint cp-73-alpha21-hotfix2-20261224.zip.
+
+
+Update alpha #22.1: pequeno patch de correções (a pedido do usuário).
+- Sombras de 1 pixel padronizadas em todas as letras da interface.
+- Perfil: letras sem destaque em branco; imagem estática (sem idle — a animação fica para batalha e menu).
+- Criar partida: campo de apelido removido (o apelido que vale é o do perfil); painel verde na tela inteira; "Conectar" (criar sala) dourado; "Entrar" (entrar sala) verde.
+- Botões de seleção de modo do menu com título dourado.
+- Personagens: no cartão do menu aparecem só cabeça e torso (recorte ampliado em telas grandes); animações com FPS levemente maior (idle 6, dano 10).
+- Campanha — resultados: campo "Resposta certa" removido (desde a Alpha #20; reforçado com cache-bust ?v=alpha22.1 em todos os assets locais).
+- Campanha — mapa: botão verde "dificuldade" ao lado direito de "Sair da campanha"; na região em foco, paradas com painel verde e verde interno e ícones dos eixos.
+
+Update alpha #22.2 — 2026-12-24
+Hotfix pós-teste da Alpha 22.1 (a pedido do usuário).
+- Perfil: personagem aparece na arte estática inteira (Explorador/Exploradora.png), centralizado — o recorte antigo cortava os pés e desalinhava; mascote do perfil também estático.
+- Menu: avatar do cartão de jogador agora é estático (recorte cabeça+torso mantido). Batalha e menu personalizar seguem animados, com FPS maior: idle 10, dano 12.
+- Criar partida: "Criar sala" usa a arte dourada e "Entrar em uma sala" a verde (.bq5-btn--gold/.bq5-btn--green) — sem fundo/borda de CSS puro.
+- Cache-bust ?v=alpha22.2 nos assets locais. Regressão completa verde (9/9). Checkpoint cp-78-alpha22.2-hotfix-20261224.zip.

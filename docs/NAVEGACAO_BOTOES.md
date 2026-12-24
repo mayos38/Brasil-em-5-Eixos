@@ -10,8 +10,12 @@ Criado na Alpha #8, junto com a remoção da faixa global do topo. Este guia diz
 | Região anterior / próxima | foco de uma região da campanha | `#campaign-region-prev` / `#campaign-region-next` · `.bq5-btn.bq5-btn--ghost.bq5-cmap__arrow` | `campaign-region-prev` / `campaign-region-next` | Pixel art `seta-amarela.png` (X10); "próxima região" espelhada (`scaleX(-1)`) — alpha #19 |
 | Voltar ao mapa do Brasil | barra pequena no topo da campanha | `#campaign-back-map` · `.bq5-btn--ghost.bq5-btn--sm` | `campaign-map-back` | Texto com `‹` |
 | Sair da campanha | idem | `#campaign-back-menu` | `campaign-back` | Texto |
+| Opções da campanha (Alpha #22) | topo do mapa da campanha (`#screen-campaign-map`) | `#campaign-options-btn` · ghost/sm, glifo ⚙; pop-up `#campaign-options-popup` | `campaign-options-open` / `campaign-options-close` | Abre o pop-up com a dificuldade (`#campaign-tiers`); substitui os seletores e botões do antigo hub (removidos na Alpha #22) |
 | Avançar na partida | partida (solo, parada, duelo) | `#play-next` · `.bq5-btn--primary.bq5-btn--lg` | `next` | Texto "Confirmar" / "Próxima" |
-| Outros "avançar" | chefe e resultados | `boss-confirm`, `boss-finish`, `boss-retry`, `replay`, `to-menu`… | vários | Botões `.bq5-btn` comuns |
+| Outros "avançar" |
+| Desafio diário (menu) | menu principal | `.bq5-menu__item` ao lado de Jogar sozinho | `go-daily` | Texto "Desafio diário"; ícone reservado vazio até a arte chegar |
+| Desafie-me | tela do desafio diário (`#screen-daily`) | `#daily-start` · `.bq5-btn--gold.bq5-btn--lg` | `daily-start` | Inicia uma tentativa (desabilitado ao esgotar as 3) |
+| Voltar (Desafio diário) | tela do desafio diário (`#screen-daily`) | header · `.bq5-btn--red.bq5-btn--sm` | `daily-back` | Volta ao menu principal |
 
 Não existe seta "avançar" global: avançar é sempre uma ação da tela (botão com texto).
 
@@ -47,9 +51,9 @@ Os 12 botões de voltar (`[data-action="back"]`, `profile-back`, `profile-histor
 
 Molduras aplicadas com `border: 6px solid transparent` + `border-image: url(...) 6 fill / 6px stretch` (slice 6 = detalhe dos cantos da arte, 48×48):
 
-- **Verde** (`botao-verde-{normal,hover,pressionado,disabled}.png`): `.bq5-menu__item` (menu principal), `.bq5-mpmode` (submodos MP), `#campaign-tiers .bq5-choice` (dificuldade da campanha). Tinta: `--bq5-btn-green-ink: #FFF1D8` (creme).
-- **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` (inclui "Recomeçar jornada" do hub da campanha, alpha #17.1) e `#campaign-back-menu` (Sair da campanha). Tinta: `--bq5-btn-red-ink` (branco).
-- **Dourado** (`botao-dourado-{normal,hover,pressionado}.png`, alpha #17): `.bq5-btn--gold` — botão "Perfil" do menu inicial e botão "Conquistas" do herói do perfil; na alpha #17.1 também `#campaign-continue-btn` (Iniciar/Continuar jornada) e `#play-next` (Confirmar da partida). Tinta escura `--bq5-btn-yellow-ink`; a arte não tem estado disabled — nos botões que podem começar desabilitados (`#play-next`) o disabled usa a arte pressionada com opacity 0,6 (provisório).
+- **Verde** (`botao-verde-{normal,hover,pressionado,disabled}.png`): `.bq5-menu__item` (menu principal), `.bq5-mpmode` (submodos MP), `#campaign-tiers .bq5-choice` (dificuldade da campanha — desde a Alpha #22 dentro do pop-up de opções `#campaign-options-popup`). Tinta: `--bq5-btn-green-ink: #FFF1D8` (creme).
+- **Vermelho** (`botao-vermelho-*.png`): `.bq5-btn--danger`, `.bq5-btn--red` e `#campaign-back-menu` (Sair da campanha). O "Recomeçar jornada" do antigo hub (alpha #17.1) foi removido de vez na Alpha #22. Tinta: `--bq5-btn-red-ink` (branco).
+- **Dourado** (`botao-dourado-{normal,hover,pressionado}.png`, alpha #17): `.bq5-btn--gold` — botão "Perfil" do menu inicial e botão "Conquistas" do herói do perfil; na alpha #17.1 também `#play-next` (Confirmar da partida); o `#campaign-continue-btn` saiu de vez na Alpha #22, que acrescenta `#welcome-confirm` ("Confirmar e jogar" do pop-up de primeira entrada). Tinta escura `--bq5-btn-yellow-ink`; a arte não tem estado disabled — nos botões que podem começar desabilitados (`#play-next`) o disabled usa a arte pressionada com opacity 0,6 (provisório).
 - Alpha #19 (2026-12-17): `#alt-end-rematch` (Revanche do modo alternativo) trocou o `.bq5-btn--yellow` (CSS puro) pela arte dourada — nenhum botão dourado em CSS puro resta; a asserção correspondente em `tests/e2e_alt.js` foi atualizada.
 - Estados trocam apenas o `border-image-source`; hover dentro de `@media (hover: hover)`; `:active`/`:disabled` com arte própria. Cartas/tags de tema ganharam ícones (Alpha #19, X9 no catálogo) e as setas ‹ › de região viraram pixel art `seta-amarela.png` (Alpha #19, X10); o 9-slice segue exclusivo dos botões de moldura.
 - Contraste medido: vermelho ≥ 4,97:1 em todos os estados; dourado ≥ 7,40:1 (tinta `#1B1500` sobre os miolos #EBB946/#EDBF55/#CA9F3C); verde com tinta creme `#FFF1D8` ≈ 3,47:1 sobre o miolo da arte normal (`#6E8B3D`) — abaixo de 4,5:1 para texto pequeno; se quiser AA, escurecer o miolo do PNG ou voltar a tinta escura.
@@ -61,3 +65,7 @@ Molduras aplicadas com `border: 6px solid transparent` + `border-image: url(...)
 - Foco visível por teclado preservado; `hidden` continua escondendo (a regra global `[hidden] { display: none !important; }` vale).
 - Não depender de nome de tela no CSS; use classes e variáveis.
 - Rodar `tests/run_ui_structure.py` (classes novas precisam existir no HTML ou estar documentadas) e conferir telas estreitas.
+
+## Alpha #21 — Desafio diário
+
+O botão do menu (`go-daily`) abre a tela `#screen-daily`, que mostra o tema do dia e as tentativas restantes; `daily-start` ("Desafie-me") inicia a partida. O header da tela tem um botão vermelho "Voltar" (`daily-back`). Jogar sozinho e Desafio diário ficam **sempre lado a lado**, dividindo o espaço do botão solo — em telas ≤26rem, os itens compactáveis perdem só a frase de apoio (e o ícone encolhe), nunca empilham.

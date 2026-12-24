@@ -94,8 +94,16 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 | X6 | Folha de sprites de dano e dano crítico (grade 4×4 de quadros de 32 px) | `brasil-quiz/assets/art/ui/fx-dano.png`, `fx-dano-critico.png` | PNG RGBA 128×128 | Autoria própria | Não exigida | Ver notas do X6 |
 | X7 | Molduras de painel verdes para a tela de Perfil (painel externo + linha interna) | `brasil-quiz/assets/art/ui/painel-verde.png`, `brasil-quiz/assets/art/ui/painel-interno-verde.png` | PNG RGBA 48×48 / 16×16 | Autoria própria | Não exigida | Ver notas do X7 |
 | X8 | Molduras de botão douradas — atalhos "Perfil" e "Conquistas" (3 estados) | `brasil-quiz/assets/art/ui/botao-dourado-{normal,hover,pressionado}.png` | PNG RGBA 48×48 | Autoria própria | Não exigida | Ver notas do X8 |
-| X9 | Ícones de eixo — Cidades, Natureza e Cultura (cartas/tags/chips de setup) | `brasil-quiz/assets/art/ui/cidades.png`, `natureza.png`, `cultura.png` | PNG RGBA 32×32 | Fornecida pelo usuário (Alpha #19) | Não exigida | Ver notas do X9 |
+| X9 | Ícones de eixo — Cidades, Natureza e Cultura (cartas/tags/chips de setup) | `brasil-quiz/assets/art/icons/cidades.png`, `natureza.png`, `cultura.png` | PNG RGBA 32×32 | Fornecida pelo usuário (Alpha #19) | Não exigida | Ver notas do X9 |
 | X10 | Seta amarela — navegação entre regiões em foco (campanha) | `brasil-quiz/assets/art/ui/seta-amarela.png` | PNG RGBA 32×32 | Fornecida pelo usuário (Alpha #19) | Não exigida | Ver notas do X10 |
+| X11 | Ícones de eixo — Economia e Animais (capivara antiga; tags/cartas/chips, Alpha #20) | `brasil-quiz/assets/art/icons/economia.png`, `capivara-icone.png` | PNG RGBA 32×32 | Fornecidos pelo usuário (Alpha #20) | Não exigida | Ver notas do X11 |
+| X12 | Ícones dos modos no menu — Campanha (mapa), Jogar sozinho e Multiplayer 1x1 (espadas) | `brasil-quiz/assets/art/icons/brasil-pixel-menu.png`, `solo.png`, `multiplayer.png` | PNG RGBA 64×62 / 38×32 / 32×32 | Fornecidos pelo usuário (Alpha #20) | Não exigida | Ver notas do X12 |
+| X13 | Botões do stepper "−"/"+" (número de perguntas no solo) — normal/pressionado | `brasil-quiz/assets/art/ui/botao-menos{,-pressionado}.png`, `botao-mais{,-pressionado}.png` | PNG RGBA 32×32 | Fornecidos pelo usuário (Alpha #20) | Não exigida | Ver notas do X13 |
+| X14 | Painel interno vermelho — marca a pergunta errada na revisão da campanha | `brasil-quiz/assets/art/ui/painel-interno-vermelho.png` | PNG RGBA 16×16 | Fornecido pelo usuário (Alpha #20) | Não exigida | Ver notas do X14 |
+| X15 | Mascotes
+| X16 | Molduras de painel por eixo — Cultura, Economia, Animais e Cidades (externa 48×48 + interna 16×16), usadas na tela de partida (Alpha #21) | `brasil-quiz/assets/art/ui/painel-{cultura,economia,animais,cidades}.png` e `painel-interno-{...}.png` | PNG RGBA 48×48 / 16×16 | Fornecidos pelo usuário (Alpha #21) | Não exigida | Ver notas do X16 |
+| X17 | Barra de acertos — folha de sprites dos pips da barra de progresso (cinza/verde/vermelho, caixa-fonte 38×5 px com contorno) | `brasil-quiz/assets/art/ui/barra de acertos.png` | PNG RGBA 128×128 | Fornecida pelo usuário (Alpha #21) | Não exigida | Ver notas do X17 | — arara, capivara (nova arte da Alpha #20) e onça-pintada (aprimorada) | `brasil-quiz/assets/art/mascots/arara.png`, `capivara.png`, `onca-pintada.png` | PNG RGBA 100×100 / 64×64 / 64×64 | Fornecidos pelo usuário (Alpha #20) | Não exigida | Ver notas do X15 |
+| X18 | Personagens — Explorador/Exploradora + folhas de animação (idle/dano sofrido) e idles dos mascotes (Alpha #22) | `brasil-quiz/assets/art/characters/*.png`, `assets/art/mascots/*-idle.png` | PNG RGBA 64×64–300×300 (folhas de sprites) | Fornecidos pelo usuário (Alpha #22) | Não exigida | Ver notas do X18 |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
@@ -152,3 +160,48 @@ Notas do X9 (Alpha #19, ícones de eixo — 2026-12-17):
 Notas do X10 (Alpha #19, seta amarela — 2026-12-17):
 - `seta-amarela.png`: SHA-256 `4fa69ad7f6119943d9150e143dc154b8841a989e6ace29fa03cc23a1466beed6` — pixel art 32×32 de seta apontando para a esquerda; recebida como "seta amarela.png" e renomeada para kebab-case em 2026-12-17 (regra de nomenclatura do catálogo).
 - Em uso na Alpha #19: `#campaign-region-prev`/`#campaign-region-next` (região em foco da campanha) substituem os glifos ‹ ›; "próxima região" espelha com `scaleX(-1)`; hover clareia via `filter` (a arte não tem estados próprios).
+- Alpha #20: os ícones de eixo X9 foram movidos de `assets/art/ui/` para `assets/art/icons/` (referências do `css/style.css` atualizadas; hashes inalterados).
+
+Notas do X11 (Alpha #20, ícones Economia/Animais — 2026-12-19):
+- `economia.png`: SHA-256 `745583051cc3c136f77859d0205e603b0d45fb04dcbb6fe706c5f6c325f0b05d`
+- `capivara-icone.png`: SHA-256 `4cfefb60033dbcabf23ef9f562983b91985e431a0179bc357090a1d335f172b1` — a capivara antiga passa a representar o eixo Animais; miúdos de 16×16 dentro do canvas 32×32, exibida com `transform: scale(2)` no CSS para igualar visualmente os demais ícones (layout da caixa permanece 32×32).
+- Em uso na Alpha #20: tags de tema (`#play-tag-theme`, `#mp-tag-theme`), cartas do chefe e do modo alternativo, chips de eixo do setup — substituindo o ponto colorido.
+
+Notas do X12 (Alpha #20, ícones dos modos no menu — 2026-12-19):
+- `brasil-pixel-menu.png`: SHA-256 `18a6190886524ceaa515c306863503fb20942d6eca7a45a4e74729fec7c44922` (mapa do botão Campanha)
+- `solo.png`: SHA-256 `301d24d242e02b3a01ad9cb32dccd53546cecc0fe116bf947dc4a19305d72c20` (botão Jogar sozinho)
+- `multiplayer.png`: SHA-256 `52163e55ad829e843be4ed1cf1e75ac27af9c421cc6b5c172883c948b121a4ac` (espadas do botão Multiplayer 1x1)
+- Em uso na Alpha #20: exibidos à DIREITA do texto (`order: 2`) e no tamanho ORIGINAL 1:1 — o `background-size: contain` antigo remostava a pixel art em escala não inteira, gerando pixels irregulares.
+
+Notas do X13 (Alpha #20, botões −/+ do stepper — 2026-12-19):
+- `botao-menos.png`: SHA-256 `eb2e3558aec98d588be728e20b426de83ed731afefbf8fbf8872166b8a0266a9` · `botao-menos-pressionado.png`: SHA-256 `31967cbd0358bfffb5db5df0c86a2d09f9ec205464b8cd95956dc1ba3b419d1f`
+- `botao-mais.png`: SHA-256 `63e9b705a516323e8ca7a10f08b47c902ffcde92a4c8485903c32bc48ec2af15` · `botao-mais-pressionado.png`: SHA-256 `6c784d2f67535809e16b47b6ae5c4141d7a3c059d5dd2228c7fbf62ccfb4d17a`
+- Em uso na Alpha #20 (ajuste): SEM moldura (decisão do usuário — a tentativa com border-image do painel interno verde foi removida); caixa de 36px, arte 32×32; disabled = arte pressionada + opacidade 0,6 (precedente #17.1).
+
+Notas do X14 (Alpha #20, painel interno vermelho — 2026-12-19):
+- `painel-interno-vermelho.png`: SHA-256 `6849322503e95d92d22a47f36913956df0271190a35ad24c8507b8e32bfa2f66` — mesma moldura do X7 interno (slice 3 fill / borda 6px), miolo vermelho.
+- Em uso na Alpha #20: `results.js` troca `.painel-interno` por `.painel-interno-vermelho` na pergunta errada da revisão da campanha; ajuste posterior remove a explicação das respostas nesse modo (a cor do painel já indica acerto/erro).
+
+Notas do X15 (Alpha #20, mascotes — 2026-12-19):
+- `capivara.png`: SHA-256 `8b341538ef39057ad5307ca3e49fedc2ce41f9fa42140f5e684a96c35aed53d4` — nova arte de capivara para mascotes (64×64); em `art-catalog.js` mantém o id interno `capivara-cartografica` (persistência) apontando para este arquivo.
+- `onca-pintada.png`: SHA-256 `9d30cd39fa81c5f782817bd4a104ac84e6092ae03ea6080fc8d160e284440eb5` — arte aprimorada (reexportada pelo usuário, 64×64).
+- `arara.png`: SHA-256 `21c4d83c1c54d9803d03d2345b52f10fbf058d801413dad888466800ecb2cc8a` (100×100).
+
+Notas do X16 (Alpha #21, painéis por eixo — 2026-12-23):
+- `painel-cultura.png`: SHA-256 `251d2de4bafcc924e7ae9822a8efd99377e3643c252cfbe2674f7bc98518ed22` (48×48).
+- `painel-economia.png`: SHA-256 `ebf1ea4563785d6edcf1b9f50d470bcc81b235671bf5f65391ab16ec6e828cfa` (48×48).
+- `painel-animais.png`: SHA-256 `cb66a848227cd85674ab1df42d9f8df6f8290d607fe8ff0fd17cee0e6b37ab0c` (48×48).
+- `painel-cidades.png`: SHA-256 `1ab532ce9b047e3b5d7c41b23a17080c2f6b5b718008912b26c7581d33a40d29` (48×48).
+- Internos 16×16: cultura `c541e1342d5148cef8cd4f8c76b604394624cb08d418a47af957a2d33ec5f4a2`; economia `1f3e430d74892290cda4d41424a4c38225f1c112dc7638808c8decc40b9cf172`; animais `4e2b18f47d03932c4c11a5743a56f1db00c4ededf82306d380de56d53d6b9eb9`; cidades `ba84a9d041bfbfa5191714b89c0ecd7516db0fd43052c54046c4672a6c1c05ef`.
+- Em uso na Alpha #21: `#screen-play[data-eixo]` troca `.bq5-question` (slice 6 fill / borda 12px) e `.bq5-options` (slice 3 fill / borda 6px) pela arte do eixo da questão atual, com corte seco. NATUREZA reutiliza o verde do X7 (decisão do usuário).
+
+Notas do X17 (Alpha #21, barra de acertos — 2026-12-23):
+- `barra de acertos.png`: SHA-256 `f842c5a476a52422badb897e3fedff90b9962000b11fd0f21593c68080dec5e7` (128×128).
+- Três pílulas com contorno: cinza em `(13, 29)`, verde em `(77, 29)` e vermelho em `(13, 93)`; caixa-fonte de cada uma é 38×5 px. Os `.bq5-progress-pip` usam `background-position` sobre o sprite (escala ×2 por padrão, ×1 em telas ≤26rem), sem cor CS
+
+Notas do X18 (Alpha #22, personagens e animações — 2026-12-24):
+- Personagens: `Explorador.png`: SHA-256 `93a1335249f93f4e62da30154817ebfa0283ed982deee0061adffcb785683cdf` (64×64) · `Exploradora.png`: SHA-256 `9f4385618893c092b2b9fdd6485041a8702575596a431d1f107ed74e7b8cc9d9` (64×64).
+- Folhas de idle: `Explorador-idle.png`: SHA-256 `2edff6523e31e0ae2045fc59d78982cc0f01ae83b4b3ac5c68044ddb1c9ba83c` e `Exploradora-idle.png`: SHA-256 `efe323804841387457479c5670f77d60b4a466ccae14f96c2adc5dca9ff0e8f9` (192×192 — grade 3×3 de células 64 px, última célula vazia; 8 quadros @ 4 fps).
+- Folhas de dano sofrido: `Explorador-dano-sofrido.png`: SHA-256 `04324299653aec3bec1d66c715f2e8b2af7db2e3dbb0f11c781f5da02bf1a9e1` e `Exploradora-dano-sofrido.png`: SHA-256 `9df6c88cd99464743bb6cafb073ab3b4dc7f4e6b4a0f4565b9b484245403a707` (128×128 — grade 2×2 de células 64 px, `[pose, flash]` repetido = piscar duplo; 4 quadros @ 8 fps).
+- Idles dos mascotes: `capivara-idle.png`: SHA-256 `a4a82e1d05ca39c44bb2d0249e9c283a6e8af6589f74df50e39fe1fbf280e680` e `onca-idle.png`: SHA-256 `2572b30e661394450a588680c425f60307c8c87551ca666428c0a3f5fd505227` (128×192 — grade 2 colunas × 3 linhas de células 64 px, @ 4 fps); `arara-idle.png`: SHA-256 `253ef5c3aac84a73f14fd0c477eabe842ea41d25340f0a87450fdf694ba34a8d` (300×300 — grade 3×3 de células 100 px, 7 úteis, @ 4 fps).
+- Cadastro em `js/art-catalog.js` (revisão 5): campo `animations` (`idle`/`dano`) por personagem e mascote; reprodução via folha de sprites no `art.js`. O SVG antigo `characters/explorador.svg` fica só como histórico. Cache-bust obrigatório ao trocar estas artes.S improvisada.
