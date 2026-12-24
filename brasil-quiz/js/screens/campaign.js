@@ -40,8 +40,11 @@
     if (!store || typeof store.getJSON !== 'function') return DEFAULT_TIER;
     var data = null;
     try { data = store.getJSON(PREF_KEY, null); } catch (error) { data = null; }
-    if (data && typeof data.tier === 'string' && cfg().tiersOrder &&
-        cfg().tiersOrder.indexOf(data.tier) !== -1) return data.tier;
+    // Alpha #22.3: tiersOrder vive no DOMÍNIO (BQ5.campaign), não em BQ5.config.
+    // Ler cfg().tiersOrder deixava a preferência invisível (bug do seletor).
+    var order = C() ? C().tiersOrder() : null;
+    if (data && typeof data.tier === 'string' && order &&
+        order.indexOf(data.tier) !== -1) return data.tier;
     return DEFAULT_TIER;
   }
 
@@ -104,7 +107,10 @@
   function ensureTier() {
     var c = C();
     if (!c) return;
-    if (!cfg().tiersOrder || cfg().tiersOrder.indexOf(S.tier) === -1) S.tier = DEFAULT_TIER;
+    // Alpha #22.3: era cfg().tiersOrder (inexistente em BQ5.config) — resetava
+    // S.tier para o padrão a cada render, quebrando a troca de dificuldade.
+    var order = c.tiersOrder();
+    if (!order || order.indexOf(S.tier) === -1) S.tier = DEFAULT_TIER;
     if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
   }
 

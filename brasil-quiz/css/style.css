@@ -459,9 +459,9 @@ code {
 .bq5-progress-pip[data-state="current"] { background-position: -26px -58px; }
 .bq5-progress-pip[data-state="correct"] { background-position: -154px -58px; }
 .bq5-progress-pip[data-state="wrong"] { background-position: -26px -186px; }
-/* "current" não tem arte própria na folha: cinza + anel de foco (decisão
-   registrada no PATCHNOTES — vetável se chegar uma 4ª variante). */
-.bq5-progress-pip[data-state="current"] { box-shadow: 0 0 0 2px var(--bq5-primary); }
+/* Alpha #22.3: "current" não tem arte própria na folha — fica cinza idêntico a
+   pending, SEM anel dourado (o jogador já tem feedback visual suficiente; regra
+   de sem-marcador-de-seleção, PROGRESS.md nº 11). */
 @media (max-width: 26rem) {
   .bq5-progress-pip { width: 38px; height: 5px; background-size: 128px 128px; }
   .bq5-progress-pip[data-state="pending"],
@@ -2283,6 +2283,19 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 #campaign-tiers .bq5-choice:active:not(:disabled) {
   border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
 }
+/* Alpha #22.3 (regra 11 + opção 1 do usuário): a seleção é indicada pelo ESTADO
+   PRESSIONADO da própria arte — sem "✓" dourado nem borda extra. Aqui a família
+   é verde (botao-verde-pressionado.png como estado repousado do selecionado).
+   aria-checked continua no DOM para leitores de tela. O :not(:disabled) empata a
+   especificidade com a regra de hover logo acima e, vindo depois no arquivo,
+   mantém o pressionado mesmo com o mouse em cima. */
+#campaign-tiers .bq5-choice[aria-checked="true"]:not(:disabled) {
+  border-width: 6px;
+  border-color: transparent;
+  background: none;
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+#campaign-tiers .bq5-choice[aria-checked="true"] .bq5-choice__label::before { content: none; }
 .bq5-menu__item:disabled,
 .bq5-mpmode:disabled,
 .bq5-mpmode[aria-disabled='true'],
@@ -3002,7 +3015,17 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    Os botões de modo recebem a MESMA arte dos botões dourado/verde via classes
    .bq5-btn--gold/.bq5-btn--green no HTML (border-image PNG, hover/pressionado já
    inclusos). Aqui só neutralizamos o estado selecionado do .bq5-choice, que
-   reinjetava fundo/borda de CSS por cima da moldura. ---- */
+   reinjetava fundo/borda de CSS por cima da moldura.
+   Alpha #22.3 (regra 11 + opção 1): a seleção vira o ESTADO PRESSIONADO da arte
+   própria de cada cor — dourado usa botao-dourado-pressionado, verde usa
+   botao-verde-pressionado. O "✓" herdados da regra genérica some (content:none);
+   aria-checked continua no DOM para leitores de tela. ---- */
 #mp-role .bq5-choice[aria-checked="true"] { background: none; border-width: 6px; }
 #mp-role .bq5-choice__hint { color: inherit; opacity: 0.85; }
-#mp-role .bq5-choice[aria-checked="true"] .bq5-choice__label::before { color: inherit; }
+#mp-role .bq5-choice[aria-checked="true"] .bq5-choice__label::before { content: none; }
+#mp-role .bq5-choice.bq5-btn--gold[aria-checked="true"] {
+  border-image-source: url('../assets/art/ui/botao-dourado-pressionado.png');
+}
+#mp-role .bq5-choice.bq5-btn--green[aria-checked="true"] {
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
