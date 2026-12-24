@@ -18,6 +18,18 @@
   -webkit-user-drag: none;
 }
 .bq5-art__image--cover { object-fit: cover; }
+
+/* Alpha #22 — folha de sprites animada (idle/dano): um quadro por vez via
+   background-position; o zoom/centralização reusa as variáveis --bq5-sprite-*
+   (mesma matemática do .bq5-art__image--pixel em style.css). */
+.bq5-art__sheet {
+  display: block;
+  width: 100%; height: 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  user-select: none; -webkit-user-drag: none;
+  transform: translate(calc(var(--bq5-sprite-x) * 100%), calc(var(--bq5-sprite-y) * 100%)) scale(var(--bq5-sprite-s));
+}
 .bq5-player-card__avatar .bq5-art__image { border-radius: inherit; }
 .bq5-companion__art .bq5-art__image { width: 100%; height: 100%; }
 

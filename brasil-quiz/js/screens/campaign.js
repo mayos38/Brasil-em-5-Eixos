@@ -8,9 +8,12 @@
  * tudo isso é autoridade de js/campaign.js.
  *
  * Fluxos:
- *   - intent:campaign (menu) -> hub da jornada (#screen-campaign-hub).
+ *   - intent:campaign (menu) -> mapa direto (#screen-campaign-map). Alpha #22:
+ *     o hub da jornada (Iniciar/Continuar + Recomeçar) foi removido de vez.
  *   - results:campaign (botão Mapa) / chefe concluído -> mapa direto
  *     (#screen-campaign-map), com a região desbloqueada em foco.
+ *   - Dificuldade: menu de opções (⚙) dentro do mapa; a escolha persiste em
+ *     bq5_campaign_pref_v1 e nunca reseta o progresso das outras dificuldades.
  *   - Parada temática: engine.stage() -> play.show(); ao terminar, o
  *     resultado é registrado por campaign.recordStage() (a UI só repassa).
  *   - Chefe: campaign.startBoss() -> tela #screen-boss (cartas, pergunta,
@@ -27,8 +30,30 @@
   var unsubscribers = [];
   var OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
+  // Alpha #22 (P1): a primeira dificuldade NÃO é escolhida — padrão tier 2
+  // ('normal'). A troca vive no pop-up de opções e persiste entre sessões.
+  var PREF_KEY = 'bq5_campaign_pref_v1';
+  var DEFAULT_TIER = 'normal';
+
+  function readPrefTier() {
+    var store = BQ5.storage;
+    if (!store || typeof store.getJSON !== 'function') return DEFAULT_TIER;
+    var data = null;
+    try { data = store.getJSON(PREF_KEY, null); } catch (error) { data = null; }
+    if (data && typeof data.tier === 'string' && cfg().tiersOrder &&
+        cfg().tiersOrder.indexOf(data.tier) !== -1) return data.tier;
+    return DEFAULT_TIER;
+  }
+
+  function savePrefTier(tier) {
+    var store = BQ5.storage;
+    if (!store || typeof store.setJSON !== 'function') return false;
+    try { store.setJSON(PREF_KEY, { versao: 1, tier: tier }); } catch (error) { return false; }
+    return true;
+  }
+
   var S = {
-    tier: 'edu',          // dificuldade exibida no mapa
+    tier: DEFAULT_TIER,   // dificuldade exibida no mapa (preferência salva no init)
     expanded: null,       // região com a lista de paradas aberta
     point: null,          // última parada temática iniciada {region,tier,id,theme}
     inFight: false,
@@ -72,6 +97,15 @@
       if (c.tierUnlocked(order[i]) && !c.allBossesDone(order[i])) return order[i];
     }
     return order[0];
+  }
+
+  // Alpha #22: S.tier é carregado da preferência salva (ou DEFAULT_TIER) no
+  // primeiro init; aqui só normaliza contra o que existe/desbloqueia.
+  function ensureTier() {
+    var c = C();
+    if (!c) return;
+    if (!cfg().tiersOrder || cfg().tiersOrder.indexOf(S.tier) === -1) S.tier = DEFAULT_TIER;
+    if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
   }
 
   function renderTiers() {
@@ -156,6 +190,7 @@
         li.querySelector('.bq5-point__best').textContent = p.best + '/' + perPoint();
         var b = li.querySelector('.bq5-point__btn');
         b.setAttribute('data-value', p.id);
+        b.setAttribute('data-theme', p.theme || ''); /* Alpha 22.1: ícone do eixo */
         b.setAttribute('aria-label', p.label + ': melhor resultado ' + p.best + ' de ' + perPoint() + ' acertos');
         list.appendChild(pf);
       });
@@ -211,7 +246,7 @@
     var api = ui();
     var c = C();
     if (!c) return { ok: false, code: 'NO_CAMPAIGN' };
-    if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
+    ensureTier();
     var hub = c.hub(S.tier);
     renderTiers();
 
@@ -233,9 +268,9 @@
         if (hub.regions[i].region === S.expanded) { entry = hub.regions[i]; idx = i; break; }
       }
     }
-    // Seletor de dificuldade e título "Campanha" só existem na visão do mapa;
-    // no foco da região o cabeçalho próprio da região já identifica a tela.
-    api.hidden('#campaign-tiers-section', !!entry);
+    // Alpha #22: os seletores de dificuldade saíram da tela (viraram pop-up ⚙);
+    // o título "Campanha" só existe na visão do mapa — no foco da região o
+    // cabeçalho próprio da região já identifica a tela.
     api.hidden('#campaign-title', !!entry);
     api.hidden('#campaign-back-map', !entry);
 
@@ -273,67 +308,67 @@
     return { ok: true, hub: hub };
   }
 
-  // Jornada ativa e recuperável: alguma dificuldade desbloqueada, ainda não
-  // concluída, com progresso salvo (parada com acertos ou chefe vencido).
-  // Lê apenas o progresso já persistido pelo módulo da campanha.
-  function hasActiveJourney() {
-    var c = C();
-    if (!c) return false;
-    return c.tiersOrder().some(function (tier) {
-      if (!c.tierUnlocked(tier)) return false;
-      var h = c.hub(tier);
-      if (h.allDone) return false;
-      return h.regions.some(function (r) {
-        return r.bossDone || r.points.some(function (p) { return p.best > 0; });
-      });
-    });
-  }
-
-  function renderHub() {
-    var api = ui();
-    var c = C();
-    if (!c) return { ok: false, code: 'NO_CAMPAIGN' };
-    api.text('#campaign-continue-btn', hasActiveJourney() ? 'Continuar jornada' : 'Iniciar campanha');
-    if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
-    var hub = c.hub(S.tier);
-    var done = 0;
-    hub.regions.forEach(function (r) { if (r.bossDone) done++; });
-    return { ok: true, hub: hub };
-  }
-
-  function openHub() {
-    var ready = init();
-    if (!ready.ok) return ready;
-    var c = C();
-    if (!c) { ui().toast('O módulo da campanha não foi carregado.', 'error'); return { ok: false, code: 'NO_CAMPAIGN' }; }
-    if (S.inFight) abortBoss(true);
-    if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
-    var rendered = renderHub();
-    if (!rendered.ok) return rendered;
-    return ui().showScreen('campaign-hub');
-  }
-
+  // Alpha #22: hub/recomeçar removidos (P1/P2) — a campanha abre direto no mapa.
   function openMap() {
     var ready = init();
     if (!ready.ok) return ready;
     var c = C();
     if (!c) { ui().toast('O módulo da campanha não foi carregado.', 'error'); return { ok: false, code: 'NO_CAMPAIGN' }; }
     if (S.inFight) abortBoss(true);
-    if (!c.tierUnlocked(S.tier)) S.tier = firstOpenTier();
+    ensureTier();
     var rendered = renderMap();
     if (!rendered.ok) return rendered;
-    // Vindo do hub, o Voltar retorna ao hub; vindo de resultados/chefe, o histórico é
-    // limpo (o Voltar cai no menu) para nunca apontar para uma tela sem partida ativa.
-    var fromHub = ui().currentScreen() === 'campaign-hub';
-    return fromHub ? ui().showScreen('campaign-map') : ui().showScreen('campaign-map', { history: false, clearHistory: true });
+    // O histórico é limpo para o Voltar cair no menu — nunca apontar para uma
+    // tela sem partida ativa.
+    closeOptions(true);
+    return ui().showScreen('campaign-map', { history: false, clearHistory: true });
   }
 
+  // Alpha #22 (P1): trocar a dificuldade NÃO reseta o progresso das outras —
+  // campaign.reset() só existia no antigo "Recomeçar" e some de vez (P2).
   function selectTier(value) {
     var c = C();
     if (!c || c.tiersOrder().indexOf(value) === -1 || !c.tierUnlocked(value)) return { ok: false, code: 'TIER_LOCKED' };
     S.tier = value;
     S.expanded = null;
-    return renderMap();
+    savePrefTier(value);
+    var rendered = renderMap();
+    closeOptions(true);
+    ui().toast('Dificuldade: ' + tierLabel(value) + '.', 'info');
+    return rendered;
+  }
+
+  // ---------- menu de opções (⚙ dentro do mapa) ----------
+
+  var optionsOpen = false;
+  var optionsOpener = null; // elemento focado antes de abrir (devolução do foco)
+
+  function openOptions() {
+    var api = ui();
+    var box = api.el('#campaign-options-popup');
+    if (!box) return { ok: false, code: 'NO_POPUP' };
+    ensureTier();
+    renderTiers();
+    optionsOpener = global.document && global.document.activeElement ? global.document.activeElement : null;
+    box.removeAttribute('hidden');
+    optionsOpen = true;
+    var tierBox = api.el('#campaign-tiers');
+    var first = tierBox && tierBox.querySelector ? tierBox.querySelector('.bq5-choice:not([disabled])') : null;
+    if (first && typeof first.focus === 'function') { try { first.focus(); } catch (error) { /* stub */ } }
+    return { ok: true };
+  }
+
+  function closeOptions(silent) {
+    var api = ui();
+    var box = api.el('#campaign-options-popup');
+    if (!box || !optionsOpen) return { ok: false, code: 'NOT_OPEN' };
+    box.setAttribute('hidden', 'hidden');
+    optionsOpen = false;
+    if (!silent && optionsOpener && typeof optionsOpener.focus === 'function') {
+      try { optionsOpener.focus(); } catch (error) { /* stub */ }
+    }
+    optionsOpener = null;
+    return { ok: true };
   }
 
   function focusRegion(region) {
@@ -351,21 +386,7 @@
     return focusRegion(next);
   }
 
-  function restartCampaign() {
-    var api = ui();
-    api.openModal({
-      title: 'Recomeçar campanha?',
-      message: 'O progresso da dificuldade ' + tierLabel(S.tier) + ' (paradas e chefes) será apagado. Recorde do modo solo e histórico não são afetados. Esta ação não pode ser desfeita.',
-      cancelLabel: 'Cancelar',
-      confirmLabel: 'Recomeçar',
-      onConfirm: function () {
-        C().reset(S.tier);
-        S.expanded = null;
-        renderHub();
-        api.toast('Progresso da dificuldade ' + tierLabel(S.tier) + ' reiniciado.', 'success');
-      }
-    });
-  }
+  // Alpha #22 (P2): "Recomeçar jornada" foi removido de vez — sem HTML, sem ação.
 
   // ---------- paradas temáticas ----------
 
@@ -614,6 +635,10 @@
       if (opts) opts.hidden = false;
       api.hidden('#boss-feedback', true);
       api.text('#boss-question', q ? q.txt : '');
+      // Alpha 21: painel por eixo também no chefe (tema da questão atual).
+      if (global.BQ5.screens && BQ5.screens.daily && typeof BQ5.screens.daily.applyEixoFrame === 'function') {
+        BQ5.screens.daily.applyEixoFrame(String((q && q.t) || ''), '#screen-boss');
+      }
       renderOptions(q, false);
       setBossButtons({ confirm: true, confirmDisabled: true });
       api.text('#boss-message', 'Leia a pergunta — o tempo começa em instantes.');
@@ -736,6 +761,10 @@
       // alpha #11: acerto fere o chefe; erro/tempo fere o jogador (visual apenas)
       if (res.correct) BQ5.fx.hit('#boss-boss-slot', { crit: !!res.critToBoss, text: '-' + Math.round(res.dealtToBoss) });
       else BQ5.fx.hit('#boss-player-slot', { crit: !!res.critToPlayer, text: '-' + Math.round(res.dealtToPlayer) });
+    }
+    // Alpha #22: dano animado no personagem quando o jogador é ferido.
+    if (!res.correct && BQ5.art && typeof BQ5.art.flash === 'function') {
+      try { BQ5.art.flash('#boss-player-slot'); } catch (error) { /* arte é opcional */ }
     }
     S.selected = null;
     renderBars(res.fight);
@@ -877,15 +906,16 @@
 
   function bindActions() {
     var api = ui();
-    unsubscribers.push(api.on('intent:campaign', function () { openHub(); }));
+    // Alpha #22: o menu leva direto ao mapa (o hub foi removido).
+    unsubscribers.push(api.on('intent:campaign', function () { openMap(); }));
     unsubscribers.push(api.on('results:campaign', function () { openMap(); }));
     unsubscribers.push(api.on('game:finished', onGameFinished));
     unsubscribers.push(api.onAction('campaign-tier', function (d) { selectTier(d.value); }));
     unsubscribers.push(api.onAction('campaign-stage', function (d) { focusRegion(d.value); }));
     unsubscribers.push(api.onAction('campaign-point', function (d) { startPoint(d.value); }));
     unsubscribers.push(api.onAction('campaign-boss', function (d) { startBoss(d.value); }));
-    unsubscribers.push(api.onAction('campaign-continue', function () { S.expanded = null; openMap(); }));
-    unsubscribers.push(api.onAction('campaign-restart', restartCampaign));
+    unsubscribers.push(api.onAction('campaign-options-open', function () { return openOptions(); }));
+    unsubscribers.push(api.onAction('campaign-options-close', function () { closeOptions(false); return { ok: true }; }));
     unsubscribers.push(api.onAction('campaign-region-prev', function () { cycleRegion(-1); }));
     unsubscribers.push(api.onAction('campaign-region-next', function () { cycleRegion(1); }));
     unsubscribers.push(api.onAction('campaign-map-back', function () { S.expanded = null; renderMap(); }));
@@ -899,6 +929,8 @@
       if (!detail) return;
       // Outro módulo trocou a tela durante a luta: descarta a luta (sem persistir).
       if (S.inFight && detail.from === 'boss' && detail.to !== 'boss') abortBoss(true);
+      // Alpha #22: o pop-up de opções nunca sobrevive à saída do mapa.
+      if (detail.from === 'campaign-map' && detail.to !== 'campaign-map') closeOptions(true);
     }));
     var options = api.el('#boss-options');
     if (options && options.addEventListener) {
@@ -940,6 +972,7 @@
   function init() {
     if (initialized) return { ok: true, alreadyInitialized: true };
     if (!ui() || typeof ui().onAction !== 'function') return { ok: false, code: 'NO_UI' };
+    S.tier = readPrefTier(); // Alpha #22: preferência de dificuldade entre sessões
     bindActions();
     initialized = true;
     return { ok: true };
@@ -947,8 +980,9 @@
 
   var Campaign = {
     init: init,
-    openHub: openHub,
     openMap: openMap,
+    openOptions: openOptions,
+    closeOptions: function (silent) { return closeOptions(silent !== false); },
     focusRegion: focusRegion,
     cycleRegion: cycleRegion,
     render: renderMap,

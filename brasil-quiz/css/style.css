@@ -431,26 +431,44 @@ code {
   cursor: default;
 }
 
-/* Progresso por questão: JS cria um marcador por pergunta e atualiza data-state. */
+/* Progresso por questão: JS cria um marcador por pergunta e atualiza data-state.
+   Alpha 21 — arte real da barra de acertos (assets/art/ui/barra de acertos.png,
+   canvas 128x128): cada pílula tem caixa-fonte de 38x5 px com contorno; o estado
+   muda só a posição no sprite (cinza x13/y29, verde +64px no eixo x,
+   vermelho +64px no eixo y). Escala inteira x2 por padrão e x1 em telas
+   estreitas — sem CSS improvisado de cor: os estados vêm da arte. */
 .bq5-question-progress {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
   gap: var(--bq5-sp-1);
   width: 100%;
-  min-height: 0.5rem;
+  min-height: 0.625rem;
 }
 .bq5-progress-pip {
   display: block;
-  min-width: 0.25rem;
-  height: 0.5rem;
-  border-radius: var(--bq5-r-pill);
-  background: var(--bq5-surface-2);
+  flex: 0 0 auto;
+  width: 76px; /* 38 x2 */
+  height: 10px; /* 5 x2 */
+  background-image: url('../assets/art/ui/barra de acertos.png');
+  background-repeat: no-repeat;
+  background-size: 256px 256px;
+  image-rendering: pixelated;
 }
-.bq5-progress-pip[data-state="current"] { background: var(--bq5-primary); }
-.bq5-progress-pip[data-state="correct"] { background: var(--bq5-success); }
-.bq5-progress-pip[data-state="wrong"] { background: var(--bq5-error); }
-.bq5-progress-pip[data-state="pending"] { background: var(--bq5-surface-2); }
+.bq5-progress-pip[data-state="pending"],
+.bq5-progress-pip[data-state="current"] { background-position: -26px -58px; }
+.bq5-progress-pip[data-state="correct"] { background-position: -154px -58px; }
+.bq5-progress-pip[data-state="wrong"] { background-position: -26px -186px; }
+/* "current" não tem arte própria na folha: cinza + anel de foco (decisão
+   registrada no PATCHNOTES — vetável se chegar uma 4ª variante). */
+.bq5-progress-pip[data-state="current"] { box-shadow: 0 0 0 2px var(--bq5-primary); }
+@media (max-width: 26rem) {
+  .bq5-progress-pip { width: 38px; height: 5px; background-size: 128px 128px; }
+  .bq5-progress-pip[data-state="pending"],
+  .bq5-progress-pip[data-state="current"] { background-position: -13px -29px; }
+  .bq5-progress-pip[data-state="correct"] { background-position: -77px -29px; }
+  .bq5-progress-pip[data-state="wrong"] { background-position: -13px -93px; }
+}
 
 /* Barra fina do relógio no topo do painel de questão. */
 .bq5-meter {
@@ -657,6 +675,9 @@ code {
 .bq5-companion--sm .bq5-companion__name { display: none; }
 .bq5-companion--lg { width: var(--bq5-avatar-lg); }
 .bq5-companion--lg .bq5-companion__frame { width: var(--bq5-avatar-lg); height: var(--bq5-avatar-lg); }
+/* Alpha #22 (multiplayer): oponente com o MESMO personagem do jogador 1 ganha
+   filtro de cor para distinção visual durante a partida. */
+.bq5-companion--tinted .bq5-companion__frame { filter: hue-rotate(150deg) saturate(1.35); }
 
 /* humor: o personagem não flutua em repouso; só reage (alegre/triste) ao resultado */
 [data-mood="idle"] > .bq5-companion .bq5-companion__frame,
@@ -1406,6 +1427,7 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 .bq5-player-card__avatar {
   display: grid;
   place-items: center;
+  overflow: hidden; /* Alpha 22.1: recorte de cabeça+torso dentro do círculo */
   width: 2.75rem;
   height: 2.75rem;
   border: 1px solid var(--bq5-border-strong);
@@ -1819,6 +1841,12 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   overflow: hidden;
 }
 .bq5-profile__portrait-art img { width: 100%; height: 100%; object-fit: contain; }
+/* Alpha 22.2 (hotfix): o recorte x1,45/+0,22 da Alpha #22 SAIU — ele atingia a imagem
+   estática e cortava os pés/desalinhava o personagem. O retrato do perfil usa a arte
+   estática inteira (Explorador(a).png), centralizada pela regra base --bq5-sprite-*.
+   Recorte cabeça+torso existe só no avatar do menu. */
+.bq5-art__sheet { opacity: 0; }
+.bq5-art__sheet--ready { opacity: 1; }
 /* mascote: espaco proprio (moldura igual a do personagem), lado direito do cartao */
 .bq5-profile__hero > .bq5-profile__mascot {
   grid-area: mascot; position: static;
@@ -2140,7 +2168,7 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, 0);
   left: calc(var(--p, 0) * 1px); top: calc(var(--c, 0) * 1px);
   font-weight: 800; font-size: var(--bq5-fs-lg); color: var(--bq5-error);
-  text-shadow: 0 2px 0 var(--bq5-fx-shadow);
+  text-shadow: 0 1px 0 var(--bq5-fx-shadow);
   animation: bq5-fx-float 1.1s steps(11, end) forwards;
 }
 .bq5-fx-float--crit { color: var(--bq5-primary); font-size: calc(var(--bq5-fs-lg) * 1.3); }
@@ -2493,22 +2521,22 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 #screen-profile .painel .bq5-profile__card-title,
 #screen-profile .painel .bq5-profile__subtitle {
   color: var(--bq5-painel-title);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 #screen-profile .painel dd,
 #screen-profile .painel .bq5-num,
 #screen-profile .painel .bq5-profile__match-score,
 #screen-profile .painel .bq5-profile__highlight-value {
   color: var(--bq5-painel-value);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 #screen-profile .painel dt,
 #screen-profile .painel .bq5-profile__highlight-label,
 #screen-profile .painel .bq5-profile__highlight-note,
 #screen-profile .painel .bq5-profile__match-meta,
 #screen-profile .painel .bq5-profile__empty {
-  color: var(--bq5-painel-label);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  color: var(--bq5-white); /* Alpha 22.1: sem destaque = branco */
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 /* nome do modo dentro da linha de partida é valor, não rótulo */
 #screen-profile .painel .bq5-profile__match-meta b { color: var(--bq5-painel-value); }
@@ -2549,7 +2577,7 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
    valor #FFF1D8 = 7,37:1 sobre o miolo interno) */
 #screen-menu .bq5-player-card .bq5-menu-tool {
   color: var(--bq5-painel-value);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
   font-size: var(--bq5-fs-xs);
 }
 #screen-menu .bq5-player-card .bq5-menu-tool__icon { color: var(--bq5-painel-value); }
@@ -2558,18 +2586,18 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 #screen-results .painel .bq5-hero-score__label,
 #screen-results .painel-interno .bq5-stat__label {
   color: var(--bq5-painel-label);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 #screen-results .painel .bq5-hero-score__value,
 #screen-results .painel-interno .bq5-stat__value {
   color: var(--bq5-painel-value);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 /* títulos de seção/cartão da tela de resultados acompanham a paleta dos painéis */
 #screen-results .bq5-section__title,
 #screen-results .bq5-card__title {
   color: var(--bq5-painel-title);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 
 /* =====================================================================
@@ -2591,9 +2619,9 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   .bq5-menu__item { padding-inline: var(--bq5-sp-5); }
 }
 
-/* ---- 5) Sombra sutil nas letras das barras do menu (legibilidade sobre o
-   miolo verde): 1px no celular, 2px em telas grandes — "a depender do
-   tamanho da tela". Mesma sombra dos painéis, um passo mais curta. ---- */
+/* ---- 5) Sombra sutil nas letras das barras do menu: Alpha 22.1
+    padronizou TODAS as sombras da interface em 1px (o passo extra de telas
+    grandes foi removido a pedido). ---- */
 .bq5-menu__item .bq5-menu__title,
 .bq5-menu__item .bq5-menu__hint,
 .bq5-screen[data-screen="menu"] .bq5-player-card__name {
@@ -2603,7 +2631,7 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   .bq5-menu__item .bq5-menu__title,
   .bq5-menu__item .bq5-menu__hint,
   .bq5-screen[data-screen="menu"] .bq5-player-card__name {
-    text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+    text-shadow: 0 1px 0 var(--bq5-painel-shadow);
   }
 }
 
@@ -2614,11 +2642,11 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 .bq5-modal__panel.painel-interno { padding: var(--bq5-sp-4); }
 .bq5-modal__panel.painel-interno .bq5-modal__title {
   color: var(--bq5-painel-title);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 .bq5-modal__panel.painel-interno .bq5-modal__text {
   color: var(--bq5-painel-value);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 
 /* ---- 7) Detalhe da partida (aberto ao tocar uma linha em "Últimas
@@ -2630,16 +2658,16 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 }
 #screen-match-detail .painel .bq5-profile__card-title {
   color: var(--bq5-painel-title);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 #screen-match-detail .painel dd,
 #screen-match-detail .painel .bq5-num {
   color: var(--bq5-painel-value);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 #screen-match-detail .painel dt {
   color: var(--bq5-painel-label);
-  text-shadow: 0 2px 0 var(--bq5-painel-shadow);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 
 /* ============================================================
@@ -2818,9 +2846,9 @@ e carta ativa do modo alternativo (#alt-card-theme) */
   box-shadow: none;
   background: none;
 }
-.bq5-review.painel-interno-vermelho .bq5-review__q { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+.bq5-review.painel-interno-vermelho .bq5-review__q { color: var(--bq5-painel-title); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 .bq5-review.painel-interno-vermelho .bq5-review__line,
-.bq5-review.painel-interno-vermelho .bq5-review__expl { color: var(--bq5-painel-value); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+.bq5-review.painel-interno-vermelho .bq5-review__expl { color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 
 /* ---- 3) Menu (Alpha #20): ícones dos modos em pixel art (assets/art/icons/).
    Campanha = brasil-pixel-menu.png, Jogar sozinho = solo.png, Multiplayer 1x1 =
@@ -2849,13 +2877,13 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    e "Editar apelido") recebem a MESMA moldura do diálogo de confirmação de
    saída da partida. ---- */
 #screen-profile .bq5-profile__hero.painel { padding: var(--bq5-sp-4); }
-#screen-profile .bq5-profile__hero.painel .bq5-profile__name { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
-#screen-profile .bq5-profile__hero.painel .bq5-profile__rank { color: var(--bq5-painel-label); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__hero.painel .bq5-profile__name { color: var(--bq5-painel-title); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__hero.painel .bq5-profile__rank { color: var(--bq5-white); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 #screen-profile .bq5-profile__popup-panel.painel-interno { padding: var(--bq5-sp-4); color: var(--bq5-painel-value); }
-#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__popup-title { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__popup-title { color: var(--bq5-painel-title); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 #screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__subtitle,
 #screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__label,
-#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__hint { color: var(--bq5-painel-label); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-profile .bq5-profile__popup-panel.painel-interno .bq5-profile__hint { color: var(--bq5-white); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 
 /* ---- Alpha #20 (ajuste) — Tela "Jogar sozinho": painéis verdes (.painel nas
    seções) + painéis internos (.painel-interno no stepper e em cada regra), a
@@ -2863,7 +2891,118 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    a paleta --bq5-painel-* (contraste); as bolinhas da lista de regras saem — a
    moldura interna já separa cada linha. Os botões −/+ ficam SEM moldura e
    ligeiramente menores (regra .bq5-stepper__btn acima). ---- */
-#screen-setup .painel .bq5-section__title { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-setup .painel .bq5-section__title { color: var(--bq5-painel-title); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 #screen-setup #setup-rules { list-style: none; padding-left: 0; gap: var(--bq5-sp-2); }
-#screen-setup #setup-rules > li.painel-interno { color: var(--bq5-painel-value); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
-#screen-setup .painel-interno .bq5-stepper__value { color: var(--bq5-painel-title); text-shadow: 0 2px 0 var(--bq5-painel-shadow); }
+#screen-setup #setup-rules > li.painel-interno { color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+#screen-setup .painel-interno .bq5-stepper__value { color: var(--bq5-painel-title); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+
+/* =====================================================================
+   Alpha #21 — Painel dinâmico por eixo na tela de partida.
+   O atributo data-eixo (setado pelo módulo daily.applyEixoFrame a partir
+   do tema/eixo da questão atual) troca as molduras externas (.bq5-question)
+   e internas (#play-options) pela arte do eixo: painel/painel-interno em
+   9-slice slice 6/3, ampliação inteira 2x — o mesmo esquema de Perfil/
+   Setup. NATUREZA reutiliza o verde (decisão do usuário). Corte SECO:
+   nenhuma transição/translação nas molduras. Sem data-eixo, nada muda.
+   ===================================================================== */
+.bq5-screen[data-eixo] .bq5-question {
+  border-style: solid;
+  border-width: 12px;
+  image-rendering: pixelated;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.bq5-screen[data-eixo="cultura"] .bq5-question { border-image: url('../assets/art/ui/painel-cultura.png') 6 fill / 12px; }
+.bq5-screen[data-eixo="economia"] .bq5-question { border-image: url('../assets/art/ui/painel-economia.png') 6 fill / 12px; }
+.bq5-screen[data-eixo="animais"] .bq5-question { border-image: url('../assets/art/ui/painel-animais.png') 6 fill / 12px; }
+.bq5-screen[data-eixo="cidades"] .bq5-question { border-image: url('../assets/art/ui/painel-cidades.png') 6 fill / 12px; }
+.bq5-screen[data-eixo="natureza"] .bq5-question { border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px; }
+
+.bq5-screen[data-eixo] .bq5-options {
+  border-style: solid;
+  border-width: 6px;
+  image-rendering: pixelated;
+  padding: var(--bq5-sp-3) var(--bq5-sp-2);
+}
+.bq5-screen[data-eixo="cultura"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-cultura.png') 3 fill / 6px; }
+.bq5-screen[data-eixo="economia"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-economia.png') 3 fill / 6px; }
+.bq5-screen[data-eixo="animais"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-animais.png') 3 fill / 6px; }
+.bq5-screen[data-eixo="cidades"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-cidades.png') 3 fill / 6px; }
+.bq5-screen[data-eixo="natureza"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px; }
+
+/* Alpha #21 — tela do Desafio diário + resumo das tentativas nos resultados. */
+.bq5-daily-card__theme { font-size: clamp(1.25rem, 4vw, 1.75rem); margin-block: var(--bq5-sp-1) var(--bq5-sp-2); }
+.bq5-daily-card__attempts { margin-top: var(--bq5-sp-3); }
+.bq5-daily-card__error { display: grid; gap: var(--bq5-sp-2); margin-top: var(--bq5-sp-3); padding: var(--bq5-sp-3); }
+.bq5-daily-summary { list-style: none; display: grid; gap: var(--bq5-sp-2); margin: 0; padding: 0; }
+.bq5-daily-summary__item { display: flex; justify-content: space-between; align-items: center; gap: var(--bq5-sp-3); padding: var(--bq5-sp-3) var(--bq5-sp-4); }
+
+/* Cartão da tela do Desafio diário (sobre .painel): respiro interno próprio. */
+.bq5-daily-card { padding: var(--bq5-sp-4); }
+/* Ícone reservado do botão "Desafio diário" — espaço vazio de propósito até a arte chegar. */
+.bq5-icon--daily { /* sem arte ainda (decisão registrada no PATCHNOTES) */ }
+
+/* Resumo das tentativas do dia nos resultados: rótulo à esquerda da linha. */
+.bq5-daily-summary__name { color: var(--bq5-painel-label); }
+
+/* Alpha #21 — Jogar sozinho e Desafio diário SEMPRE lado a lado, dividindo o
+   espaço do botão solo (par de 2 colunas em qualquer largura); os demais modos
+   continuam em coluna única. Em telas pequenas só some a frase de apoio e o
+   ícone encolhe — NUNCA empilha. */
+.bq5-menu__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bq5-sp-3); }
+@media (max-width: 26rem) {
+  .bq5-compactable .bq5-menu__hint { display: none; }
+  .bq5-menu__pair .bq5-menu__item { padding: var(--bq5-sp-2); gap: var(--bq5-sp-2); min-height: 3.25rem; }
+  .bq5-menu__pair .bq5-icon { width: 38px; height: 32px; background-size: 38px 32px; }
+}
+
+/* =====================================================================
+   Alpha 22.1 — ajustes finos (docs/ALPHA22_1_PLANO.md / PATCHNOTES.txt).
+   ===================================================================== */
+
+/* Títulos dos botões de modo do menu em dourado */
+.bq5-menu__item .bq5-menu__title { color: var(--bq5-fx-gold); }
+
+/* Avatar do cartão do menu: só cabeça+torso (mesma técnica do retrato do
+   perfil, com zoom maior). Em telas grandes o recorte amplia mais. */
+.bq5-player-card__avatar > .bq5-art__image--pixel,
+.bq5-player-card__avatar > .bq5-art__sheet {
+  transform: translate(calc(var(--bq5-sprite-x) * 100%), calc((var(--bq5-sprite-y) + 0.30) * 100%)) scale(calc(var(--bq5-sprite-s) * 2));
+}
+@media (min-width: 48rem) {
+  .bq5-player-card__avatar > .bq5-art__image--pixel,
+  .bq5-player-card__avatar > .bq5-art__sheet {
+    transform: translate(calc(var(--bq5-sprite-x) * 100%), calc((var(--bq5-sprite-y) + 0.32) * 100%)) scale(calc(var(--bq5-sprite-s) * 2.4));
+  }
+}
+
+/* Ícones dos eixos nas paradas do mapa de campanha (mesmos PNGs 32×32 das
+   etiquetas de tema da Alpha #19/#20). */
+.bq5-point__btn[data-theme="cidades"]::before,
+.bq5-point__btn[data-theme="natureza"]::before,
+.bq5-point__btn[data-theme="cultura"]::before,
+.bq5-point__btn[data-theme="economia"]::before,
+.bq5-point__btn[data-theme="animais"]::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.bq5-point__btn[data-theme="cidades"]::before { background-image: url("../assets/art/icons/cidades.png"); }
+.bq5-point__btn[data-theme="natureza"]::before { background-image: url("../assets/art/icons/natureza.png"); }
+.bq5-point__btn[data-theme="cultura"]::before { background-image: url("../assets/art/icons/cultura.png"); }
+.bq5-point__btn[data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
+/* capivara-icone tem miúdos 16×16 no canvas 32×32 — scale(2) iguala os demais */
+.bq5-point__btn[data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
+
+/* ---- Alpha 22.2 (hotfix): criação de sala -------------------------------
+   Os botões de modo recebem a MESMA arte dos botões dourado/verde via classes
+   .bq5-btn--gold/.bq5-btn--green no HTML (border-image PNG, hover/pressionado já
+   inclusos). Aqui só neutralizamos o estado selecionado do .bq5-choice, que
+   reinjetava fundo/borda de CSS por cima da moldura. ---- */
+#mp-role .bq5-choice[aria-checked="true"] { background: none; border-width: 6px; }
+#mp-role .bq5-choice__hint { color: inherit; opacity: 0.85; }
+#mp-role .bq5-choice[aria-checked="true"] .bq5-choice__label::before { color: inherit; }

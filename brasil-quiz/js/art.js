@@ -121,12 +121,141 @@
     return target;
   }
   function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
+
+  // ---------- Alpha #22: folhas de sprites animadas (idle/dano) ----------
+  // O catálogo pode declarar `animations` por item: { src, fw, fh, frames[], fps, once }.
+  // Cada quadro é uma célula fw×fh em ordem row-major; o elemento mostra UM quadro
+  // preenchendo a caixa e um timer avança o background-position. O zoom/centralização
+  // reusa as variáveis --bq5-sprite-* (mesma matemática das imagens estáticas).
+  function reducedMotion() {
+    try {
+      if (BQ5.ui && typeof BQ5.ui.isReducedMotion === 'function' && BQ5.ui.isReducedMotion()) return true;
+      return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (error) { return false; }
+  }
+  function sheetAnim(item, mood) {
+    var anims = item && item.animations && typeof item.animations === 'object' ? item.animations : null;
+    if (!anims) return null;
+    var a = anims[mood || 'idle'];
+    if (!a || !validLocalPath(a.src) || !(Number(a.fw) > 0) || !(Number(a.fh) > 0) || !Array.isArray(a.frames) || !a.frames.length) return null;
+    var frames = a.frames.filter(function (i) { return isFiniteInt(i) && i >= 0; });
+    if (!frames.length) return null;
+    return { src: a.src, fw: Number(a.fw), fh: Number(a.fh), frames: frames, fps: Number(a.fps) > 0 ? Number(a.fps) : 4, once: !!a.once };
+  }
+  function isFiniteInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
+  function stopSheet(node) {
+    if (!node || !node.querySelectorAll) return;
+    var sheets = node.querySelectorAll('.bq5-art__sheet');
+    for (var i = 0; i < sheets.length; i++) {
+      var el = sheets[i];
+      if (el._bq5anim && el._bq5anim.timer != null) { global.clearInterval(el._bq5anim.timer); el._bq5anim.timer = null; }
+    }
+  }
+  function sheetUrl(anim) {
+    var revision = Number(CATALOG.revision) || Number(CATALOG.version) || 1;
+    return anim.src + '?v=' + encodeURIComponent(String(revision));
+  }
+  // Mede a área não transparente do quadro inicial (sub-região da folha).
+  function measureFrame(img, fw, fh) {
+    try {
+      var c = global.document.createElement('canvas');
+      c.width = fw; c.height = fh;
+      var g = c.getContext('2d');
+      g.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+      var d = g.getImageData(0, 0, fw, fh).data;
+      var x0 = fw, y0 = fh, x1 = -1, y1 = -1;
+      for (var y = 0; y < fh; y++) for (var x = 0; x < fw; x++) {
+        if (d[(y * fw + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    } catch (error) { return null; }
+  }
+  function renderSheet(node, item, anim, mood, opts) {
+    var span = global.document.createElement('span');
+    span.className = 'bq5-art__sheet bq5-art__image--pixel';
+    span.setAttribute('role', 'img');
+    span.setAttribute('aria-label', item.alt || item.name || 'Arte do jogo Cinco Brasis');
+    var url = sheetUrl(anim);
+    span.style.backgroundImage = 'url("' + ((opts && opts.basePath) || '') + url + '")';
+    // estado da animação (preenchido quando a folha carrega)
+    span._bq5anim = { timer: null, i: 0, frames: anim.frames, fps: anim.fps, once: anim.once, fw: anim.fw, fh: anim.fh };
+    var probe = global.document.createElement('img');
+    probe.decoding = 'async';
+    probe.onload = function () {
+      if (!span.parentNode) return; // nó já substituído
+      var nw = probe.naturalWidth, nh = probe.naturalHeight;
+      if (!nw || !nh) return;
+      var cols = Math.max(1, Math.round(nw / anim.fw)), rows = Math.max(1, Math.round(nh / anim.fh));
+      span.style.backgroundSize = (cols * 100) + '% ' + (rows * 100) + '%';
+      var applyFrame = function (index) {
+        var fx = (index % cols) * anim.fw, fy = Math.floor(index / cols) * anim.fh;
+        span.style.backgroundPosition = (cols > 1 ? (fx / (nw - anim.fw)) * 100 : 0) + '% ' + (rows > 1 ? (fy / (nh - anim.fh)) * 100 : 0) + '%';
+      };
+      applyFrame(anim.frames[0]);
+      var bounds = measureFrame(probe, anim.fw, anim.fh);
+      if (bounds) {
+        var inFrame = node.closest && node.closest('.bq5-companion');
+        setSprite(span, anim.fw, bounds, inFrame ? undefined : SPRITE_FILL_ROUND);
+      }
+      span.classList.add('bq5-art__sheet--ready');
+      if (reducedMotion()) return; // movimento reduzido: quadro estático
+      var state = span._bq5anim;
+      state.timer = global.setInterval(function () {
+        state.i += 1;
+        if (state.i >= state.frames.length) {
+          if (!anim.once) { state.i = 0; applyFrame(state.frames[0]); return; }
+          // ciclo único (dano): termina na pose normal e para
+          global.clearInterval(state.timer); state.timer = null;
+          applyFrame(state.frames[0]);
+          return;
+        }
+        applyFrame(state.frames[state.i]);
+      }, Math.round(1000 / anim.fps));
+    };
+    probe.onerror = function () { node.setAttribute('data-art-error', 'true'); };
+    probe.src = (opts && opts.basePath || '') + url;
+    clear(node);
+    stopSheet(node);
+    node.appendChild(span);
+    return span;
+  }
+  // Alpha #22: animação de dano sofrido — liga o mood "dano" no slot e volta ao idle.
+  function flash(target) {
+    var node = resolveTarget(target);
+    if (!node || !current) return { ok: false, code: 'NO_TARGET' };
+    var artNode = node.matches && node.matches('.bq5-companion__art') ? node : (node.querySelector ? node.querySelector('.bq5-companion__art') : null);
+    if (!artNode) return { ok: false, code: 'NO_ART_NODE' };
+    var id = artNode.getAttribute('data-bq5-art-id') || selectedId('characters');
+    if (!find('characters', id)) return { ok: false, code: 'UNKNOWN_CHARACTER' };
+    var item = find('characters', id);
+    if (!sheetAnim(item, 'dano')) return { ok: false, code: 'NO_ANIMATION' };
+    var figure = artNode.closest ? artNode.closest('.bq5-companion') : null;
+    if (figure) figure.setAttribute('data-mood', 'dano');
+    render(artNode, 'characters', id, 'dano', { basePath: basePath });
+    if (node._bq5FlashTimer != null) global.clearTimeout(node._bq5FlashTimer);
+    node._bq5FlashTimer = global.setTimeout(function () {
+      node._bq5FlashTimer = null;
+      if (!artNode.parentNode) return;
+      if (figure && figure.getAttribute('data-mood') === 'dano') figure.setAttribute('data-mood', 'idle');
+      render(artNode, 'characters', id, 'idle', { basePath: basePath });
+    }, 900);
+    return { ok: true };
+  }
   function render(target, type, id, mood, options) {
     var node = resolveTarget(target);
     if (!node || !global.document || typeof global.document.createElement !== 'function') return { ok: false, code: 'NO_TARGET' };
     var item = find(type, id);
     if (!item) return { ok: false, code: 'UNKNOWN_ASSET', type: type, id: id };
     var opts = options || {};
+    // Alpha #22: mood com folha de sprites declarada no catálogo → animação.
+    stopSheet(node);
+    var anim = sheetAnim(item, mood || 'idle');
+    if (anim && !opts.still) { /* Alpha 22.1: still=true desliga a animação */
+      renderSheet(node, item, anim, mood || 'idle', opts);
+      node.setAttribute('data-art-rendered', groupName(type) || 'unknown');
+      node.removeAttribute('data-art-error');
+      return { ok: true, item: copy(item), animated: true };
+    }
     var img = global.document.createElement('img');
     var path = assetPath(item, mood || 'idle');
     img.className = 'bq5-art__image' + ((opts.fit || item.fit) === 'cover' ? ' bq5-art__image--cover' : '');
@@ -166,9 +295,9 @@
       y: Math.round(-(cy - size / 2) / size * scale * 1000) / 1000
     };
   }
-  function setSprite(img, size, bounds) {
+  function setSprite(img, size, bounds, fillOverride) {
     var inFrame = img.closest && img.closest('.bq5-companion');
-    var v = spriteStyle(size, bounds, inFrame ? SPRITE_FILL : SPRITE_FILL_ROUND);
+    var v = spriteStyle(size, bounds, fillOverride != null ? fillOverride : (inFrame ? SPRITE_FILL : SPRITE_FILL_ROUND));
     img.style.setProperty('--bq5-sprite-s', String(v.s));
     img.style.setProperty('--bq5-sprite-x', String(v.x));
     img.style.setProperty('--bq5-sprite-y', String(v.y));
@@ -225,20 +354,26 @@
       if (!group) continue;
       var id = node.getAttribute('data-bq5-art-id') || selectedId(group);
       var mood = node.getAttribute('data-bq5-art-mood') || 'idle';
-      if (render(node, group, id, mood, { basePath: basePath }).ok) count++;
+      /* Alpha 22.1: data-bq5-art-static="true" trava o retrato na imagem (sem idle). */
+      var still = node.getAttribute('data-bq5-art-static') === 'true';
+      if (render(node, group, id, mood, { basePath: basePath, still: still }).ok) count++;
     }
     /* Compatibilidade com os espaços já previstos no Módulo 6/M11. */
     var legacyCharacter = base.querySelectorAll('.bq5-player-card__avatar');
     for (var c = 0; c < legacyCharacter.length; c++) {
       if (legacyCharacter[c].getAttribute('data-bq5-art-slot')) continue;
-      if (render(legacyCharacter[c], 'characters', selectedId('characters'), 'idle', { basePath: basePath }).ok) count++;
+      /* Alpha 22.2: o avatar do menu também respeita data-bq5-art-static (fica estático). */
+      var legacyStill = legacyCharacter[c].getAttribute('data-bq5-art-static') === 'true';
+      if (render(legacyCharacter[c], 'characters', selectedId('characters'), 'idle', { basePath: basePath, still: legacyStill }).ok) count++;
     }
     var companions = base.querySelectorAll('.bq5-companion__art');
     for (var j = 0; j < companions.length; j++) {
       var parent = companions[j].closest ? companions[j].closest('.bq5-companion') : null;
       var slot = parent && parent.getAttribute('data-slot');
       var kind = slot === 'companion' || slot === 'mascot' ? 'mascots' : (slot === 'player' ? 'characters' : null);
-      if (kind && render(companions[j], kind, selectedId(kind), parent.getAttribute('data-mood') || 'idle', { basePath: basePath }).ok) count++;
+      /* Alpha 22.2: companions também respeitam data-bq5-art-static (mascote do perfil estático). */
+      var compStill = companions[j].getAttribute('data-bq5-art-static') === 'true';
+      if (kind && render(companions[j], kind, selectedId(kind), parent.getAttribute('data-mood') || 'idle', { basePath: basePath, still: compStill }).ok) count++;
     }
     return { ok: true, applied: count };
   }
@@ -348,6 +483,7 @@
     reset: reset,
     render: render,
     apply: apply,
+    flash: flash,
     onChange: onChange,
     check: check,
     assetPath: assetPath

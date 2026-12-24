@@ -155,6 +155,32 @@
     });
     api.text('#' + prefix + '-name-me', 'Você');
     api.text('#' + prefix + '-name-opp', K().oppName());
+    if (prefix === 'alt-play') renderOppCast(); // Alpha #22: personagem do oponente no slot dele
+  }
+
+  // Alpha #22: mostra a arte do oponente; filtro de cor quando for igual ao meu.
+  function renderOppCast() {
+    var api = ui();
+    if (!api || typeof api.el !== 'function') return;
+    var slot = api.el('#alt-play-opp-slot');
+    if (!slot) return;
+    var oppId = typeof K().oppChar === 'function' ? K().oppChar() : null;
+    var myId = typeof K().meChar === 'function' ? K().meChar() : null;
+    if (!oppId) return; // sem personagem do oponente (peer antigo): o slot continua oculto
+    var id = oppId;
+    var art = BQ5.art;
+    if (art && typeof art.render === 'function') {
+      var node = slot.querySelector ? slot.querySelector('.bq5-companion__art') : null;
+      if (node) {
+        // data-bq5-art-id garante que a animação de dano use o personagem do oponente
+        node.setAttribute('data-bq5-art-id', id);
+        try { art.render(node, 'characters', id, 'idle'); } catch (error) { /* arte é opcional */ }
+      }
+    }
+    slot.hidden = false;
+    slot.setAttribute('aria-hidden', 'false');
+    if (oppId && myId && oppId === myId) slot.classList.add('bq5-companion--tinted');
+    else slot.classList.remove('bq5-companion--tinted');
   }
 
   function renderAllHp() { renderHp('alt-pick'); renderHp('alt-play'); }
@@ -526,6 +552,10 @@
     if (themeNode) themeNode.setAttribute('data-theme', card.t || '');
     api.text('#alt-card-diff', difficultyLabel(card.d) + ' · dano ' + card.dmg);
     api.text('#alt-question', card.txt || '');
+    // Alpha 21: painel por eixo também no modo alternativo (tema da carta escolhida).
+    if (global.BQ5.screens && BQ5.screens.daily && typeof BQ5.screens.daily.applyEixoFrame === 'function') {
+      BQ5.screens.daily.applyEixoFrame(String(card.t || ''), '#screen-mp-alt-play');
+    }
     api.all('.bq5-option', api.el('#alt-options')).forEach(function (button, index) {
       var text = button.querySelector('.bq5-option__text');
       var value = card.o[index] != null ? String(card.o[index]) : '';
@@ -620,6 +650,10 @@
     if (BQ5.fx && ev.ok) {
       // alpha #11: acertou -> o alvo perde HP (eu = meu personagem; oponente = a barra dele)
       BQ5.fx.hit(ev.who === me() ? '#alt-play-bar-opp' : '#alt-play-player-slot', { text: '-' + ev.dmg });
+      // Alpha #22: animação de dano sofrido no personagem atingido
+      if (BQ5.art && typeof BQ5.art.flash === 'function') {
+        try { BQ5.art.flash(ev.who === me() ? '#alt-play-opp-slot' : '#alt-play-player-slot'); } catch (error) { /* arte é opcional */ }
+      }
     }
     api.text('#alt-live', item.textContent);
   }

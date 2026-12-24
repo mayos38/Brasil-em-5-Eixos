@@ -25,8 +25,8 @@
   <meta name="color-scheme" content="dark">
   <title>Cinco Brasis</title>
   <!-- Alpha #4: fontes de interface (Pixeloid Sans local + Silkscreen via Google Fonts). -->
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/art.css">
+  <link rel="stylesheet" href="css/style.css?v=alpha22.2">
+  <link rel="stylesheet" href="css/art.css?v=alpha22.2">
 </head>
 <body>
   <a class="bq5-skip" href="#bq5-main">Pular para o conteúdo</a>
@@ -68,7 +68,7 @@
              lado com o botão dourado (bq5-player-card__actions). -->
         <section class="bq5-player-card painel" aria-labelledby="menu-player-name">
           <div class="bq5-player-card__identity">
-            <span class="bq5-player-card__avatar" aria-hidden="true">🧭</span>
+            <span class="bq5-player-card__avatar" data-bq5-art-static="true" aria-hidden="true"></span>
             <!-- Alpha #10.1: frase sob o nome removida; progresso de regiões vive só no perfil. -->
             <div class="bq5-player-card__details">
               <h2 id="menu-player-name" class="bq5-player-card__name">Explorador</h2>
@@ -97,10 +97,17 @@
             <span class="bq5-icon" aria-hidden="true"></span>
             <span class="bq5-menu__text"><span class="bq5-menu__title">Campanha</span><span class="bq5-menu__hint">Enfrente desafios de Norte a Sul</span></span>
           </button>
-          <button class="bq5-menu__item" type="button" data-action="go-solo">
-            <span class="bq5-icon" aria-hidden="true"></span>
-            <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Jogue uma partida personalizada e teste seus conhecimentos</span></span>
-          </button>
+          <div class="bq5-menu__pair">
+            <button class="bq5-menu__item bq5-compactable" type="button" data-action="go-solo">
+              <span class="bq5-icon" aria-hidden="true"></span>
+              <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Jogue uma partida personalizada e teste seus conhecimentos</span></span>
+            </button>
+            <button class="bq5-menu__item bq5-compactable" type="button" data-action="go-daily">
+              <!-- Alpha 21: ícone reservado (arte do diário ainda não entregue — espaço vazio de propósito) -->
+              <span class="bq5-icon bq5-icon--daily" aria-hidden="true"></span>
+              <span class="bq5-menu__text"><span class="bq5-menu__title">Desafio diário</span><span class="bq5-menu__hint">Cinco perguntas sobre o tema do dia. Três tentativas.</span></span>
+            </button>
+          </div>
           <button class="bq5-menu__item" type="button" data-action="go-blitz" id="menu-item-blitz" hidden>
             <span class="bq5-icon" aria-hidden="true">⚡</span>
             <span class="bq5-menu__text"><span class="bq5-menu__title">Blitz<span class="bq5-menu__note">Em breve</span></span><span class="bq5-menu__hint">Desafio contínuo de pontos (Módulo 17)</span></span>
@@ -128,7 +135,8 @@
              "Personagem e mascote" virou um botão pequeno que abre pop-up próprio. -->
         <section class="bq5-profile__hero painel" aria-labelledby="profile-hero-name">
           <div class="bq5-profile__portrait">
-            <span class="bq5-profile__portrait-art painel-interno" data-bq5-art-slot="character" data-art aria-hidden="true"></span>
+            <!-- Alpha 22.1: retrato estático; a animação fica para batalha e menu. -->
+            <span class="bq5-profile__portrait-art painel-interno" data-bq5-art-slot="character" data-bq5-art-static="true" data-art aria-hidden="true"></span>
             <button id="profile-edit-pin" class="bq5-btn bq5-profile__edit-pin" type="button" data-action="profile-edit-name" aria-label="Editar apelido" aria-expanded="false" aria-controls="profile-editor">✎</button>
           </div>
           <div class="bq5-profile__identity">
@@ -140,7 +148,7 @@
             </div>
           </div>
           <!-- Mascote: coluna própria à direita do cartão (fora do retrato, sem sobreposição). -->
-          <span class="bq5-companion bq5-profile__mascot"><span class="bq5-companion__frame painel-interno"><span class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></span></span></span>
+          <span class="bq5-companion bq5-profile__mascot"><span class="bq5-companion__frame painel-interno"><span class="bq5-companion__art" data-bq5-art-slot="mascot" data-art data-bq5-art-static="true" aria-hidden="true"></span></span></span>
         </section>
 
         <!-- Trilha do explorador: estatísticas lidas das APIs oficiais -->
@@ -333,6 +341,36 @@
         </div>
       </section>
 
+      <!-- ===== DESAFIO DIÁRIO (alpha 21) — tema do dia + até 3 tentativas ===== -->
+      <section id="screen-daily" class="bq5-screen bq5-profile" data-screen="daily" aria-labelledby="daily-title" hidden>
+        <header class="bq5-profile__head">
+          <button class="bq5-btn bq5-btn--red bq5-btn--sm" type="button" data-action="daily-back">Voltar</button>
+          <h1 id="daily-title" class="bq5-profile__title">Desafio diário</h1>
+        </header>
+
+        <section class="painel bq5-daily-card" aria-labelledby="daily-theme-label">
+          <!-- Tema do dia: o painel informa QUAL eixo/tema será abordado (spec alpha 21) -->
+          <p id="daily-theme-eyebrow" class="bq5-profile__subtitle">Tema de hoje</p>
+          <h2 id="daily-theme-label" class="bq5-daily-card__theme bq5-num">—</h2>
+          <p id="daily-cycle-hint" class="bq5-profile__hint"></p>
+
+          <!-- Tentativas do dia: pips com a arte da barra de acertos (pending/correct/wrong) -->
+          <div id="daily-attempts-bar" class="bq5-question-progress bq5-daily-card__attempts" role="img" aria-label="Tentativas usadas hoje"></div>
+          <p id="daily-attempts-note" class="bq5-profile__hint" role="status" aria-live="polite"></p>
+
+          <!-- Erro de carregamento dos dados diários (rede/arquivo ausente) -->
+          <div class="bq5-daily-card__error painel-interno" hidden>
+            <p id="daily-error-text" class="bq5-profile__hint">Não foi possível carregar os desafios do dia.</p>
+            <button class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="daily-reload">Tentar de novo</button>
+          </div>
+        </section>
+
+        <div class="bq5-actionbar">
+          <!-- CTA dourado (mesma arte do "Começar" da configuração) -->
+          <button id="daily-start" class="bq5-btn bq5-btn--gold bq5-btn--lg" type="button" data-action="daily-start">Desafie-me</button>
+        </div>
+      </section>
+
       <!-- ===== PARTIDA ===== -->
       <section id="screen-play" class="bq5-screen" data-screen="play" aria-labelledby="play-title" hidden>
         <h1 id="play-title" class="bq5-sr">Partida</h1>
@@ -456,6 +494,11 @@
           <h2 id="results-ranking-title" class="bq5-section__title">Classificação</h2>
           <ol id="results-ranking" class="bq5-ranking"></ol>
         </section>
+        <!-- Alpha 21: resumo das 3 tentativas do Desafio diário (só ao esgotar as tentativas) -->
+        <section id="results-daily-summary" class="bq5-section" aria-labelledby="results-daily-summary-title" hidden>
+          <h2 id="results-daily-summary-title" class="bq5-section__title">Desafio diário — suas 3 tentativas</h2>
+          <ol id="results-daily-summary-list" class="bq5-daily-summary"></ol>
+        </section>
         <section id="results-review-wrap" class="bq5-section" aria-labelledby="results-review-title">
           <h2 id="results-review-title" class="bq5-section__title">Revise suas respostas</h2>
           <div id="results-review" class="bq5-review-list"></div>
@@ -467,22 +510,16 @@
         </div>
       </section>
 
-      <!-- ===== CAMPANHA: hub da jornada (Alpha #6) ===== -->
-      <section id="screen-campaign-hub" class="bq5-screen" data-screen="campaign-hub" aria-labelledby="campaign-hub-title" hidden>
-        <header class="bq5-screen__head">
-          <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="back"><span class="bq5-sr-only">Voltar</span></button>
-          <h1 id="campaign-hub-title" class="bq5-screen__title">Campanha</h1>
-          <p class="bq5-screen__lead">Percorra o Brasil do Norte ao Sul em uma jornada por cinco regiões. Em cada uma, supere paradas temáticas e derrote o chefe da região para avançar.</p>
-        </header>
-        <button id="campaign-continue-btn" class="bq5-btn bq5-btn--gold bq5-btn--block" type="button" data-action="campaign-continue">Iniciar campanha</button>
-        <button id="campaign-restart-btn" class="bq5-btn bq5-btn--red bq5-btn--block" type="button" data-action="campaign-restart">Recomeçar jornada</button>
-      </section>
-
+      <!-- Alpha #22: o hub da jornada (Iniciar/Continuar + Recomeçar) foi removido —
+           a campanha abre direto no mapa; a dificuldade vive no menu de opções do mapa. -->
       <!-- ===== CAMPANHA: mapa + região em destaque (Alpha #6) ===== -->
       <section id="screen-campaign-map" class="bq5-screen bq5-cmap" data-screen="campaign-map" aria-labelledby="campaign-title" hidden>
         <div class="bq5-cmap__toolbar">
           <button id="campaign-back-map" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-map-back" hidden><span class="bq5-sr-only">Mapa do Brasil</span></button>
+          <!-- Alpha #22: menu de opções da campanha (troca de dificuldade) dentro do mapa. -->
           <button id="campaign-back-menu" class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-back">Sair da campanha</button>
+          <!-- Alpha 22.1: menu de dificuldade = botão verde com texto, à direita de "Sair da campanha". -->
+          <button id="campaign-options-btn" class="bq5-btn bq5-btn--green bq5-btn--sm" type="button" data-action="campaign-options-open" aria-controls="campaign-options-popup">dificuldade</button>
         </div>
         <header class="bq5-screen__head">
           <div class="bq5-cmap__titlerow">
@@ -515,12 +552,23 @@
           <p id="campaign-region-state" class="bq5-hint"></p>
         </div>
 
-        <section id="campaign-tiers-section" class="bq5-section" aria-labelledby="campaign-tiers-title">
-          <h2 id="campaign-tiers-title" class="bq5-section__title">Dificuldade</h2>
-          <div id="campaign-tiers" class="bq5-choices" role="radiogroup" aria-labelledby="campaign-tiers-title"></div>
-          <p id="campaign-tier-hint" class="bq5-hint"></p>
-        </section>
         <ol id="campaign-route" class="bq5-route" aria-label="Paradas da região em destaque"></ol>
+
+        <!-- Alpha #22: menu de opções da campanha — pop-up dentro do mapa que substitui os
+             seletores de dificuldade da tela. A troca NÃO reseta o progresso das outras.
+             "Recomeçar jornada" foi removido de vez (decisão P2). -->
+        <div id="campaign-options-popup" class="bq5-profile__popup" hidden>
+          <div class="bq5-profile__popup-backdrop" data-action="campaign-options-close"></div>
+          <section class="bq5-profile__popup-panel painel-interno" role="dialog" aria-modal="true" aria-labelledby="campaign-options-title">
+            <h2 id="campaign-options-title" class="bq5-profile__popup-title">Opções da campanha</h2>
+            <section id="campaign-tiers-section" class="bq5-section" aria-labelledby="campaign-tiers-title">
+              <h3 id="campaign-tiers-title" class="bq5-section__title">Dificuldade</h3>
+              <div id="campaign-tiers" class="bq5-choices" role="radiogroup" aria-labelledby="campaign-tiers-title"></div>
+              <p id="campaign-tier-hint" class="bq5-hint"></p>
+            </section>
+            <button class="bq5-btn bq5-btn--ghost bq5-btn--sm" type="button" data-action="campaign-options-close">Fechar</button>
+          </section>
+        </div>
       </section>
 
       <!-- ===== CAMPANHA: desafio do chefe (módulo 12) ===== -->
@@ -672,16 +720,13 @@
           <h1 id="mp-setup-title" class="bq5-screen__title">Criar partida</h1>
           <p id="mp-setup-lead" class="bq5-screen__lead">Nesta tela os dois aparelhos se conectam, e é preciso estar na mesma rede Wi-Fi.</p>
         </header>
-        <div class="bq5-screen__body">
-          <div class="bq5-field">
-            <label class="bq5-label" for="mp-nick">Seu apelido</label>
-            <input id="mp-nick" class="bq5-input" type="text" maxlength="16" autocomplete="off" placeholder="Explorador">
-          </div>
+        <!-- Alpha 22.1: a tela inteira usa o painel verde. -->
+        <div class="painel bq5-screen__body">
           <section class="bq5-section" aria-labelledby="mp-role-title">
             <h2 id="mp-role-title" class="bq5-section__title">O que você vai fazer?</h2>
             <div id="mp-role" class="bq5-choices bq5-mprole" role="radiogroup" aria-labelledby="mp-role-title">
-              <button class="bq5-choice" type="button" role="radio" aria-checked="false" aria-controls="mp-panel-host" tabindex="0" data-action="mp-role" data-value="host"><span class="bq5-choice__label">Criar sala</span><span class="bq5-choice__hint">Sou o anfitrião</span></button>
-              <button class="bq5-choice" type="button" role="radio" aria-checked="false" aria-controls="mp-panel-join" tabindex="0" data-action="mp-role" data-value="join"><span class="bq5-choice__label">Entrar em uma sala</span><span class="bq5-choice__hint">Tenho o código</span></button>
+              <button class="bq5-choice bq5-btn--gold" type="button" role="radio" aria-checked="false" aria-controls="mp-panel-host" tabindex="0" data-action="mp-role" data-value="host"><span class="bq5-choice__label">Criar sala</span><span class="bq5-choice__hint">Sou o anfitrião</span></button>
+              <button class="bq5-choice bq5-btn--green" type="button" role="radio" aria-checked="false" aria-controls="mp-panel-join" tabindex="0" data-action="mp-role" data-value="join"><span class="bq5-choice__label">Entrar em uma sala</span><span class="bq5-choice__hint">Tenho o código</span></button>
             </div>
             <p id="mp-role-hint" class="bq5-hint">Escolha uma das opções para continuar.</p>
           </section>
@@ -711,7 +756,7 @@
               <div class="bq5-mpcode-actions">
                 <button id="mp-host-scan" class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="mp-qr-scan" data-value="host" hidden>Ler QR Code</button>
                 <button id="mp-host-photo" class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="mp-qr-photo" data-value="host">Ler por foto</button>
-                <button id="mp-host-connect" class="bq5-btn bq5-btn--primary bq5-btn--sm" type="button" data-action="mp-host-connect" disabled>Conectar</button>
+                <button id="mp-host-connect" class="bq5-btn bq5-btn--gold bq5-btn--sm" type="button" data-action="mp-host-connect" disabled>Conectar</button>
               </div>
               <p id="mp-host-scan-note" class="bq5-hint" hidden>A câmera ao vivo não está disponível neste endereço/navegador. Toque em “Ler por foto” para fotografar o QR, ou peça o texto em “Copiar código” e cole aqui.</p>
             </div>
@@ -729,7 +774,7 @@
               <div class="bq5-mpcode-actions">
                 <button id="mp-join-scan" class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="mp-qr-scan" data-value="join" hidden>Ler QR Code</button>
                 <button id="mp-join-photo" class="bq5-btn bq5-btn--secondary bq5-btn--sm" type="button" data-action="mp-qr-photo" data-value="join">Ler por foto</button>
-                <button id="mp-join-go" class="bq5-btn bq5-btn--primary bq5-btn--sm" type="button" data-action="mp-join-go">Entrar</button>
+                <button id="mp-join-go" class="bq5-btn bq5-btn--green bq5-btn--sm" type="button" data-action="mp-join-go">Entrar</button>
               </div>
               <p id="mp-join-scan-note" class="bq5-hint" hidden>A câmera ao vivo não está disponível neste endereço/navegador. Toque em “Ler por foto” para fotografar o QR, ou peça o texto em “Copiar código” e cole aqui.</p>
             </div>
@@ -817,6 +862,10 @@
           <figure id="mp-player-slot" class="bq5-companion" data-slot="player" data-filled="false">
             <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
           </figure>
+          <!-- Alpha #22: personagem do oponente (filtro de cor quando for igual ao do jogador 1). -->
+          <figure id="mp-opp-slot" class="bq5-companion bq5-companion--sm" data-slot="opponent" hidden aria-hidden="true">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
+          </figure>
           <figure id="mp-pet-slot" class="bq5-companion" data-slot="pet" data-filled="false">
             <div class="bq5-companion__frame"><div class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></div></div>
           </figure>
@@ -902,6 +951,10 @@
           <figure id="alt-play-player-slot" class="bq5-companion" data-slot="player" data-filled="false">
             <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
           </figure>
+          <!-- Alpha #22: personagem do oponente (filtro de cor quando for igual ao do jogador 1). -->
+          <figure id="alt-play-opp-slot" class="bq5-companion bq5-companion--sm" data-slot="opponent" hidden aria-hidden="true">
+            <div class="bq5-companion__frame"><div class="bq5-companion__art" data-art aria-hidden="true"></div></div>
+          </figure>
           <figure id="alt-play-pet-slot" class="bq5-companion" data-slot="pet" data-filled="false">
             <div class="bq5-companion__frame"><div class="bq5-companion__art" data-bq5-art-slot="mascot" data-art aria-hidden="true"></div></div>
           </figure>
@@ -976,6 +1029,29 @@
 
     </main>
 
+    <!-- ===== Alpha #22: primeira entrada — pop-up bloqueante de identidade =====
+         Abre automaticamente na primeira vez que o jogo é executado (sem perfil salvo):
+         nome pré-preenchido + escolha obrigatória do personagem. Só sai confirmando.
+         Depois, a troca fica no Perfil → Personalização. -->
+    <div id="welcome-overlay" class="bq5-profile__popup" hidden>
+      <div class="bq5-profile__popup-backdrop"></div>
+      <section class="bq5-profile__popup-panel painel-interno" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <h1 id="welcome-title" class="bq5-profile__popup-title">Bem-vindo(a) ao Brasil em 5 Eixos!</h1>
+        <p class="bq5-hint">Antes de começar, confirme seu apelido e escolha seu personagem. Você pode trocar os dois depois no Perfil.</p>
+        <form id="welcome-form" class="bq5-profile__editor" novalidate>
+          <label class="bq5-profile__label" for="welcome-name-input">Apelido</label>
+          <div class="bq5-profile__row">
+            <input id="welcome-name-input" class="bq5-profile__input" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Jogador">
+          </div>
+          <p class="bq5-profile__hint">Use um apelido, não o seu nome real.</p>
+        </form>
+        <h2 class="bq5-section__title">Escolha seu personagem</h2>
+        <div id="welcome-tiles" class="bq5-profile__picks" role="radiogroup" aria-label="Personagem"></div>
+        <p id="welcome-status" class="bq5-hint" role="status"></p>
+        <button id="welcome-confirm" class="bq5-btn bq5-btn--gold bq5-btn--block" type="button" data-action="welcome-confirm" disabled>Confirmar e jogar</button>
+      </section>
+    </div>
+
     <div id="bq5-modal-root"></div>
     <div id="bq5-toast-root" class="bq5-toasts" role="status" aria-live="polite"></div>
   </div>
@@ -1045,7 +1121,7 @@
           <span><span class="bq5-route__best"></span></span>
           <span class="bq5-route__state"></span>
         </button>
-        <div class="bq5-route__points" hidden>
+        <div class="painel bq5-route__points" hidden>
           <ul class="bq5-route__list"></ul>
           <p class="bq5-route__boss-note bq5-hint"></p>
           <button class="bq5-btn bq5-btn--primary bq5-btn--block bq5-route__boss" type="button" data-action="campaign-boss" data-value="">Desafio do chefe</button>
@@ -1057,7 +1133,7 @@
   <!-- parada da campanha; estados: locked | available | done -->
   <template id="tpl-route-point">
     <li class="bq5-point" data-state="available">
-      <button class="bq5-point__btn" type="button" data-action="campaign-point" data-value="">
+      <button class="bq5-point__btn painel-interno" type="button" data-action="campaign-point" data-value="">
         <span class="bq5-point__name"></span>
         <span class="bq5-point__best bq5-num"></span>
       </button>
@@ -1121,33 +1197,36 @@
   <!-- ============================================================
        SCRIPTS — ordem obrigatória (cada módulo depende dos anteriores)
        ============================================================ -->
-  <script src="js/config.js"></script>
-  <script src="js/util.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/bank.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/ui.js"></script>                       <!-- módulo 7 -->
-  <script src="js/art-catalog.js"></script>              <!-- módulo 16-V: catálogo de artes -->
-  <script src="js/art.js"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
-  <script src="js/audio-catalog.js"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
-  <script src="js/audio.js"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
-  <script src="js/profile.js"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
-  <script src="js/screens/profile.js"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
-  <script src="js/screens/menu.js"></script>             <!-- módulo 8 -->
-  <script src="js/screens/setup.js"></script>            <!-- módulo 9 -->
-  <script src="js/screens/play.js"></script>             <!-- módulo 10 -->
-  <script src="js/screens/results.js"></script>          <!-- módulo 11 -->
-  <script src="js/hp.js"></script>                       <!-- módulo 18: sistema de HP -->
-  <script src="js/multiplayer/lan.js"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
-  <script src="js/multiplayer/qr.js"></script>           <!-- geração local de QR Code suplementar -->
-  <script src="js/multiplayer/qr-reader.js"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
-  <script src="js/multiplayer/local.js"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
-  <script src="js/multiplayer/alt.js"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
-  <script src="js/campaign.js"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
-  <script src="js/screens/campaign.js"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
+  <script src="js/config.js?v=alpha22.2"></script>
+  <script src="js/util.js?v=alpha22.2"></script>
+  <script src="js/storage.js?v=alpha22.2"></script>
+  <script src="js/bank.js?v=alpha22.2"></script>
+  <script src="js/engine.js?v=alpha22.2"></script>
+  <script src="js/ui.js?v=alpha22.2"></script>                       <!-- módulo 7 -->
+  <script src="js/art-catalog.js?v=alpha22.2"></script>              <!-- módulo 16-V: catálogo de artes -->
+  <script src="js/art.js?v=alpha22.2"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
+  <script src="js/audio-catalog.js?v=alpha22.2"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
+  <script src="js/audio.js?v=alpha22.2"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
+  <script src="js/profile.js?v=alpha22.2"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
+  <script src="js/screens/profile.js?v=alpha22.2"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
+  <script src="js/screens/menu.js?v=alpha22.2"></script>             <!-- módulo 8 -->
+  <script src="js/screens/setup.js?v=alpha22.2"></script>            <!-- módulo 9 -->
+  <script src="js/screens/play.js?v=alpha22.2"></script>             <!-- módulo 10 -->
+  <script src="js/screens/results.js?v=alpha22.2"></script>          <!-- módulo 11 -->
+  <script src="js/hp.js?v=alpha22.2"></script>                       <!-- módulo 18: sistema de HP -->
+  <script src="js/multiplayer/lan.js?v=alpha22.2"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
+  <script src="js/multiplayer/qr.js?v=alpha22.2"></script>           <!-- geração local de QR Code suplementar -->
+  <script src="js/multiplayer/qr-reader.js?v=alpha22.2"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
+  <script src="js/multiplayer/local.js?v=alpha22.2"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
+  <script src="js/multiplayer/alt.js?v=alpha22.2"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
+  <script src="js/campaign.js?v=alpha22.2"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
+<script src="js/daily.js?v=alpha22.2"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
+        <script src="js/screens/daily.js?v=alpha22.2"></script>
+  <script src="js/screens/campaign.js?v=alpha22.2"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
   <!-- Módulo 15: bootstrap final (boot -> banco real -> menu). Deve ser o último script. -->
-  <script src="js/fx.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/fx.js?v=alpha22.2"></script>
+  <script src="js/screens/welcome.js?v=alpha22.2"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
+  <script src="js/main.js?v=alpha22.2"></script>
   <!-- M15 final (regra 9 do PROGRESS): dev/ui-preview.js desativado — a pré-visualização
        temporária de ?preview=menu não faz parte da distribuição; o arquivo permanece em dev/. -->
 </body>

@@ -70,7 +70,7 @@
     scenes: {
       menu: 'musica-menu-1',
       profile: 'musica-menu-1',
-      'campaign-hub': 'musica-menu-1',
+      /* Alpha #22: 'campaign-hub' saiu (a campanha abre direto no mapa). */
       'campaign-map': 'musica-menu-1',
       'mp-mode': 'musica-lobby-1',
       'mp-setup': 'musica-lobby-1',

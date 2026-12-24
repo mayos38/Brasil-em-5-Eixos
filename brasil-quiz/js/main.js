@@ -23,7 +23,7 @@
   // módulos-base + telas essenciais à navegação. Os demais módulos são opcionais
   // e se autoinicializam ao carregar (assinando o barramento de eventos da UI).
   var REQUIRED_MODULES = ['config', 'util', 'storage', 'bank', 'engine', 'ui'];
-  var REQUIRED_SCREENS = ['menu', 'profile', 'setup', 'play', 'results'];
+  var REQUIRED_SCREENS = ['menu', 'daily', 'profile', 'setup', 'play', 'results']; // alpha 21: tela do desafio diário
 
   // Telas com sessão ativa: o voltar físico delega à ação de saída já existente
   // (que pede confirmação e segue as regras do motor). Nunca desempilha a pilha
@@ -197,10 +197,22 @@
     }
     phase = 'ready';
     installPlatformHooks(); // Capacitor (guardado; no-op fora do empacotamento)
+    maybeOpenWelcome();     // Alpha #22: primeira entrada sem perfil salvo
     log('banco carregado (' + count + ' questões) — menu exibido');
     if (typeof hooks.onReady === 'function') {
       try { hooks.onReady({ count: count }); } catch (e) { /* gancho opcional */ }
     }
+  }
+
+  // Alpha #22: na primeira execução (sem perfil salvo) o pop-up de identidade
+  // abre automaticamente sobre o menu. Guardado: ausência do módulo não é erro.
+  function maybeOpenWelcome() {
+    var welcome = BQ5.screens && BQ5.screens.welcome;
+    var profile = BQ5.profile;
+    if (!welcome || typeof welcome.open !== 'function') return;
+    if (typeof welcome.init === 'function') { try { welcome.init(); } catch (e) { /* ações já ligadas */ } }
+    if (profile && typeof profile.hasSetup === 'function' && profile.hasSetup()) return;
+    try { welcome.open(); } catch (e) { log('pop-up de boas-vindas falhou: ' + String((e && e.message) || e)); }
   }
 
   // Boot completo. options (todos opcionais):

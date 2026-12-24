@@ -119,6 +119,7 @@
       players: Array.isArray(result.players) ? result.players.slice() : null,
       ranking: Array.isArray(result.ranking) ? result.ranking.slice() : null,
       durationMs: isFiniteNumber(result.durationMs) ? result.durationMs : null,
+      dailySummary: result.dailySummary || null,
       raw: result
     };
   }
@@ -164,7 +165,11 @@
   function renderContext(result) {
     var parts = [];
     var cfg = config();
-    if (result.mode === 'solo') parts.push('Modo solo');
+    if (result.mode === 'daily') {
+      parts.push('Desafio diário');
+      if (result.dailySummary && result.dailySummary.themeLabel) parts.push(String(result.dailySummary.themeLabel));
+    }
+    else if (result.mode === 'solo') parts.push('Modo solo');
     else if (result.mode === 'campaign') parts.push('Campanha');
     else if (result.mode === '1v1' || result.mode === '1x1' || result.mode === 'duel') {
       parts.push('Confronto 1x1');
@@ -378,6 +383,33 @@
     };
   }
 
+  // Alpha 21: resumo das 3 tentativas do dia (visível só ao esgotar as tentativas).
+  function renderDailySummary(result) {
+    var api = ui();
+    var wrap = api.el('#results-daily-summary');
+    if (!wrap) return;
+    var summary = result && result.dailySummary;
+    if (!summary || !Array.isArray(summary.attempts) || !summary.attempts.length) { api.hidden(wrap, true); return; }
+    var list = api.el('#results-daily-summary-list');
+    if (list && typeof list.removeChild === 'function') {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      summary.attempts.forEach(function (att) {
+        var li = global.document.createElement('li');
+        li.className = 'bq5-daily-summary__item painel-interno';
+        var label = att.aborted ? 'Tentativa ' + (att.n || '?') + ' (saída no meio)' : 'Tentativa ' + (att.n || '?');
+        var value = (Number(att.right) || 0) + '/' + (Number(att.total) || 5) +
+          (att.pct != null ? ' · ' + att.pct + '%' : '') + ' · ' + (Number(att.score) || 0) + ' pts';
+        var name = global.document.createElement('span');
+        name.className = 'bq5-daily-summary__name'; name.textContent = label;
+        var val = global.document.createElement('strong');
+        val.className = 'bq5-daily-summary__value bq5-num'; val.textContent = value;
+        li.appendChild(name); li.appendChild(val);
+        list.appendChild(li);
+      });
+    }
+    api.hidden(wrap, false);
+  }
+
   function recordHistory(result) {
     var s = storage();
     if (!s || typeof s.getJSON !== 'function' || typeof s.setJSON !== 'function') return false;
@@ -388,8 +420,10 @@
     history.unshift(entry);
     if (history.length > HISTORY_LIMIT) history = history.slice(0, HISTORY_LIMIT);
     s.setJSON(key, history);
+    if (entry && entry.mode === 'daily') return true; // Alpha 21: diário entra só no registro visível
     // Alpha 12: agrega as estatísticas de carreira (persistentes, nunca truncadas).
     recordCareer(entry);
+    recordAxisStats(entry); // Alpha 21: acumulador infinito por eixo (melhor/pior por aproveitamento)
     return true;
   }
 
@@ -446,6 +480,67 @@
     Object.keys(base).forEach(function (k) { if (saved[k] !== undefined) base[k] = saved[k]; });
     if (!base.modes || typeof base.modes !== 'object' || Array.isArray(base.modes)) base.modes = {};
     return base;
+  }
+
+
+  // Alpha 21 — acumulador INFINITO por eixo (o histórico visível segue limitado a 60).
+  var AXIS_STATS_KEY = 'bq5_axis_stats_v1';
+  function axisStatsKey() {
+    var keys = config().storageKeys || {};
+    return keys.axisStats || AXIS_STATS_KEY;
+  }
+  function defaultAxisStats() { return { axes: Object.create(null) }; }
+  function foldEntryIntoAxes(axes, entry) {
+    if (!entry || typeof entry !== 'object') return;
+    var tierLabels = (config().tierLabels) || {};
+    var diffLabel = tierLabels[entry.diff] != null ? String(tierLabels[entry.diff]) : null;
+    function boxFor(key) {
+      if (!axes[key]) axes[key] = { total: 0, right: 0, diffs: Object.create(null) };
+      return axes[key];
+    }
+    var perf = Array.isArray(entry.performance) ? entry.performance : null;
+    if (perf && perf.length) {
+      perf.forEach(function (p) {
+        if (!p || !p.axis) return;
+        var box = boxFor(String(p.axis));
+        box.total += Number(p.total) || 0;
+        box.right += Number(p.right) || 0;
+        if (diffLabel) box.diffs[diffLabel] = (box.diffs[diffLabel] || 0) + (Number(p.total) || 0);
+      });
+    } else if (entry.theme && entry.theme !== 'all') {
+      var single = boxFor(String(entry.theme));
+      single.total += Number(entry.total) || 0;
+      single.right += Number(entry.right) || 0;
+      if (diffLabel) single.diffs[diffLabel] = (single.diffs[diffLabel] || 0) + (Number(entry.total) || 0);
+    }
+  }
+  function recordAxisStats(entry) {
+    var s2 = storage();
+    if (!s2 || typeof s2.getJSON !== 'function' || typeof s2.setJSON !== 'function') return false;
+    var saved = s2.getJSON(axisStatsKey(), null);
+    var stats = (saved && typeof saved === 'object' && saved.axes) ? saved : defaultAxisStats();
+    if (!stats.axes || typeof stats.axes !== 'object') stats.axes = Object.create(null);
+    foldEntryIntoAxes(stats.axes, entry);
+    try { s2.setJSON(axisStatsKey(), stats); } catch (e) { return false; }
+    // setJSON é fire-and-forget: confirma por leitura de volta.
+    if (typeof s2.getJSON === 'function') {
+      try { var back = s2.getJSON(axisStatsKey(), null); return !!(back && back.axes); } catch (e2) {}
+    }
+    return true;
+  }
+  function getAxisStats() {
+    var s2 = storage();
+    if (!s2 || typeof s2.getJSON !== 'function') return defaultAxisStats();
+    var saved = s2.getJSON(axisStatsKey(), null);
+    if (saved && typeof saved === 'object' && saved.axes) return saved;
+    // Migração única: semeia o acumulador a partir das últimas 60 partidas gravadas.
+    var history = s2.getJSON(historyKey(), []);
+    var stats = defaultAxisStats();
+    if (Array.isArray(history)) {
+      history.forEach(function (entry) { if (!entry || entry.mode !== 'daily') foldEntryIntoAxes(stats.axes, entry); });
+    }
+    if (typeof s2.setJSON === 'function') s2.setJSON(axisStatsKey(), stats);
+    return stats;
   }
 
   // Registra no histórico um resultado que NÃO passa pela tela de resultados
@@ -518,6 +613,7 @@
     renderScore(result);
     renderPerformance(result);
     renderRanking(result);
+    renderDailySummary(result);
     renderReview(review);
 
     if (result.stage) ui().hidden('#results-campaign', false);
@@ -570,6 +666,7 @@
     toMenu: toMenu,
     getHistory: getHistory,
     getCareer: getCareer,
+    getAxisStats: getAxisStats,
     current: function () { return clonePlain(currentResult); },
     review: function () { return clonePlain(currentReview); },
     state: function () {

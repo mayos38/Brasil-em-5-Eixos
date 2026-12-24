@@ -16,8 +16,10 @@
   global.BQ5_ART_CATALOG = {
     version: 1,
     /* Alpha #20: revisão 4 — capivara nova (mascots/capivara.png) e onça
-       aprimorada no mesmo caminho; cache-bust para não mostrar versão antiga. */
-    revision: 4,
+       aprimorada no mesmo caminho; cache-bust para não mostrar versão antiga.
+       Alpha #22: revisão 5 — Exploradora + folhas de animação (idle/dano) dos
+       personagens e idle dos mascotes; cache-bust obrigatório. */
+    revision: 5,
     defaults: {
       characterId: 'explorador',
       mascotId: 'capivara-cartografica',
@@ -28,20 +30,48 @@
 
     /* Personagens do jogador. Para trocar a arte, substitua o arquivo
        mantendo o mesmo caminho OU altere src e revision. */
+    /* Alpha #22: personagens com arte própria. `animations` descreve folhas de
+       sprites (frame fw×fh, índice das células em ordem row-major) que o BQ5.art
+       reproduz como animação; `once: true` = toca uma vez e volta ao 1º quadro.
+       Medido no disco: idle 3×3 de 64 px com a última célula vazia (8 quadros);
+       dano-sofrido 2×2 de 64 px ([pose, flash] repetido — piscar duplo). */
     characters: [
       {
         id: 'explorador',
         name: 'Explorador',
-        description: 'Personagem provisório para testar a área de avatar.',
-        src: 'assets/art/characters/explorador.svg',
+        description: 'Personagem padrão do explorador (Alpha #22), com idle e dano animados.',
+        src: 'assets/art/characters/Explorador.png',
         alt: 'Personagem ilustrado Explorador',
         fit: 'contain',
         moods: {
-          idle: 'assets/art/characters/explorador.svg',
-          happy: 'assets/art/characters/explorador.svg',
-          sad: 'assets/art/characters/explorador.svg'
+          idle: 'assets/art/characters/Explorador.png',
+          happy: 'assets/art/characters/Explorador.png',
+          sad: 'assets/art/characters/Explorador.png'
         },
-        origin: 'Arte provisória original do projeto',
+        animations: {
+          idle: { src: 'assets/art/characters/Explorador-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 10 },
+          dano: { src: 'assets/art/characters/Explorador-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 12, once: true }
+        },
+        origin: 'Arte fornecida pelo jogo (Alpha #22)',
+        license: 'Criação interna — sem dependência externa'
+      },
+      {
+        id: 'exploradora',
+        name: 'Exploradora',
+        description: 'Personagem alternativo do explorador (Alpha #22), com idle e dano animados.',
+        src: 'assets/art/characters/Exploradora.png',
+        alt: 'Personagem ilustrada Exploradora',
+        fit: 'contain',
+        moods: {
+          idle: 'assets/art/characters/Exploradora.png',
+          happy: 'assets/art/characters/Exploradora.png',
+          sad: 'assets/art/characters/Exploradora.png'
+        },
+        animations: {
+          idle: { src: 'assets/art/characters/Exploradora-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 10 },
+          dano: { src: 'assets/art/characters/Exploradora-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 12, once: true }
+        },
+        origin: 'Arte fornecida pelo jogo (Alpha #22)',
         license: 'Criação interna — sem dependência externa'
       }
     ],
@@ -62,6 +92,11 @@
         fit: 'contain',
         /* Imagem 64×64; bounds = área não transparente (px). Só afeta a exibição. */
         sprite: { size: 64, bounds: { x: 10, y: 12, w: 32, h: 33 } },
+        /* Alpha #22: idle em folha 2×3 de 64 px — o quadro base repete no meio
+           do ciclo (pausa natural do balanço); reproduzido na ordem row-major. */
+        animations: {
+          idle: { src: 'assets/art/mascots/capivara-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5], fps: 10 }
+        },
         moods: {
           idle: 'assets/art/mascots/capivara.png',
           happy: 'assets/art/mascots/capivara.png',
@@ -81,6 +116,11 @@
         src: 'assets/art/mascots/arara.png',
         alt: 'Ilustração de uma arara em cores vivas',
         fit: 'contain',
+        /* Alpha #22: idle em folha 3×3 de 100 px (7 células úteis; a repetição
+           do 1º quadro no meio cria a pausa do ciclo). */
+        animations: {
+          idle: { src: 'assets/art/mascots/arara-idle.png', fw: 100, fh: 100, frames: [0, 1, 2, 3, 4, 5, 6], fps: 10 }
+        },
         moods: {
           idle: 'assets/art/mascots/arara.png',
           happy: 'assets/art/mascots/arara.png',
@@ -96,6 +136,10 @@
         src: 'assets/art/mascots/onca-pintada.png',
         alt: 'Ilustração de uma onça-pintada',
         fit: 'contain',
+        /* Alpha #22: idle em folha 2×3 de 64 px (6 quadros distintos). */
+        animations: {
+          idle: { src: 'assets/art/mascots/onca-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5], fps: 10 }
+        },
         moods: {
           idle: 'assets/art/mascots/onca-pintada.png',
           happy: 'assets/art/mascots/onca-pintada.png',

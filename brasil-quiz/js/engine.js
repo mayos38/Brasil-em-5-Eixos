@@ -49,10 +49,26 @@
     return a;
   }
 
+  // Alpha 22 (correção do diário): questões pré-montadas (modo daily) carregam a
+  // dificuldade NUMÉRICA do banco (1..4), enquanto config.questionTimeMs usa as
+  // CHAVES de tier ('edu'/'normal'/'dificil'/'geografo'). Sem esta ponte, o diário
+  // caía no questionTimeDefaultMs (15 s) em vez dos tempos do Alpha #1
+  // (30/30/40/50 s). Resolve número -> chave via config.tiers (fonte única).
+  function tierKeyFor(diff) {
+    if (typeof diff !== 'number') return diff;
+    var tiers = cfg().tiers || {};
+    for (var k in tiers) {
+      if (Object.prototype.hasOwnProperty.call(tiers, k) &&
+          Array.isArray(tiers[k]) && tiers[k].indexOf(diff) !== -1) return k;
+    }
+    return diff; // sem correspondência: mantém o fallback de questionTimeDefaultMs
+  }
+
   // Tempo (ms) por questão para a dificuldade: config.questionTimeMs pode ser
   // um objeto { tier: ms } ou, por compatibilidade, um número único.
   function timeFor(diff) {
     var c = cfg(), t = c.questionTimeMs;
+    diff = tierKeyFor(diff);
     if (t && typeof t === 'object') {
       if (isInt(t[diff]) && t[diff] > 0) return t[diff];
     } else if (isInt(t) && t > 0) return t;
@@ -135,6 +151,10 @@
       result.pct = Math.round((G.right / total) * 100);
       var rec = storage() ? storage().recordSoloScore(G.score) : { prev: G.score, best: G.score };
       result.record = { prev: rec.prev, best: rec.best };
+    } else if (G.mode === 'daily') {
+      // Alpha 21 — diário: só pct; o registro de tentativas/histórico é do
+      // módulo BQ5.daily + resultados (não persiste aqui, como na campanha).
+      result.pct = Math.round((G.right / total) * 100);
     } else if (G.mode === 'campaign') {
       // protótipo endStage(): done[region]=true; best só aumenta
       var r2 = storage() ? storage().completeStage(G.region, G.score) : null;
@@ -199,10 +219,34 @@
 
     var mode = o.mode;
     if (mode !== 'solo' && mode !== 'campaign') {
-      return { ok: false, code: 'INVALID_MODE', errors: ["mode deve ser 'solo' ou 'campaign'"] };
+      // Alpha 21 — modo diário: o quiz é PRÉ-MONTADO pelo chamador (BQ5.daily)
+      // a partir de data/daily-questions.json, com dificuldade sorteada por
+      // questão. Este ramo não usa pool/buildQuiz; só valida e assume o array.
+      if (mode !== 'daily') {
+        return { ok: false, code: 'INVALID_MODE', errors: ["mode deve ser 'solo' ou 'campaign'"] };
+      }
     }
 
     var c = cfg();
+
+    // Alpha 21 — variáveis compartilhadas pelos três modos.
+    var quiz;
+    var firstLimitMs;
+    if (mode === 'daily') {
+      var dq = o.quiz;
+      if (!Array.isArray(dq) || dq.length < 1) {
+        return { ok: false, code: 'BAD_QUIZ', errors: ["modo daily exige opts.quiz com questões já instanciadas"] };
+      }
+      for (var di = 0; di < dq.length; di++) {
+        var it = dq[di];
+        if (!it || typeof it.txt !== 'string' || !Array.isArray(it.o) || it.o.length !== 4 ||
+            !(typeof it.a === 'number') || it.a < 0 || it.a > 3) {
+          return { ok: false, code: 'BAD_QUIZ', errors: ['opts.quiz contém questão em formato inválido (índice ' + di + ')'] };
+        }
+      }
+      quiz = dq.slice();
+      firstLimitMs = timeFor(quiz[0].d);
+    } else {
 
     var theme = o.theme === undefined ? 'all' : o.theme;
     if (theme !== 'all' && (c.themes || []).indexOf(theme) === -1) {
@@ -239,19 +283,23 @@
       return { ok: false, code: 'NO_QUESTIONS', errors: ['nenhuma questão disponível para esses parâmetros'] };
     }
 
+    firstLimitMs = timeFor(diff);
+
+    } // fim do ramo solo/campaign (alpha 21)
+
     G = {
       mode: mode,
-      theme: theme,
-      diff: diff,
-      region: region,
+      theme: mode === 'daily' ? 'all' : theme,
+      diff: mode === 'daily' ? null : diff,
+      region: region && mode !== 'daily' ? region : region,
       quiz: quiz,
       i: 0,
       score: 0,
       right: 0,
       review: [],
       locked: false,
-      limitMs: timeFor(diff),
-      tEnd: clock() + timeFor(diff),
+      limitMs: firstLimitMs,
+      tEnd: clock() + firstLimitMs,
       lastChoice: -1,
       finished: false,
       result: null
@@ -510,6 +558,9 @@
     G.i++;
     G.locked = false;
     G.lastChoice = -1;
+    // Alpha 21 — no diário cada questão tem sua própria dificuldade (d2/d3
+    // sorteadas), então o prazo acompanha a tier da nova questão.
+    if (G.mode === 'daily') G.limitMs = timeFor(G.quiz[G.i].d);
     G.tEnd = clock() + G.limitMs;
     return { ok: true, finished: false, index: G.i, total: G.quiz.length };
   };

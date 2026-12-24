@@ -78,6 +78,12 @@
 
   var Profile = {};
 
+  // Alpha #22: true quando o jogador JÁ passou pela primeira entrada (existe
+  // perfil salvo). Sem isso o bootstrap abre o pop-up de identidade.
+  Profile.hasSetup = function () {
+    return readSaved() !== null;
+  };
+
   // { name, characterId, mascotId } — somente leitura; nunca muta estado.
   Profile.get = function () {
     var sel = artSelection();

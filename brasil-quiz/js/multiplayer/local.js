@@ -38,7 +38,6 @@
   var PROTOCOL = 1;
   var MP_SCREENS = ['mp-mode', 'mp-setup', 'mp-theme', 'mp-wait', 'mp-play',
     'mp-alt-pick', 'mp-alt-play', 'mp-alt-end', 'mp-alt-msg'];
-  var NICK_KEY = 'bq5_mp_nickname';
 
   // Alpha 13: o nome padrão vem do perfil local — nada de "Explorador" na partida.
   function defaultName() {
@@ -98,6 +97,7 @@
       closed: false,
       meName: defaultName(),
       oppName: 'Oponente',
+      oppChar: null,       // Alpha #22: personagem do oponente (characterId) ou null
       theme: 'all',
       total: 0,
       target: 0,
@@ -128,6 +128,51 @@
 
   function meKey() { return S.role === 'host' ? 'host' : 'guest'; }
   function oppKey() { return S.role === 'host' ? 'guest' : 'host'; }
+
+  // Alpha #22: o meu personagem viaja no protocolo; a arte do oponente é pintada no slot dele.
+  function myCharId() {
+    var art = BQ5.art;
+    if (!art || typeof art.selection !== 'function') return null;
+    var id = art.selection().characterId;
+    return typeof id === 'string' && id ? id : null;
+  }
+
+  function oppSlotForVariant() {
+    return S.variant === 'alternative' ? '#alt-play-opp-slot' : '#mp-opp-slot';
+  }
+
+  function paintOpponentArt(slotSel) {
+    var api = ui();
+    if (!api || typeof api.el !== 'function') return;
+    var id = S.oppChar;
+    if (!id) return; // sem personagem do oponente (peer antigo): o slot continua oculto
+    var slot = api.el(slotSel);
+    if (!slot) return;
+    var node = slot.querySelector ? slot.querySelector('.bq5-companion__art') : null;
+    var art = BQ5.art;
+    if (node && art && typeof art.render === 'function') {
+      // data-bq5-art-id garante que a animação de dano (art.flash) use o personagem certo
+      node.setAttribute('data-bq5-art-id', id);
+      try { art.render(node, 'characters', id, 'idle'); } catch (error) { /* arte é opcional */ }
+    }
+    slot.hidden = false;
+    slot.setAttribute('aria-hidden', 'false');
+    var mine = myCharId();
+    if (mine && S.oppChar === mine) slot.classList.add('bq5-companion--tinted'); // filtro de cor: mesmo personagem
+    else slot.classList.remove('bq5-companion--tinted');
+  }
+
+  function hideOpponentArt() {
+    var api = ui();
+    if (!api || typeof api.el !== 'function') return;
+    ['#mp-opp-slot', '#alt-play-opp-slot'].forEach(function (sel) {
+      var slot = api.el(sel);
+      if (!slot) return;
+      slot.hidden = true;
+      slot.setAttribute('aria-hidden', 'true');
+      slot.classList.remove('bq5-companion--tinted');
+    });
+  }
   function myRight() { return S.abs[meKey()].right; }
   function oppRight() { return S.abs[oppKey()].right; }
   function myPoints() { return S.abs[meKey()].points; }
@@ -278,8 +323,6 @@
     S.uiRole = null;
     S.closed = false;
     S.pendingNote = note || '';
-    var saved = storage() && typeof storage().getJSON === 'function' ? storage().getJSON(NICK_KEY, '') : '';
-    setValue('#mp-nick', saved || '');
     setValue('#mp-host-code', '');
     setValue('#mp-host-answer', '');
     setValue('#mp-join-offer', '');
@@ -300,11 +343,10 @@
   }
 
   function readNick() {
-    var nickDefault = defaultName();
-    var name = sanitizeName(getValue('#mp-nick'), nickDefault);
-    S.meName = name;
-    if (storage() && typeof storage().setJSON === 'function') storage().setJSON(NICK_KEY, name === nickDefault ? '' : name);
-    return name;
+    /* Alpha 22.1: o apelido do multiplayer é sempre o nome do perfil —
+       o campo "Seu apelido" saiu da tela criar partida. */
+    S.meName = defaultName();
+    return S.meName;
   }
 
   function closeLink() {
@@ -740,7 +782,7 @@
       if (transport !== S.transport) return;
       if (S.role === 'guest') {
         S.meName = sanitizeName(S.meName, defaultName());
-        send({ t: 'hello', name: S.meName });
+        send({ t: 'hello', name: S.meName, char: myCharId() });
       }
     };
     transport.onOpen(opened);
@@ -816,9 +858,11 @@
     }
     clearTimer('connect');
     S.oppName = sanitizeName(msg.name, 'Jogador 2');
+    S.oppChar = typeof msg.char === 'string' && msg.char ? msg.char : null;
     readNick();
     S.phase = 'lobby';
-    send({ t: 'welcome', name: S.meName, variant: S.variant });
+    send({ t: 'welcome', name: S.meName, variant: S.variant, char: myCharId() });
+    paintOpponentArt(oppSlotForVariant());
     goTheme();
   }
 
@@ -826,7 +870,9 @@
     if (S.phase !== 'connecting' && S.phase !== 'setup') return;
     S.oppName = sanitizeName(msg.name, 'Anfitrião');
     if (typeof msg.variant === 'string' && (msg.variant === 'classic' || Object.prototype.hasOwnProperty.call(variants, msg.variant))) S.variant = msg.variant;
+    S.oppChar = typeof msg.char === 'string' && msg.char ? msg.char : null;
     S.phase = 'lobby';
+    paintOpponentArt(oppSlotForVariant());
     goWait();
   }
 
@@ -972,6 +1018,7 @@
     S.myAnswered = false;
     S.oppAnswered = false;
     S.result = null;
+    hideOpponentArt(); // Alpha #22: o slot do oponente reaparece quando a partida volta a rodar
   }
 
   function announceMatchStart() {
@@ -1078,6 +1125,10 @@
 
     var needScreen = api.currentScreen() !== 'mp-play';
     if (needScreen) api.showScreen('mp-play', { history: false, clearHistory: true });
+    // Alpha 21: painel por eixo também no duelo clássico (tema da questão atual).
+    if (global.BQ5.screens && BQ5.screens.daily && typeof BQ5.screens.daily.applyEixoFrame === 'function') {
+      BQ5.screens.daily.applyEixoFrame(String(pub.t || ''), '#screen-mp-play');
+    }
 
     api.hidden('#mp-feedback', true);
     api.text('#mp-feedback-title', '');
@@ -1129,6 +1180,7 @@
     api.text('#mp-score-opp', oppRight());
     api.text('#mp-name-me', 'Você');
     api.text('#mp-name-opp', displayOpp());
+    paintOpponentArt('#mp-opp-slot'); // Alpha #22: mantém a arte do oponente visível durante os rounds
     var score = api.el('#mp-score');
     if (score) score.setAttribute('aria-label', 'Acertos: você ' + myRight() + ', ' + displayOpp() + ' ' + oppRight());
 
@@ -1568,6 +1620,7 @@
     S.variant = variant;
     S.theme = theme;
     S.meName = name;
+    hideOpponentArt(); // Alpha #22: limpa o slot do oponente ao sair/desconectar
     if (link && typeof link.close === 'function') {
       try { link.close(); } catch (error) { /* ignora */ }
     } else if (transport && typeof transport.close === 'function') {
@@ -1687,6 +1740,8 @@
     connected: function () { return !!(S.transport && typeof S.transport.isOpen === 'function' && S.transport.isOpen()); },
     meName: function () { return S.meName; },
     oppName: displayOpp,
+    meChar: myCharId, // Alpha #22: personagem de cada lado (para a variante alternativa)
+    oppChar: function () { return S.oppChar || null; },
     theme: function () { return S.theme; },
     phase: function () { return S.phase; },
     setPhase: function (value) { S.phase = value; },

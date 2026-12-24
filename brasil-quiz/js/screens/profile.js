@@ -307,7 +307,7 @@
     }
     for (var i = 0; i < history.length; i++) {
       var entry = history[i];
-      if (!entry || typeof entry !== 'object') continue;
+      if (!entry || typeof entry !== 'object' || entry.mode === 'daily') continue; // Alpha 21: diário fora das estatísticas de eixo
       var diffLabel = tierLabels[entry.diff] != null ? String(tierLabels[entry.diff]) : null;
       var perf = Array.isArray(entry.performance) ? entry.performance : null;
       if (perf && perf.length) {
@@ -413,7 +413,16 @@
   // Cartão "Estatísticas por tema": onde mais erra, onde mais acerta (bruto,
   // % e dificuldade predominante) e o detalhe de cada eixo.
   function renderThemeStats(history) {
-    var axes = themeAggregates(history);
+    // Alpha 21: fonte primária é o acumulador infinito (results.getAxisStats);
+    // o histórico de 60 partidas só serve de fallback/migração.
+    var axes = null;
+    try {
+      if (BQ5.results && typeof BQ5.results.getAxisStats === 'function') {
+        var stored = BQ5.results.getAxisStats();
+        if (stored && stored.axes && Object.keys(stored.axes).some(function (k) { return (Number(stored.axes[k].total) || 0) > 0; })) axes = stored.axes;
+      }
+    } catch (error) { /* cai no fallback abaixo */ }
+    if (!axes) axes = themeAggregates(history);
     var keys = Object.keys(axes).filter(function (key) { return axes[key].total > 0; });
     var empty = el('#profile-theme-empty');
     var list = el('#profile-theme-list');
@@ -430,24 +439,36 @@
     }
     if (empty) empty.hidden = true;
 
-    var worst = null, best = null;
-    for (var i = 0; i < keys.length; i++) {
-      var box = axes[keys[i]];
-      var wrong = Math.max(0, box.total - box.right);
-      if (!worst || wrong > (axes[worst].total - axes[worst].right)) worst = keys[i];
-      if (!best || box.right > axes[best].right) best = keys[i];
+    // Alpha 21: melhor/pior por APROVEITAMENTO (%), só com >=5 questões no eixo;
+    // se houver 2+ elegíveis, o mesmo eixo nunca é os dois (empate resolve pelo
+    // segundo colocado). Com 0 ou 1 elegível, mostra '—' no outro cartão.
+    var eligible = keys.filter(function (key) { return axes[key].total >= 5; });
+    function pctOf(key) { return axes[key].total ? (axes[key].right / axes[key].total) : 0; }
+    var ranked = eligible.slice().sort(function (a, b) {
+      if (pctOf(b) !== pctOf(a)) return pctOf(b) - pctOf(a);
+      return themeLabelOf(a).localeCompare(themeLabelOf(b), 'pt-BR');
+    });
+    var best = ranked.length ? ranked[0] : null;
+    var worst = ranked.length > 1 ? ranked[ranked.length - 1] : null;
+    if (!best || !worst) {
+      setText('#profile-stat-worst-theme', worst ? themeLabelOf(worst) : '—');
+      setText('#profile-stat-best-theme', best ? themeLabelOf(best) : '—');
+      setText('#profile-stat-worst-note', '');
+      setText('#profile-stat-best-note', '');
     }
-    var worstBox = axes[worst], bestBox = axes[best];
-    var worstWrong = Math.max(0, worstBox.total - worstBox.right);
-    setText('#profile-stat-worst-theme', themeLabelOf(worst));
-    setText('#profile-stat-worst-note', worstWrong > 0
-      ? worstWrong + (worstWrong === 1 ? ' erro' : ' erros') + ' em ' + worstBox.total + ' questões'
-      : 'Nenhum erro registrado até agora');
-    var bestPct = bestBox.total > 0 ? Math.round((bestBox.right / bestBox.total) * 100) : 0;
-    setText('#profile-stat-best-theme', themeLabelOf(best));
-    var bestDiff = dominantDiff(bestBox);
-    setText('#profile-stat-best-note', bestBox.right + ' acertos · ' + bestPct + '%'
-      + (bestDiff ? ' · dificuldade predominante: ' + bestDiff : ''));
+    var worstBox = worst ? axes[worst] : null, bestBox = best ? axes[best] : null;
+    if (worstBox && bestBox) {
+      var worstWrong = Math.max(0, worstBox.total - worstBox.right);
+      setText('#profile-stat-worst-theme', themeLabelOf(worst));
+      setText('#profile-stat-worst-note', worstWrong > 0
+        ? worstWrong + (worstWrong === 1 ? ' erro' : ' erros') + ' em ' + worstBox.total + ' questões'
+        : 'Nenhum erro registrado até agora');
+      var bestPct = bestBox.total > 0 ? Math.round((bestBox.right / bestBox.total) * 100) : 0;
+      setText('#profile-stat-best-theme', themeLabelOf(best));
+      var bestDiff = dominantDiff(bestBox);
+      setText('#profile-stat-best-note', bestBox.right + ' acertos · ' + bestPct + '%'
+        + (bestDiff ? ' · dificuldade predominante: ' + bestDiff : ''));
+    }
 
     if (list && typeof list.removeChild === 'function') {
       while (list.firstChild) list.removeChild(list.firstChild);

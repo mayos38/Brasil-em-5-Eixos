@@ -336,6 +336,10 @@
     var question = e && e.question ? e.question() : null;
     if (!snapshot || !question) return { ok: false, code: 'NO_QUESTION' };
     currentQuestion = question;
+    // Alpha 21: painel dinâmico por eixo (corte seco, sem transição).
+    if (BQ5.screens && BQ5.screens.daily && typeof BQ5.screens.daily.applyEixoFrame === 'function') {
+      BQ5.screens.daily.applyEixoFrame();
+    }
     selectedChoice = null;
     lastAnswer = null;
     stage = 'choosing';
@@ -393,6 +397,13 @@
       stopTimer();
       stage = 'idle';
       ui().emit('game:finished', result.result);
+      // Alpha 21: fim de UMA tentativa diária — finishAttempt já roteia
+      // (<3 tentativas volta à tela do dia; esgotou as 3 vai aos resultados).
+      if (result.result && result.result.mode === 'daily' && BQ5.screens && BQ5.screens.daily &&
+          typeof BQ5.screens.daily.finishAttempt === 'function') {
+        BQ5.screens.daily.finishAttempt(result.result);
+        return result;
+      }
       if (BQ5.screens && BQ5.screens.results && typeof BQ5.screens.results.show === 'function') {
         BQ5.screens.results.show(result.result);
       } else {
@@ -417,6 +428,12 @@
         if (engine() && typeof engine().abort === 'function') engine().abort();
         stage = 'idle';
         currentQuestion = null;
+        // Alpha 21: sair no meio do desafio diário CONTA como tentativa.
+        if (st && st.mode === 'daily' && BQ5.screens && BQ5.screens.daily &&
+            typeof BQ5.screens.daily.onAbandon === 'function') {
+          BQ5.screens.daily.onAbandon(st);
+          return;
+        }
         // Parada da campanha: volta à tela anterior (região com paradas/chefe).
         var campaign = BQ5.screens && BQ5.screens.campaign;
         if (fromCampaign && campaign && typeof campaign.openMap === 'function') {
