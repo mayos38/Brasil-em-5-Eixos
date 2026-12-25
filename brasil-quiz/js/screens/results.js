@@ -324,9 +324,23 @@
       // Alpha #20 (ajuste 2): na campanha a resposta correta fica OCULTA — só a
       // resposta do jogador aparece; o verde/vermelho do painel indica acerto/erro.
       // Demais modos mantêm o gabarito ("Resposta certa: ...").
+      // Alpha #23.3 (hotfix): a ocultação antiga removia APENAS o <b data-role="correct">,
+      // deixando órfão o texto "Resposta certa:" do <p class="bq5-review__line"> — era
+      // exatamente a linha vazia visível no print do usuário. Agora remove-se a linha
+      // INTEIRA: sobe-se pela árvore até o ancestral com a classe da linha.
       if (correct) {
-        if (campaign && correct.parentNode) correct.parentNode.removeChild(correct);
-        else correct.textContent = correctText;
+        if (campaign) {
+          var line = correct;
+          while (line && line.parentNode && !(line.classList && line.classList.contains('bq5-review__line'))) {
+            line = line.parentNode;
+          }
+          var victim = (line && line !== correct && line.parentNode) ? line : correct;
+          if (victim.parentNode && typeof victim.parentNode.removeChild === 'function') {
+            victim.parentNode.removeChild(victim);
+          }
+        } else {
+          correct.textContent = correctText;
+        }
       }
       // Alpha #20 (ajuste): na campanha NÃO há explicação das respostas — a cor
       // do painel (verde/vermelho) já indica acerto/erro. Demais modos mantêm.

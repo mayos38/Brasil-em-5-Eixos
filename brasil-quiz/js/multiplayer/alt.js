@@ -648,8 +648,9 @@
     renderAllHp();
     api.emit('sfx:play', { cue: ev.who === me() ? (ev.ok ? 'correct' : 'wrong') : (ev.ok ? 'wrong' : 'correct') });
     if (BQ5.fx && ev.ok) {
-      // alpha #11: acertou -> o alvo perde HP (eu = meu personagem; oponente = a barra dele)
-      BQ5.fx.hit(ev.who === me() ? '#alt-play-bar-opp' : '#alt-play-player-slot', { text: '-' + ev.dmg });
+      // alpha #11: acertou -> o alvo perde HP.
+      // Alpha #23.4: o fx de dano atinge o PERSONAGEM do oponente (antes ia para a barra de HP).
+      BQ5.fx.hit(ev.who === me() ? '#alt-play-opp-slot' : '#alt-play-player-slot', { text: '-' + ev.dmg });
       // Alpha #22: animação de dano sofrido no personagem atingido
       if (BQ5.art && typeof BQ5.art.flash === 'function') {
         try { BQ5.art.flash(ev.who === me() ? '#alt-play-opp-slot' : '#alt-play-player-slot'); } catch (error) { /* arte é opcional */ }
@@ -742,14 +743,15 @@
 
     var box = api.el('#alt-end-summary');
     clearNode(box);
+    // Alpha #23.4: painel verde + linhas internas verdes, como nos outros modos.
     [['Você', mine], [K().oppName(), theirs]].forEach(function (pair, idx) {
-      var col = mk('section', 'bq5-altsum');
+      var col = mk('section', 'bq5-altsum painel');
       col.setAttribute('data-who', idx === 0 ? 'me' : 'opp');
       col.appendChild(mk('h3', 'bq5-altsum__name', pair[0]));
       var dl = mk('dl', 'bq5-altsum__list');
       [['Acertos', pair[1].right], ['Erros', pair[1].wrong], ['Sem resposta', pair[1].idle], ['Dano causado', pair[1].dmg],
         ['Tema que mais acertou', pair[1].mostRight], ['Tema que mais errou', pair[1].mostWrong]].forEach(function (row) {
-        var wrap = mk('div', 'bq5-altsum__row');
+        var wrap = mk('div', 'bq5-altsum__row painel-interno');
         wrap.appendChild(mk('dt', 'bq5-altsum__label', row[0]));
         wrap.appendChild(mk('dd', 'bq5-altsum__value bq5-num', row[1]));
         dl.appendChild(wrap);
@@ -775,6 +777,9 @@
     K().recordResult(result);
     api.emit('game:finished', result);
     api.showScreen('mp-alt-end', { history: false, clearHistory: true });
+    // Alpha #23.4: confetes na vitória / pop-up de derrota no modo alternativo,
+    // igual à tela de resultados dos outros modos (results.js chama o mesmo fx).
+    if (BQ5.fx) BQ5.fx.result(outcome, { delay: 250 });
     api.text('#alt-live', text + '. ' + reason);
   }
 

@@ -163,6 +163,12 @@
       return { ok: false, code: 'ART_REJECTED' };
     }
     close();
+    // Alpha #23.4: o menu principal fica visível atrás do pop-up; sem re-render
+    // o apelido novo só apareceria na próxima troca de tela (bug visual).
+    var menu = BQ5.screens && BQ5.screens.menu;
+    if (menu && typeof menu.refresh === 'function') {
+      try { menu.refresh(); } catch (error) { /* refresh é melhor esforço */ }
+    }
     var api = ui();
     if (api && typeof api.toast === 'function') api.toast('Boas-vindas, ' + nameResult.name + '!', 'info');
     return { ok: true, profile: prof.get() };

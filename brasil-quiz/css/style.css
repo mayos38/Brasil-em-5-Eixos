@@ -623,14 +623,33 @@ code {
 /* ELENCO: espaço reservado para personagem e companheiro animal. */
 .bq5-cast {
   display: grid;
-  /* personagem e mascote lado a lado; o balão fica à direita da dupla */
-  grid-template-columns: auto auto minmax(0, 1fr);
+  /* personagem e mascote lado a lado; o balão fica à direita da dupla.
+     Alpha #23.4: 4ª coluna reservada ao oponente (multiplayer) — sem ela o
+     slot do oponente caía no campo do jogador 1. */
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--bq5-sp-3);
   min-height: calc(var(--bq5-avatar) + 1.25rem);
 }
 .bq5-cast > .bq5-companion[data-slot="player"] { grid-column: 1; grid-row: 1; }
 .bq5-cast > .bq5-companion[data-slot="pet"] { grid-column: 2; grid-row: 1; }
+/* Alpha #23.4 (multiplayer): oponente à direita, espelhado horizontalmente e do
+   MESMO tamanho do jogador 1 (--bq5-avatar), junto do próprio mascote.
+   O espelho fica no .bq5-companion__art: as animações de humor rodam no frame
+   e o art.flash re-renderiza só os filhos do nó de arte — o transform persiste.
+   O filtro --tinted atinge apenas o .bq5-companion__frame (personagem); o
+   mascote do oponente não recebe filtro. */
+.bq5-cast > .bq5-cast__opp-side {
+  grid-column: 4;
+  grid-row: 1;
+  display: flex;
+  /* row-reverse espelha a dupla: personagem mais à direita, mascote antes dele,
+     como um reflexo do lado do jogador 1 */
+  flex-direction: row-reverse;
+  align-items: end;
+  gap: var(--bq5-sp-3);
+}
+.bq5-cast__opp-side .bq5-companion__art { transform: scaleX(-1); }
 .bq5-cast__bubble {
   grid-column: 3;
   grid-row: 1;
@@ -673,6 +692,7 @@ code {
 .bq5-companion--sm { width: var(--bq5-avatar-sm); }
 .bq5-companion--sm .bq5-companion__frame { width: var(--bq5-avatar-sm); height: var(--bq5-avatar-sm); }
 .bq5-companion--sm .bq5-companion__name { display: none; }
+/* Alpha #23.4: o slot do oponente deixou de usar --sm (tamanho igual ao jogador 1). */
 .bq5-companion--lg { width: var(--bq5-avatar-lg); }
 .bq5-companion--lg .bq5-companion__frame { width: var(--bq5-avatar-lg); height: var(--bq5-avatar-lg); }
 /* Alpha #22 (multiplayer): oponente com o MESMO personagem do jogador 1 ganha
@@ -1711,6 +1731,24 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 #alt-end-title[data-outcome="win"] { color: var(--bq5-success); }
 #alt-end-title[data-outcome="loss"] { color: var(--bq5-error); }
 
+/* Alpha #23.4 — resumo do multiplayer alternativo com painel verde e linhas
+   internas verdes (.painel / .painel-interno gerados em alt.js), seguindo a
+   paleta --bq5-painel-* já medida na Alpha #16 (contraste 4,5:1+). */
+#screen-mp-alt-end .painel { padding: var(--bq5-sp-3); }
+#screen-mp-alt-end .bq5-altsum__name {
+  color: var(--bq5-painel-title);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+#screen-mp-alt-end .painel-interno { padding: var(--bq5-sp-2); }
+#screen-mp-alt-end .bq5-altsum__label {
+  color: var(--bq5-painel-label);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+#screen-mp-alt-end .bq5-altsum__value {
+  color: var(--bq5-painel-value);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+
 .bq5-altmsg { display: grid; place-content: center; justify-items: center; text-align: center; gap: var(--bq5-sp-4); min-height: 60vh; }
 .bq5-altmsg__title { font-size: var(--bq5-fs-2xl, 2rem); font-weight: 900; }
 .bq5-altmsg[data-kind="go"] .bq5-altmsg__title { color: var(--bq5-primary); }
@@ -1872,7 +1910,10 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   font-size: var(--bq5-fs-xs); font-weight: 800;
   text-transform: uppercase; letter-spacing: 0.08em;
 }
-.bq5-profile__hero-actions { display: flex; gap: var(--bq5-sp-2); flex-wrap: wrap; }
+.bq5-profile__hero-actions { display: flex; gap: var(--bq5-sp-2); flex-wrap: wrap; min-width: 0; }
+/* Alpha #23.4 (rede de segurança): dentro do cartão herói os botões nunca ultrapassam a
+   coluna — em telas ≥30rem isso é inerte; abaixo do breakpoint o layout já está empilhado. */
+.bq5-profile__hero .bq5-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 /* ---------- editor de identidade (recolhido) ---------- */
 .bq5-profile__editor { display: grid; gap: var(--bq5-sp-2); }
@@ -1993,7 +2034,11 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 .bq5-profile__status[data-kind="success"] { color: var(--bq5-primary); }
 .bq5-profile__status[data-kind="error"] { color: var(--bq5-error); }
 
-@media (max-width: 26rem) {
+/* Alpha #23.4: o breakpoint sobe de 26rem para 30rem — entre ~416–480px a coluna
+   central do grid (minmax(0,1fr)) colapsava abaixo da largura da palavra "Personalização"
+   e os botões transbordavam por cima do mascote. Abaixo de 30rem o layout empilhado
+   seguro assume. */
+@media (max-width: 30rem) {
   /* estreito: retrato e mascote lado a lado na 1a linha, identidade abaixo */
   .bq5-profile__hero {
     --bq5-profile-hero-art: 5.5rem; --bq5-profile-hero-mascot: 4rem;
@@ -2822,6 +2867,71 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 #setup-themes .bq5-choice[data-theme="cultura"]::before { background-image: url("../assets/art/icons/cultura.png"); }
 #setup-themes .bq5-choice[data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
 #setup-themes .bq5-choice[data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
+
+/* ---- Alpha #23.4 — botões dos eixos em "Jogar sozinho" (#setup-themes) e no
+   multiplayer (#mp-themes): a MESMA família verde de 3 estados da campanha
+   (normal/hover/pressionado/desativado, alpha #19). A seleção é indicada pelo
+   ESTADO PRESSIONADO da arte (regra 11 + opção 1 do usuário, alpha #22.3):
+   sem "✓" dourado e sem borda colorida — o css visual dos .bq5-choice genéricos
+   é neutralizado aqui. Os botões de tema do MP já recebem data-theme (local.js);
+   os ícones replicam o bloco do solo ("Aleatório" fica verde, sem ícone). ---- */
+#setup-themes .bq5-choice,
+#mp-themes .bq5-choice {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill;
+}
+#setup-themes .bq5-choice__hint,
+#mp-themes .bq5-choice__hint { color: var(--bq5-btn-green-ink); }
+@media (hover: hover) {
+  #setup-themes .bq5-choice:hover:not(:disabled),
+  #mp-themes .bq5-choice:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-verde-hover.png');
+  }
+}
+#setup-themes .bq5-choice[aria-checked="true"]:not(:disabled),
+#mp-themes .bq5-choice[aria-checked="true"]:not(:disabled) {
+  border-width: 6px;
+  border-color: transparent;
+  background: none;
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+#setup-themes .bq5-choice[aria-checked="true"] .bq5-choice__label::before,
+#mp-themes .bq5-choice[aria-checked="true"] .bq5-choice__label::before { content: none; }
+#setup-themes .bq5-choice:disabled,
+#mp-themes .bq5-choice:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-verde-disabled.png');
+}
+/* ícones dos eixos no MP (espelham o bloco de #setup-themes acima) */
+#mp-themes .bq5-choice { align-items: center; text-align: center; }
+#mp-themes .bq5-choice[data-theme="cidades"]::before,
+#mp-themes .bq5-choice[data-theme="natureza"]::before,
+#mp-themes .bq5-choice[data-theme="cultura"]::before,
+#mp-themes .bq5-choice[data-theme="economia"]::before,
+#mp-themes .bq5-choice[data-theme="animais"]::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  margin-block-end: var(--bq5-sp-1);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+#mp-themes .bq5-choice[data-theme="cidades"]::before { background-image: url("../assets/art/icons/cidades.png"); }
+#mp-themes .bq5-choice[data-theme="natureza"]::before { background-image: url("../assets/art/icons/natureza.png"); }
+#mp-themes .bq5-choice[data-theme="cultura"]::before { background-image: url("../assets/art/icons/cultura.png"); }
+#mp-themes .bq5-choice[data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
+#mp-themes .bq5-choice[data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
 /* =====================================================================
    Alpha #20 — Atualização "Consistência" (docs/PATCHNOTES.txt).

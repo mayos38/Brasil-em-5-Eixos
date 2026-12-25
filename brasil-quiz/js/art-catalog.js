@@ -49,8 +49,9 @@
           sad: 'assets/art/characters/Explorador.png'
         },
         animations: {
-          idle: { src: 'assets/art/characters/Explorador-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 10 },
-          dano: { src: 'assets/art/characters/Explorador-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 12, once: true }
+          // Alpha #23.4: FPS dos personagens em -1 (pedido do usuário): idle 9, dano 11.
+          idle: { src: 'assets/art/characters/Explorador-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 9 },
+          dano: { src: 'assets/art/characters/Explorador-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 11, once: true }
         },
         origin: 'Arte fornecida pelo jogo (Alpha #22)',
         license: 'Criação interna — sem dependência externa'
@@ -68,8 +69,9 @@
           sad: 'assets/art/characters/Exploradora.png'
         },
         animations: {
-          idle: { src: 'assets/art/characters/Exploradora-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 10 },
-          dano: { src: 'assets/art/characters/Exploradora-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 12, once: true }
+          // Alpha #23.4: FPS dos personagens em -1 (pedido do usuário): idle 9, dano 11.
+          idle: { src: 'assets/art/characters/Exploradora-idle.png', fw: 64, fh: 64, frames: [0, 1, 2, 3, 4, 5, 6, 7], fps: 9 },
+          dano: { src: 'assets/art/characters/Exploradora-dano-sofrido.png', fw: 64, fh: 64, frames: [0, 1, 2, 3], fps: 11, once: true }
         },
         origin: 'Arte fornecida pelo jogo (Alpha #22)',
         license: 'Criação interna — sem dependência externa'

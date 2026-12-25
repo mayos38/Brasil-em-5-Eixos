@@ -98,6 +98,7 @@
       meName: defaultName(),
       oppName: 'Oponente',
       oppChar: null,       // Alpha #22: personagem do oponente (characterId) ou null
+      oppPet: null,        // Alpha #23.4: mascote do oponente (mascotId) ou null
       theme: 'all',
       total: 0,
       target: 0,
@@ -141,6 +142,19 @@
     return S.variant === 'alternative' ? '#alt-play-opp-slot' : '#mp-opp-slot';
   }
 
+  // Alpha #23.4: o mascote do oponente também viaja no protocolo e é pintado
+  // no slot próprio (sem filtro de cor — só o personagem recebe --tinted).
+  function myPetId() {
+    var art = BQ5.art;
+    if (!art || typeof art.selection !== 'function') return null;
+    var id = art.selection().mascotId;
+    return typeof id === 'string' && id ? id : null;
+  }
+
+  function oppPetSlotForVariant() {
+    return S.variant === 'alternative' ? '#alt-play-opp-pet-slot' : '#mp-opp-pet-slot';
+  }
+
   function paintOpponentArt(slotSel) {
     var api = ui();
     if (!api || typeof api.el !== 'function') return;
@@ -160,12 +174,34 @@
     var mine = myCharId();
     if (mine && S.oppChar === mine) slot.classList.add('bq5-companion--tinted'); // filtro de cor: mesmo personagem
     else slot.classList.remove('bq5-companion--tinted');
+    paintOpponentPet(); // Alpha #23.4: mascote do oponente ao lado dele
+  }
+
+  function paintOpponentPet() {
+    var api = ui();
+    if (!api || typeof api.el !== 'function') return;
+    var slot = api.el(oppPetSlotForVariant());
+    if (!slot) return;
+    var id = S.oppPet;
+    if (!id) { // peer antigo sem mascote no protocolo: o slot continua oculto
+      slot.hidden = true;
+      slot.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    var node = slot.querySelector ? slot.querySelector('.bq5-companion__art') : null;
+    var art = BQ5.art;
+    if (node && art && typeof art.render === 'function') {
+      try { art.render(node, 'mascots', id, 'idle'); } catch (error) { /* arte é opcional */ }
+    }
+    slot.hidden = false;
+    slot.setAttribute('aria-hidden', 'false');
   }
 
   function hideOpponentArt() {
     var api = ui();
     if (!api || typeof api.el !== 'function') return;
-    ['#mp-opp-slot', '#alt-play-opp-slot'].forEach(function (sel) {
+    // Alpha #23.4: o mascote do oponente é escondido junto com o personagem.
+    ['#mp-opp-slot', '#alt-play-opp-slot', '#mp-opp-pet-slot', '#alt-play-opp-pet-slot'].forEach(function (sel) {
       var slot = api.el(sel);
       if (!slot) return;
       slot.hidden = true;
@@ -782,7 +818,8 @@
       if (transport !== S.transport) return;
       if (S.role === 'guest') {
         S.meName = sanitizeName(S.meName, defaultName());
-        send({ t: 'hello', name: S.meName, char: myCharId() });
+        // Alpha #23.4: pet viaja junto (peers antigos ignoram o campo extra).
+        send({ t: 'hello', name: S.meName, char: myCharId(), pet: myPetId() });
       }
     };
     transport.onOpen(opened);
@@ -859,9 +896,10 @@
     clearTimer('connect');
     S.oppName = sanitizeName(msg.name, 'Jogador 2');
     S.oppChar = typeof msg.char === 'string' && msg.char ? msg.char : null;
+    S.oppPet = typeof msg.pet === 'string' && msg.pet ? msg.pet : null; // Alpha #23.4
     readNick();
     S.phase = 'lobby';
-    send({ t: 'welcome', name: S.meName, variant: S.variant, char: myCharId() });
+    send({ t: 'welcome', name: S.meName, variant: S.variant, char: myCharId(), pet: myPetId() });
     paintOpponentArt(oppSlotForVariant());
     goTheme();
   }
@@ -871,6 +909,7 @@
     S.oppName = sanitizeName(msg.name, 'Anfitrião');
     if (typeof msg.variant === 'string' && (msg.variant === 'classic' || Object.prototype.hasOwnProperty.call(variants, msg.variant))) S.variant = msg.variant;
     S.oppChar = typeof msg.char === 'string' && msg.char ? msg.char : null;
+    S.oppPet = typeof msg.pet === 'string' && msg.pet ? msg.pet : null; // Alpha #23.4
     S.phase = 'lobby';
     paintOpponentArt(oppSlotForVariant());
     goWait();
