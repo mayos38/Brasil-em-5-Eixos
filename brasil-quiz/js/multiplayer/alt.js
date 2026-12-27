@@ -604,10 +604,15 @@
       var still = (msg.hand || []).some(function (next) { return next.cid === card.cid; });
       if (!still) goneCids.push(card.cid);
     });
+    // Alpha 24.4 hotfix: sem mão anterior (1ª rodada) NÃO há carta "nova a
+    // revelar" — antes, todas entravam em handSwapPending e a mão desenhava
+    // vazia (o timer handSwap nunca disparava porque goneCids ficava vazio).
     A.handSwapPending = {};
-    (msg.hand || []).forEach(function (card) {
-      if (!prevCids[card.cid]) A.handSwapPending[card.cid] = true;
-    });
+    if (prevHand.length) {
+      (msg.hand || []).forEach(function (card) {
+        if (!prevCids[card.cid]) A.handSwapPending[card.cid] = true;
+      });
+    }
     A.lastHand = (msg.hand || []).map(function (card) { return { cid: card.cid, t: card.t, d: card.d, dmg: card.dmg }; });
     renderRoundHand(msg.hand, goneCids, prevHand);
     clearT('handSwap');

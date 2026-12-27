@@ -2435,6 +2435,23 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   border-image-source: url('../assets/art/ui/botao-vermelho-disabled.png');
 }
 
+/* Alpha 24.4 hotfix: "Sair" da tela de partida do modo alternativo (#alt-quit)
+   deve usar a arte do botão vermelho (decisão do usuário, 27-12-2026). A
+   classe .bq5-btn--danger já mapeia a arte; o reforço por ID garante os três
+   estados independentemente da cascata (mesma mecânica border-image 6 fill). */
+#alt-quit {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-red-ink);
+  border-image: url('../assets/art/ui/botao-vermelho-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  #alt-quit:hover:not(:disabled) { border-image-source: url('../assets/art/ui/botao-vermelho-hover.png'); }
+}
+#alt-quit:active:not(:disabled) { border-image-source: url('../assets/art/ui/botao-vermelho-pressionado.png'); }
+
 /* ---- verde genérico (Alpha #17.2 hotfix): ações afirmativas de diálogos —
    o "não sair" da confirmação usa esta arte. Mesma mecânica border-image
    6 fill dos demais; a arte possui estado disabled próprio. ---- */
@@ -2868,8 +2885,13 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 .bq5-altcard[data-theme="economia"] .bq5-altcard__icon { background-image: url("../assets/art/icons/economia.png"); }
 .bq5-altcard[data-theme="animais"] .bq5-altcard__icon { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 @media (max-width: 26rem) {
-  .bq5-altcard__icon { width: 16px; height: 16px; }
-  .bq5-altcard[data-theme="animais"] .bq5-altcard__icon { transform: none; }
+  /* Alpha 24.4 hotfix: com a caixa em 16px o PNG 32×32 era pintado em tamanho
+     nativo e RECORTADO pela caixa (só o quadrante superior esquerdo aparecia —
+     "ícone cortado da moldura"). background-size encolhe o canvas inteiro;
+     com o canvas completo na caixa, o scale(2) da capivara volta a ser correto
+     (miúdos 16×16 no canvas 32×32) e iguala o tamanho visual dos demais. */
+  .bq5-altcard__icon { width: 16px; height: 16px; background-size: 16px 16px; }
+  .bq5-altcard[data-theme="animais"] .bq5-altcard__icon { transform: scale(2); }
 }
 
 /* ---- Alpha #19 (cont.) — setas da região em foco (campanha) viram pixel art.
@@ -3179,12 +3201,12 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    verde normal (botão verde permanece em uso) e wrong = PAINEL vermelho
    (painel-interno-vermelho, slice 3) ao invés do botão vermelho. Vem depois
    das regras de neutralização (mesma especificidade, ordem posterior vence).
-   A tinta do texto segue os tokens --bq5-btn-*-ink. */
+   Alpha 24.4 hotfix: no selected só o fundo (arte) vira dourado — a tinta da
+   fonte permanece a do estado verde (--bq5-painel-value creme + sombra do
+   painel, herdadas da regra base), como pedido pelo usuário. */
 .bq5-screen[data-eixo] .bq5-option[data-state="selected"] {
   border: 6px solid transparent;
   border-image: url('../assets/art/ui/botao-dourado-pressionado.png') 6 fill / 6px;
-  color: var(--bq5-btn-yellow-ink);
-  text-shadow: none;
 }
 .bq5-screen[data-eixo] .bq5-option[data-state="correct"] {
   border: 6px solid transparent;
@@ -3248,6 +3270,23 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 @media (min-width: 26rem) and (max-width: 40rem) {
   .bq5-menu__pair .bq5-icon { width: 48px; height: 40px; background-size: 48px 40px; }
   .bq5-icon--daily { width: 40px; height: 40px; background-size: 40px 40px; }
+}
+/* Alpha 24.4 hotfix (decisão do usuário, 27-12-2026): em celulares
+   LEVEMENTE MAIS LARGOS que 26rem o texto de apoio do par "Jogar sozinho" /
+   "Desafio diário" também fica oculto (cobre até ~448px, a largura típica de
+   celulares grandes). Acima disso o apoio continua como está. */
+@media (max-width: 28rem) {
+  .bq5-compactable .bq5-menu__hint { display: none; }
+}
+/* Alpha 24.4 hotfix: em telas maiores os botões do menu ficam 8px MAIS
+   LARGOS (comprimento pedido pelo usuário). Em ≥48rem o menu já é centrado
+   com max-width 31,2rem (Alpha #17.2/Alpha #20): subir o limite em 8px alarga
+   os botões de coluna única (+4px por coluna no par); o par recebe -4px de
+   cada lado para que CADA coluna do par some +8px. O ganho sai da margem
+   centralizada, sem overflow horizontal. */
+@media (min-width: 48rem) {
+  .bq5-menu { max-width: 31.7rem; }
+  .bq5-menu__pair { margin-inline: -4px; }
 }
 
 /* =====================================================================
@@ -3345,9 +3384,18 @@ e carta ativa do modo alternativo (#alt-card-theme) */
   text-shadow: 0 1px 0 var(--bq5-painel-shadow);
 }
 
-/* "Sair do desafio" ao lado do nome do chefe (decisão 5): linha compacta — o
-   nome trunca e o botão encolhe; sem espaço, o botão desce para baixo do nome
-   (flex-wrap). O tamanho dinâmico vem de fs-xs + padding apertado. */
+/* Alpha 24.5: "Sair do desafio" ao lado do TÍTULO da página (pedido do
+   usuário); na Alpha 24.1 vivia junto ao nome do chefe. O botão volta ao
+   tamanho padrão .bq5-btn--sm (alvo de toque 48px) com a arte vermelha por
+   .bq5-btn--danger; em telas estreitas o flex-wrap o deixa abaixo do título. */
+.bq5-boss__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bq5-sp-3);
+  flex-wrap: wrap;
+}
+
+/* Linha do nome do chefe (Alpha 24.1): só o nome — centralizado e truncável. */
 .bq5-boss__name-row {
   display: flex;
   flex-wrap: wrap;
@@ -3358,15 +3406,6 @@ e carta ativa do modo alternativo (#alt-card-theme) */
   min-width: 0;
 }
 .bq5-boss__name-row .bq5-boss__who { min-width: 0; }
-.bq5-boss__name-row #boss-quit {
-  flex: 0 1 auto;
-  min-height: 0;
-  padding: 0.15rem var(--bq5-sp-2);
-  font-size: var(--bq5-fs-xs);
-  line-height: 1.2;
-  white-space: normal;
-  text-align: center;
-}
 
 /* Texto explicativo do mapa completo (decisão 7) — visível só no estado do
    mapa; o renderMap alterna #campaign-map-hint junto com o título. */
