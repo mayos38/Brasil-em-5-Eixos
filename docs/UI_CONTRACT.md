@@ -32,7 +32,7 @@ Cada tela é uma `<section class="bq5-screen" data-screen="...">`. Apenas uma te
 | `profile-history` | `screen-profile-history` | 20 | Alpha #10: histórico completo de partidas (até 60), com entrada clicável para os detalhes. |
 | `match-detail` | `screen-match-detail` | 20 | Alpha #10: estatísticas de uma partida específica do histórico, com botão de voltar ao perfil. |
 | `setup` | `screen-setup` | 9 | Configuração da partida; somente solo individual está habilitado nesta versão. |
-| `play` | `screen-play` | 10 | Partida solo nesta versão; demais modos dependem de seus módulos futuros. Alpha #21: o painel da tela muda por eixo via atributo `data-eixo` (cultura/economia/animais/cidades/natureza — natureza reutiliza o verde), com corte seco, sem transição. |
+| `play` | `screen-play` | 10 | Partida solo nesta versão; demais modos dependem de seus módulos futuros. Alpha #21: o atributo `data-eixo` (setado pelo módulo diário a partir do tema da questão) ativa o escopo de arte da partida, com corte seco, sem transição. Alpha 24.3: a moldura da pergunta e as alternativas usam o painel verde unificado para todos os eixos (sem painel interno por eixo); selected = dourado pressionado, correct = botão verde, wrong = painel interno vermelho. |
 | `daily` | `screen-daily` | 22 | Desafio diário (Alpha #21): tema do dia + até 3 tentativas no mesmo quiz; esgotadas as 3, os resultados mostram resumo das três e detalhe da última. |
 | `handoff` | `screen-handoff` | 13 | Troca de aparelho entre jogadores no grupo local. |
 | `results` | `screen-results` | 11 | Pontuação, ranking quando aplicável e revisão educativa. |
@@ -76,7 +76,7 @@ Os eventos são delegados por `ui.js` a partir de um ancestral estável. Não cr
 | `back` | Voltar (botão no cabeçalho das telas que oferecem retorno); desempilha a pilha via `ui.back()`. |
 | `retry-boot` | Tentar novamente o carregamento inicial. |
 | `go-solo` | Abrir configuração solo. |
-| `go-daily` | Abrir a tela do Desafio diário (tema do dia + tentativas). Em telas ≤26rem, o item perde a frase de apoio (`.bq5-compactable`). |
+| `go-daily` | Abrir a tela do Desafio diário (tema do dia + tentativas). O título do botão segue "Desafio diário"; a frase de apoio é "Desafios todos os dias" (decisão do usuário, 27-12-2026). Em telas ≤26rem, o item perde a frase de apoio (`.bq5-compactable`). |
 | `daily-start` | Iniciar uma tentativa diária (`Desafie-me`; desabilitado quando as 3 tentativas esgotam). Aguarda o carregamento dos dados antes de montar o quiz (hotfix alpha #21, 2ª leva). |
 | `daily-back` | Voltar ao menu principal a partir da tela do Desafio diário (botão vermelho `.bq5-btn--red` no header de `#screen-daily`). |
 | `daily-reload` | Recarregar os dados diários após falha de carregamento. |
@@ -214,11 +214,12 @@ O Módulo 9 gera as opções a partir de `config.themes`, `config.themeLabels`, 
 
 ### Partida
 
-`screen-play`, `play-title`, `play-index`, `play-total`, `play-score`, `play-quit`, `play-progress`, `play-cast`, `play-player-slot`, `play-player-name`, `play-bubble`, `play-pet-slot`, `play-pet-name`, `play-roster`, `play-timer`, `play-time-left`, `play-tags`, `play-tag-theme`, `play-tag-region`, `play-tag-diff`, `play-question`, `play-options`, `play-feedback`, `play-feedback-title`, `play-feedback-points`, `play-feedback-text`, `play-live`, `play-next`.
+`screen-play`, `play-title`, `play-index`, `play-total`, `play-score`, `play-quit`, `play-progress`, `play-cast`, `play-player-slot`, `play-player-name`, `play-bubble`, `play-pet-slot`, `play-pet-name`, `play-roster`, `play-timer`, `play-time-left`, `play-tags`, `play-tag-theme`, `play-initial-region`, `play-initial-diff`, `play-tag-region`, `play-tag-diff`, `play-question`, `play-options`, `play-feedback`, `play-feedback-title`, `play-feedback-points`, `play-feedback-text`, `play-live`, `play-next`.
 
 - `play-progress` é uma barra semântica visualizada como sequência de marcadores dinâmicos (um por questão), não como preenchimento contínuo.
 - `play-timer` é a barra fina dentro do topo de `article.bq5-question`; `play-time-left` é o numeral ao lado dela.
 - `play-tag-theme` usa um dos cinco valores de `data-theme`. Quando o conteúdo for subtópico clima ou relevo, manter `data-theme="natureza"` e usar `data-subtopic="clima"` ou `data-subtopic="relevo"`.
+- `play-initial-region`/`play-initial-diff` (Alpha 24.1; reposicionadas na Alpha 24.3): iniciais de região (N/NE/CE/SE/S) e dificuldade (F/P/D/G) empilhadas ACIMA da tag correspondente (na 24.1 ficavam ao lado do ícone do eixo) — vem de `config.regionInitials`/`config.tierInitials`; a inicial de região carrega `data-region` e sem valor o span fica `hidden`. As tags `play-tag-region`/`play-tag-diff` com o nome completo continuam existindo.
 
 ### Desafio diário (Alpha #21)
 
@@ -246,7 +247,9 @@ O histórico usa `storage.getJSON()`/`storage.setJSON()` com a chave `config.sto
 
 ### Campanha
 
-`screen-campaign-map`, `campaign-options-btn`, `campaign-options-popup`, `campaign-options-title`, `campaign-title`, `campaign-map-wrap`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`, `campaign-back-map`.
+`screen-campaign-map`, `campaign-options-btn`, `campaign-options-popup`, `campaign-options-title`, `campaign-title`, `campaign-map-wrap`, `campaign-map-hint`, `campaign-region-head`, `campaign-region-prev`, `campaign-region-name`, `campaign-region-next`, `campaign-region-state`, `campaign-tiers-section`, `campaign-tiers-title`, `campaign-tiers`, `campaign-tier-hint`, `campaign-progress-text`, `campaign-done`, `campaign-total`, `campaign-progress`, `campaign-route`, `campaign-back-menu`, `campaign-back-map`.
+
+`campaign-map-hint` (Alpha 24.1): texto explicativo do mapa completo, visível somente no estado do mapa — o `renderMap` alterna `#campaign-map-hint` e `#campaign-progress-text` (x/5) junto com `#campaign-title`; na região em foco os três ficam ocultos (decisão 3 do plano Alpha 24.1).
 
 Mapa (Alpha #14, asset X2 — pixel art `brasil-pixel.png`, §8 de `docs/ASSET_CATALOG.md`): dentro de `#campaign-map-wrap`, a arte base é um `<img class="bq5-cmap__png">` e cinco botões nativos com `class="bq5-cmap__region"` + atributo `data-regiao` fazem o clique por região (recortados por `clip-path`; as classes `bq5-cmap__region--<regiao>` são geradas offline a partir das máscaras de cor do PNG). Ids: `mapa-norte`; `mapa-nordeste`; `mapa-centro-oeste`; `mapa-sudeste`; `mapa-sul`. O JS da tela aplica `data-state` (locked/available/done) e o `aria-label` de cada botão; o anel de foco de teclado fica no contêiner (`.bq5-cmap__wrap:focus-within`) porque o clip-path recortaria um outline do botão. A arte da região em destaque vive no elemento `campaign-region-art` (seletor `#campaign-region-art`): recorte do mesmo PNG via classes CSS `.bq5-cmap__region-art--<regiao>` (caixa exata + sprite com `background-size/position` derivados das máscaras de cor), centralizado pelo layout.
 
@@ -262,13 +265,13 @@ Alpha #6 (2026-11): hub da jornada + mapa com região em destaque. Alpha #22 (20
 `screen-mp-setup`, `mp-setup-title`, `mp-setup-lead`, `mp-role-title`, `mp-role`, `mp-role-hint`, `mp-panel-host`, `mp-host-code`, `mp-host-copy`, `mp-host-answer`, `mp-host-connect`, `mp-panel-join`, `mp-join-offer`, `mp-join-go`, `mp-join-code`, `mp-join-copy`, `mp-status`.
 `screen-mp-theme`, `mp-theme-title`, `mp-theme-lead`, `mp-themes-title`, `mp-themes`, `mp-theme-hint`, `mp-leave-theme`, `mp-start`.
 `screen-mp-wait`, `mp-wait-title`, `mp-wait-text`, `mp-leave-wait`.
-`screen-mp-play`, `mp-play-title`, `mp-quit`, `mp-cast`, `mp-player-slot`, `mp-opp-slot` (Alpha #22: personagem do oponente; recebe a classe bq5-companion--tinted quando igual ao do jogador 1), `mp-pet-slot`, `mp-round`, `mp-total`, `mp-target`, `mp-score`, `mp-score-me`, `mp-score-opp`, `mp-name-me`, `mp-name-opp`, `mp-progress`, `mp-opp-status`, `mp-timer`, `mp-time-left`, `mp-tag-theme`, `mp-tag-region`, `mp-tag-diff`, `mp-question`, `mp-options`, `mp-feedback`, `mp-feedback-title`, `mp-feedback-points`, `mp-feedback-text`, `mp-live`, `mp-confirm`.
+`screen-mp-play`, `mp-play-title`, `mp-quit`, `mp-cast`, `mp-player-slot`, `mp-opp-slot` (Alpha #22: personagem do oponente; recebe a classe bq5-companion--tinted quando igual ao do jogador 1), `mp-opp-pet-slot` (Alpha #23.4: mascote do oponente, sem filtro de cor), `mp-pet-slot`, `mp-round`, `mp-total`, `mp-target`, `mp-score`, `mp-score-me`, `mp-score-opp`, `mp-name-me`, `mp-name-opp`, `mp-progress`, `mp-opp-status`, `mp-timer`, `mp-time-left`, `mp-tag-theme`, `mp-initial-region` (Alpha 24.1: inicial solta de região, mesmo esquema de `play-initial-region`), `mp-initial-diff` (Alpha 24.1: inicial solta de dificuldade, mesmo esquema de `play-initial-diff`), `mp-tag-region`, `mp-tag-diff`, `mp-question`, `mp-options`, `mp-feedback`, `mp-feedback-title`, `mp-feedback-points`, `mp-feedback-text`, `mp-live`, `mp-confirm`.
 
 Resultado 1x1 enviado ao Módulo 11: `{mode:'1x1', variant:'classic', variantLabel, outcome:'win'|'loss'|'draw', playerId:'me', players:[{id,name,score,right,rank,scoreText}], review, ...}`. `scoreText` (opcional) substitui "N pontos" na classificação; o histórico guarda `variant` e `right` por jogador.
 
 Modo alternativo (HP + cartas):
-`screen-mp-alt-pick`, `alt-pick-title`, `alt-pick-lead`, `alt-pick-round`, `alt-pick-timer`, `alt-pick-time`, `alt-pick-cards`, `alt-pick-status`, `alt-pick-name-me`, `alt-pick-name-opp`, `alt-pick-hp-me`, `alt-pick-hp-opp`, `alt-pick-bar-me`, `alt-pick-bar-opp`.
-`screen-mp-alt-play`, `alt-play-title`, `alt-quit`, `alt-play-cast`, `alt-play-player-slot`, `alt-play-opp-slot` (Alpha #22: personagem do oponente; recebe a classe bq5-companion--tinted — filtro de cor — quando igual ao meu), `alt-play-pet-slot`, `alt-round`, `alt-rounds`, `alt-play-name-me`, `alt-play-name-opp`, `alt-play-hp-me`, `alt-play-hp-opp`, `alt-play-bar-me`, `alt-play-bar-opp`, `alt-opp-status`, `alt-timer`, `alt-time`, `alt-hand-wrap`, `alt-hand-title`, `alt-hand`, `alt-qwrap`, `alt-card-theme`, `alt-card-diff`, `alt-question`, `alt-options`, `alt-events-wrap`, `alt-events`, `alt-live`, `alt-confirm`.
+`screen-mp-alt-pick`, `alt-pick-title`, `alt-pick-lead`, `alt-pick-round`, `alt-pick-timer`, `alt-pick-time`, `alt-pick-cards`, `alt-pick-status`, `alt-pick-hand-wrap` (Alpha 24.2: faixa inferior com as próprias cartas durante give/discard — oculta sem cartas), `alt-pick-hand-title` (Alpha 24.2), `alt-pick-hand` (Alpha 24.2), `alt-pick-name-me`, `alt-pick-name-opp`, `alt-pick-hp-me`, `alt-pick-hp-opp`, `alt-pick-bar-me`, `alt-pick-bar-opp`.
+`screen-mp-alt-play`, `alt-play-title`, `alt-quit`, `alt-play-cast`, `alt-play-player-slot`, `alt-play-opp-slot` (Alpha #22: personagem do oponente; recebe a classe bq5-companion--tinted — filtro de cor — quando igual ao meu), `alt-play-opp-pet-slot` (Alpha #23.4: mascote do oponente, sem filtro de cor), `alt-play-pet-slot`, `alt-round`, `alt-rounds`, `alt-play-name-me`, `alt-play-name-opp`, `alt-play-hp-me`, `alt-play-hp-opp`, `alt-play-bar-me`, `alt-play-bar-opp`, `alt-opp-status`, `alt-timer`, `alt-time`, `alt-hand-wrap`, `alt-hand-title`, `alt-hand`, `alt-qwrap`, `alt-card-theme`, `alt-card-diff`, `alt-question`, `alt-options`, `alt-events-wrap`, `alt-events`, `alt-live`, `alt-confirm`.
 `screen-mp-alt-end`, `alt-end-title`, `alt-end-sub`, `alt-end-hp`, `alt-end-summary`, `alt-end-ask`, `alt-end-ask-text`, `alt-end-accept`, `alt-end-decline`, `alt-end-note`, `alt-end-rematch`, `alt-end-again`, `alt-end-menu`.
 `screen-mp-alt-msg`, `alt-msg-title`, `alt-msg-sub`, `alt-msg-spinner`, `alt-msg-actions`, `alt-msg-again`, `alt-msg-menu`.
 
@@ -401,6 +404,9 @@ As classes abaixo podem ser adicionadas pelo JavaScript mesmo quando não aparec
 - `bq5-anim-shake`
 - `bq5-anim-pulse`
 - `bq5-progress-pip`
+- `bq5-altcard--mini` (Alpha 24.2: carta menor e bloqueada — mão durante a pergunta e faixa de escolha no "give")
+- `bq5-altgone` (Alpha 24.2: tile quadriculado da carta eliminada, antes da nova aparecer)
+- `bq5-altcard__icon` (Alpha 24.3 hotfix: ícone do eixo em linha própria no meio da carta; arte por `data-theme`)
 
 Outras classes dinâmicas só podem ser introduzidas depois de documentadas aqui e declaradas no CSS. Nomes de classe devem manter o prefixo `bq5-`.
 

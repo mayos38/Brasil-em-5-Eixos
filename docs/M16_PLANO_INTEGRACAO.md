@@ -1,5 +1,10 @@
 # M16 — Plano de Integração Gradual (Arte + Áudio)
 
+> **Estado atualizado em 2026-12-25** (os checkboxes abaixo permanecem como registro histórico do plano):
+> - **Trilha A (Visual):** fiação e assets práticos concluídos na prática — a pixel art das alphas #14–#22 já está aplicada no jogo (botões 9-slice, painéis por eixo, personagens/mascotes com folhas de animação, mapas). Faltam: `tests/run_art_v8.py`, moods `happy`/`sad` separados, temas `cerrado`/`oceano` e checklist visual final.
+> - **Trilha B (Áudio):** fase 5 concluída na essência (`audio-catalog.js` + `audio.js` + wiring mínimo no `main.js`/`menu.js`; sem `dev/audio-lab.html` nem `audio-wire.js` como arquivo próprio). Produzidas: 3 trilhas (X19) e 1 SFX de derrota (X20); `tests/run_audio.py` verde. Faltam: fases 6–7 (wire completo por eventos, demais cues), suíte V8 de áudio e as decisões de licença em `dev/AUDIO_PENDENCIAS.txt`.
+> - Registro consolidado na linha do M16 no `PROGRESS.md`; assets cadastrados como X19–X22 no `docs/ASSET_CATALOG.md`.
+
 > Criado em 2026-11-28; atualizado no mesmo dia para incluir o **áudio** como segunda subcamada do módulo. Objetivo: levar o M16 de "🟡 na árvore" a "✅ concluído" em etapas pequenas e reversíveis, sem tocar em engine/banco/pontuação/cronômetro/fluxo, e preservando a modularidade do projeto.
 
 ## Escopo do M16 (atualizado)

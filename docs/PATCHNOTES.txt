@@ -83,6 +83,17 @@ Mudanças:
   - opções do nível Geógrafo ampliadas e equilibradas, para a resposta certa não ser a mais longa.
 
 Status: Implementado, dia 28-11-2026; suíte da campanha 29/29 em V8 (com novos testes de regressão para a mistura de dificuldades), migração de progresso testada, e varredura de 240 paradas em Chromium sem nenhuma pergunta fora do nível ou do tema.
+Update alpha #6: fluxo da campanha por hub + mapa clicável; banco ampliado para 843.
+(registro adicionado retroativamente em 25-12-2026, a partir do PROGRESS.md — as sessões sempre existiram lá, mas esta entrada ficou de fora do PATCHNOTES na época.)
+
+Campanha — fluxo por hub:
+- A campanha agora abre por uma tela de hub (progresso da dificuldade escolhida, com "Continuar"/"Recomeçar" com confirmação) e só depois mostra o mapa do Brasil.
+- No mapa, as regiões são clicáveis; ao focar uma região aparecem setas ‹ › para navegar entre elas e a rota mostra apenas os pontos daquela região. Regiões bloqueadas têm estado visual próprio.
+
+Banco de questões:
+- De 648 para 843 perguntas (+195 no Fácil e no Difícil), com melhor cobertura regional por eixo. Todos os modos (solo, campanha e multiplayer) consomem o mesmo banco validado.
+
+Status: Implementado, dia 29-11-2026; testes da campanha 29/29, engine 40/40, banco 44/44, storage 14/14 e preview integrado 9/9; verificação estrutural sem falhas. Checkpoints cp-40 (hub/mapa) e cp-41 (banco).
 Update alpha #7: interfaces da campanha, personagem e mascote, chefe e correções.
 
 Campanha — interface:
@@ -406,6 +417,24 @@ Update alpha #21 — hotfix (2ª leva, dia 24-12-2026).
 Status: Implementado, dia 24-12-2026; run_daily.py 29/29 + estrutural 449 OK / 0 falhas. Checkpoint cp-73-alpha21-hotfix2-20261224.zip.
 
 
+Update alpha #22: "Finalmente Personagens!" + correção do tempo do diário.
+(registro adicionado retroativamente em 25-12-2026, a partir do PROGRESS.md — a sessão sempre existiu lá, mas esta entrada ficou de fora do PATCHNOTES na época.)
+
+Correções:
+- O Desafio Diário usava um tempo errado (15 s) em qualquer dificuldade; agora cada uma tem seu tempo correto (Fácil/Padrão 30 s, Difícil 40 s), igual às demais partidas.
+
+Campanha:
+- A campanha passa a abrir direto no mapa do Brasil; a tela intermediária de hub e seus botões "Começar/Continuar" e "Recomeçar" foram removidos de vez.
+- Novo pop-up de opções dentro do mapa para escolher a dificuldade (começa no Padrão, sem escolha inicial); trocar a dificuldade não apaga o progresso.
+
+Personagens e mascotes:
+- Explorador/Exploradora com arte própria e animações de repouso e dano; na primeira entrada aparece um pop-up que pede nome e personagem antes de jogar.
+- Perfil e menu Personalizar mostram miniatura recortada do personagem; mascotes (arara, capivara e onça) ganharam animação de repouso.
+
+Multiplayer:
+- O personagem de cada jogador é mostrado ao oponente; quando os dois escolhem o mesmo personagem, uma cópia do oponente ganha filtro de cor para diferenciação. Dano animado no duelo.
+
+Status: Implementado, dia 24-12-2026; regressão completa verde (9/9 suítes); documentação atualizada (contrato de UI, guia de navegação e catálogo de arte). Checkpoint cp-76-alpha22-final-20261224.zip.
 Update alpha #22.1: pequeno patch de correções (a pedido do usuário).
 - Sombras de 1 pixel padronizadas em todas as letras da interface.
 - Perfil: letras sem destaque em branco; imagem estática (sem idle — a animação fica para batalha e menu).
@@ -421,3 +450,74 @@ Hotfix pós-teste da Alpha 22.1 (a pedido do usuário).
 - Menu: avatar do cartão de jogador agora é estático (recorte cabeça+torso mantido). Batalha e menu personalizar seguem animados, com FPS maior: idle 10, dano 12.
 - Criar partida: "Criar sala" usa a arte dourada e "Entrar em uma sala" a verde (.bq5-btn--gold/.bq5-btn--green) — sem fundo/borda de CSS puro.
 - Cache-bust ?v=alpha22.2 nos assets locais. Regressão completa verde (9/9). Checkpoint cp-78-alpha22.2-hotfix-20261224.zip.
+
+Update alpha #22.3 — 2026-12-24
+Hotfix pós-teste da Alpha 22.2 (a pedido do usuário).
+- Campanha: seletor de dificuldade corrigido — a tela lia `cfg().tiersOrder`, chave que não existe em `BQ5.config` (vive no domínio), e resetava a escolha para o padrão a cada render; agora usa `C().tiersOrder()` e a preferência persistida volta a funcionar.
+- Pop-up da campanha: botões de dificuldade sem marcador dourado — seleção indicada pelo estado pressionado da arte verde (regra 11, opção 1 do usuário); "✓" removido. Papéis da criação de sala no MP seguem o mesmo padrão com suas cores (dourado/verde pressionados).
+- Tela de partida (todos os modos): o pip da rodada atual fica cinza, sem anel dourado — o jogador já tem feedback visual suficiente.
+- Regras permanentes novas: nº 11 (sem marcador de seleção na UI; seleção = estado pressionado da arte) e nº 12 (checkpoints incluem a pasta `dev/`).
+- Os 5 grupos que ainda usam marcador dourado mas NÃO têm estado pressionado na arte (chips de setup solo, temas do MP, mosaicos de personagem/mascote, alternativa selecionada da partida, carta do chefe e roster do MP) foram documentados com alternativas em docs/PENDENCIAS_MARCADOR_SELECAO.txt — aguardam decisão do usuário.
+- Cache-bust ?v=alpha22.3 nos assets locais. Testes: estrutural 449 OK / 0 falhas; regressão completa verde (9/9).
+
+Status: Implementado, dia 24-12-2026. Checkpoints cp-79-alpha22.3-hotfix-20261224.zip, cp-80-alpha22.3-opcao1-20261224.zip e cp-81-alpha22.3-final-20261224.zip (todos com dev/). Validação visual no navegador pendente pelo usuário.
+
+
+Update alpha #23.3: hotfix — revisão da campanha ainda mostrava a linha "Resposta certa:" vazia.
+
+- Causa raiz: no template real, o gabarito fica dentro de `<p class="bq5-review__line">Resposta certa: <b ...></b></p>`; o código antigo removia só o `<b>`, deixando o rótulo órfão (linha vazia visível). Correções anteriores "passavam" porque o harness usava um template fake sem o `<p>`.
+- `results.js`: na campanha sobe-se até o ancestral `.bq5-review__line` e remove-se a linha inteira; demais modos seguem mostrando o gabarito.
+- Harness (`bootstrap_results_v8.js`) agora espelha o DOM real do `index.html`; novo teste de regressão no módulo 11 (mode 'stage').
+- Cache-bust ?v=alpha23.3. Testes: módulo 11 10/10; estrutural 449 OK; regressão completa verde (9/9).
+
+Status: Implementado, dia 24-12-2026. Validação visual no navegador pendente pelo usuário.
+
+
+Update alpha #23.4: correções de interface (perfil, welcome, oponente MP, resultados, eixos, chefe, FPS).
+
+- Perfil: breakpoint do cartão herói sobe de 26rem para 30rem + rede de segurança nos botões — "Personalização"/"Conquistas" não invadem mais a área central nem ficam sob o mascote em telas ~416–480px.
+- Welcome: após confirmar o apelido, `BQ5.screens.menu.refresh()` é chamado — o nome atualiza instantaneamente no menu principal (antes só na próxima troca de tela).
+- Multiplayer (clássico e alternativo): oponente agora aparece à direita, espelhado horizontalmente (scaleX(-1) no nó de arte), do MESMO tamanho do jogador 1 (removido --sm), junto do próprio mascote — novo campo `pet` no protocolo hello/welcome com slots dedicados (`mp-opp-pet-slot`/`alt-play-opp-pet-slot`; peers antigos mantêm o slot oculto). Filtro de cor continua só no personagem. No modo alternativo o fx de dano passa a atingir o personagem do oponente, não mais a barra de HP.
+- Resultados do multiplayer alternativo (mp-alt-end): painel verde + linhas internas verdes (paleta --bq5-painel-*) e `BQ5.fx.result` — confetes na vitória / pop-up de derrota na perda, como nos outros modos.
+- Botões dos eixos em "Jogar sozinho" (#setup-themes) e no MP (#mp-themes): família verde de 3 estados (normal/hover/pressionado/desativado), seleção pelo estado pressionado (regra 11/opção 1 — sem "✓" dourado nem borda colorida) e ícones dos eixos nos dois grupos ("Aleatório" fica verde, sem ícone).
+- Campanha (batalha de chefe): botão "Sair do desafio" saiu da actionbar inferior e foi para o topo da tela, menor (bq5-btn--sm); ação inalterada (data-action).
+- FPS dos personagens nas partidas: Explorador/Exploradora idle 10→9 e dano 12→11 (mascotes seguem em 10).
+- UI_CONTRACT.md atualizado com os novos IDs; cache-bust ?v=alpha23.4 nos 31 assets locais. Testes: estrutural 449 OK / 0 falhas; regressão completa verde (9/9).
+
+Status: Implementado, dia 24-12-2026. Checkpoint cp-82-alpha23.4-20261224.zip (com dev/). Validação visual no navegador pendente pelo usuário.
+
+Update alpha #24 — "Cartas na Manga": retoques visuais, botões verdes e a mão sempre à vista.
+
+- Alternativas da partida (solo/diário, duelo clássico, modo alternativo e chefe): cada alternativa carrega agora o painel interno do seu eixo; a seleção vira a arte dourada pressionada, o acerto a verde normal e o erro a vermelha normal — saem o "✓"/"✗", as bordas 2px coloridas e as keys coloridas (regra 11; PENDENCIAS_MARCADOR_SELECAO grupo 3 resolvido). O grupo perde a moldura antiga: o interno vai para cada alternativa.
+- Iniciais soltas de região (N/NE/CE/SE/S) e dificuldade (F/P/D/G) na linha de tags, ao lado do ícone do eixo — no solo/diário e no MP clássico; as tags com nome completo continuam. O modo alternativo não tem tags de região/dificuldade e não mudou.
+- Campanha: o marcador "x/5 regiões" e o novo texto explicativo do mapa completo aparecem só no estado do mapa — na região em foco os dois ficam ocultos.
+- Críticos do chefe: 10% para os dois lados (antes 5%); Geógrafo passa a ter multiplicador crítico 2x (demais dificuldades seguem em 1,5x); o texto do feedback acompanha a dificuldade escolhida.
+- Batalha de chefe: "Sair do desafio" muda do topo da tela para junto ao nome do chefe (coluna direita), compacto e responsivo — o nome trunca e, sem espaço, o botão desce para baixo do nome.
+- Paradas da região: painel verde em CSS puro (miolo #40552D — novo token --bq5-painel-verde-interno, borda escura, cantos retos, texto com os tokens de tinta), sem nova arte.
+- Menu: o ícone do "Desafio diário" (.bq5-icon--daily) recebe a arte de 32×32 entregue, exibida em 2× (64px) como os demais ícones do menu.
+- Solo: o seletor de dificuldade (#setup-tiers) entra na família verde de 3 estados (normal/hover/pressionado/desativado); a seleção é o estado pressionado da arte (regra 11), sem "✓" nem borda colorida. Os botões de eixo da criação de partida MP já eram verdes desde a alpha 23.4 (confirmado, sem mudança).
+- "Jogar de novo"/"Jogar novamente" ficam verdes em todas as telas: resultados solo/MP clássico (#results-replay, era dourado), fim do modo alternativo (#alt-end-again) e tela de fuga (#alt-msg-again) — ambos eram secundário.
+- Modo alternativo — mão sempre visível na parte inferior: na tela de rodada, ao escolher a carta para responder, as restantes NÃO somem — ficam menores e bloqueadas (nova classe .bq5-altcard--mini). Na tela de escolha (give/discard) aparece uma faixa inferior (#alt-pick-hand-wrap/#alt-pick-hand) com as próprias cartas: menores e bloqueadas ao dar carta ao oponente; cor normal e sem clique entre rodadas. Protocolo interno: a:give/a:discard passam a/carregar myHand (só resumo — tema/dificuldade/dano, nunca a pergunta); a carta do oponente continua visível apenas na hora de escolher qual eliminar.
+- Modo alternativo — carta eliminada quadriculada: no início de cada rodada, a carta que saiu da mão (usada na rodada OU descartada pelo oponente) aparece como tile quadriculado (nova classe .bq5-altgone, CSS puro com o token --bq5-altgone-checker) por ~1,4 s antes da nova carta surgir no lugar; com prefers-reduced-motion a animação do quadriculado é desligada.
+- UI_CONTRACT.md atualizado com os 8 novos IDs (play-initial-region/-diff, mp-initial-region/-diff, campaign-map-hint, alt-pick-hand-wrap/-title/-hand) e as classes dinâmicas bq5-altcard--mini/bq5-altgone; cache-bust ?v=alpha24.2 nos 31 assets locais. Testes: regressão completa verde (9/9 runners; estrutural 451 OK / 0 falhas); e2e_alt.js atualizado para o novo comportamento (mão mini no give/discard, quadriculado na rodada 2, "Jogar novamente" verde) — execução local pendente (playwright indisponível nesta máquina).
+
+Status: Implementado, dia 26-12-2026. Checkpoints: cp-84-alpha24.1-retoques-20261226.zip (parte visual/balanceamento) e cp-85-alpha24-cartas-na-manga-20261226.zip (este alpha consolidado), ambos com dev/. Validação visual no navegador pendente pelo usuário.
+
+Update alpha #24.3 — 2026-12-27: painéis verdes unificados, iniciais empilhadas acima das tags e botões de resultado.
+
+- Iniciais de região (N/NE/CE/SE/S) e dificuldade (F/P/D/G) agora ficam empilhadas acima da tag correspondente (ex.: 'S' sobre 'Sul', 'P' sobre 'Padrão'), sem o círculo azul de CSS — antes apareciam lado a lado, ao lado do ícone do eixo. Vale no solo/diário e no MP clássico (o modo alternativo não tem essas tags).
+- Painel verde unificado: a moldura da pergunta e as alternativas usam o painel verde em todos os eixos (removidas as regras de painel interno por eixo — cultura/economia/animais/cidades/natureza). A resposta errada é indicada pelo painel interno vermelho (antes era o botão vermelho) e a correta pelo botão verde (permanece em uso); a selecionada, antes de confirmar, segue a arte dourada pressionada.
+- Tela de resultados (só CSS, escopo por data-mode — nenhum HTML alterado): campanha (stage/campaign) usa 'Voltar para o menu principal' vermelho e 'Mapa' verde; solo usa 'Voltar ao menu principal' vermelho; diário e multiplayer seguem com o botão secundário (cinza). O 'Mapa' continua aparecendo só quando há etapa de campanha.
+- Menu: o botão diário passa a exibir 'Desafios todos os dias' como frase de apoio (título segue 'Desafio diário'; correção registrada no hotfix do mesmo dia); o espaçamento entre 'Jogar sozinho' e o diário diminui 2px (cada botão fica ~1px mais largo).
+- Testes e docs: tests/run_daily.py realinhado (as asserções dos painéis por eixo passam a cobrir os painéis unificados e o painel interno vermelho no erro); plano em docs/ALPHA24_3_PLANO.md. Regressão completa verde (9/9; estrutural 451 OK / 0 falhas; daily 31/31).
+
+Status: Implementado, dia 27-12-2026. Checkpoint cp-86-alpha24.3-ajustes-visuais-20261227.zip (com dev/, regra 12). Verificado no navegador (menu, partida solo/diário e tela de resultados); validação visual final pelo usuário.
+
+Update alpha #24.3 — Hotfix (2026-12-27): cartas do modo alternativo com painel temático e ícone no meio.
+
+- Cartas do MP alternativo (`.bq5-altcard`): ícone do eixo em linha própria no meio do cartão (`.bq5-altcard__icon`, aria-hidden; 32×32 no desktop, 16×16 em telas ≤26rem — capivara-icone sem scale(2) no celular). A carta passa a ser um painel: `border: 12px solid transparent` + `border-image` slice 6 fill / 12px com painel-{cultura,economia,animais,cidades}.png (X16); natureza e tema vazio mantêm o painel-verde unificado. Seleção indicada por outline dourado (border-image ignora border-color); o hover com border-color saiu (morto). Texto em `--bq5-painel-value`: creme no miolo marrom #855324 dá 5,79:1 (o rótulo `--bq5-painel-label` daria 4,38:1). Painéis internos por eixo (painel-interno-*.png) seguem sem uso até outro momento.
+- Mapa da campanha: a textura de grão marrom (`painel-textura-grao.png`) + moldura (`painel-moldura.png`, X22) aplicada para fins de teste foi REVERTIDA a pedido do usuário no mesmo dia ("achei feio") — `#campaign-map-wrap` volta ao estado anterior, sem fundo/contorno; as duas artes seguem sem uso no código.
+- Cache-bust ?v=alpha24.3 (31 referências); `index.html` ganha `<meta http-equiv="Cache-Control" content="no-store">` — o ?v= só renova CSS/JS e o documento em cache do navegador mostrava o menu antigo (causa do teste de 27-12-2026 achar que o botão do diário não tinha mudado); UI_CONTRACT.md registrado `bq5-altcard__icon` como classe dinâmica. Testes obsoletos corrigidos: run_main.py e run_profile.py agora toleram o cache-bust no src dos scripts; test_main.js esperava 9 módulos e o main.js lista 10 (screens.daily existe desde a alpha 21) — atualizado para 10 + installEnv com daily.
+- Menu (2ª rodada, teste de 27-12-2026): no par "Jogar sozinho" + diário, o texto de apoio encostava/saía nas laterais da moldura (palavras longas como PERSONALIZADA/CONHECIMENTOS eram mais largas que a coluna de texto). Correções: `.bq5-menu__pair .bq5-menu__text` com min-width 0 e `overflow-wrap: break-word` em título/apoio (palavras longas quebram dentro da coluna, nunca invadem a moldura); apoio menor (0,6875rem); ícones do par 48×40 (diário 40×40) entre 26rem e 40rem, dando mais largura ao texto. O gap de 2px (1px por botão) permanece como pedido — por definição imperceptível; a largura percebida vem da área de texto maior. Esclarecimento posterior do usuário (2ª rodada): o TÍTULO do botão do diário continua "Desafio diário" no tamanho padrão dos demais; a frase que passa a ser exibida é a DE APOIO — "Desafios todos os dias" (no lugar da antiga "Cinco perguntas sobre o tema do dia. Três tentativas."), coberta pela redução do apoio do par; as correções de coluna de texto valem para os dois botões do par.
+- Fix (mesmo dia, reportado pelo usuário): o estado hover da seta vermelha de voltar (perfil e demais telas) não aparecia — `.bq5-btn--ghost:hover:not(:disabled)` (0,3,0) vencia a regra da arte `seta-voltar-hover.png` (0,2,0) com o shorthands `background:`, que zerava `background-image` e pintava quadrado cinza; o mesmo acontece com `:disabled` (`--bq5-disabled-surface` atrás da seta atenuada). Correção (v2, após teste do usuário que viu a seta repetida 2×2 — "seta quadruplicada"): os três estados (hover/ativo/desabilitado) usam o shorthand `background:` COMPLETO (cor + imagem + `center / 100% 100% no-repeat`) com prefixo `.bq5-btn` (0,3,0, posterior no arquivo ⇒ vence). A 1ª tentativa (só `background-color: transparent` + `background-image`) deixou position/size/repeat sob controle do shorthand do ghost (`repeat` + `auto` ⇒ tile de 32px); o `:active` prefixado também passa a vencer o `:hover`.
+- Status: Implementado, dia 27-12-2026. Checkpoint cp-87-alpha24.3-hotfix-20261227.zip (com dev/, regra 12; recriado após a reversão da textura do mapa). Cartas do modo alternativo dependem de dois aparelhos — validação visual final pelo usuário (navegador não aberto sem autorização). Plano em docs/ALPHA24_3_HOTFIX_PLANO.md.

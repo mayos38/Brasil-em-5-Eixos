@@ -10,12 +10,14 @@ Criado na Alpha #8, junto com a remoção da faixa global do topo. Este guia diz
 | Região anterior / próxima | foco de uma região da campanha | `#campaign-region-prev` / `#campaign-region-next` · `.bq5-btn.bq5-btn--ghost.bq5-cmap__arrow` | `campaign-region-prev` / `campaign-region-next` | Pixel art `seta-amarela.png` (X10); "próxima região" espelhada (`scaleX(-1)`) — alpha #19 |
 | Voltar ao mapa do Brasil | barra pequena no topo da campanha | `#campaign-back-map` · `.bq5-btn--ghost.bq5-btn--sm` | `campaign-map-back` | Texto com `‹` |
 | Sair da campanha | idem | `#campaign-back-menu` | `campaign-back` | Texto |
+| Sair do desafio — batalha de chefe (Alpha 24.1) | junto ao nome do chefe (`#screen-boss`, coluna direita) | `#boss-quit` · `.bq5-btn.bq5-btn--danger.bq5-btn--sm` dentro de `.bq5-boss__name-row` | `boss-quit` | Texto "Sair do desafio"; na Alpha 24.1 saiu do topo (Alpha #23.4) e veio para a linha do nome do chefe — compacto (fs-xs), com o nome truncando e o botão caindo para baixo do nome quando não há espaço |
 | Opções da campanha (Alpha #22) | topo do mapa da campanha (`#screen-campaign-map`) | `#campaign-options-btn` · ghost/sm, glifo ⚙; pop-up `#campaign-options-popup` | `campaign-options-open` / `campaign-options-close` | Abre o pop-up com a dificuldade (`#campaign-tiers`); substitui os seletores e botões do antigo hub (removidos na Alpha #22) |
 | Avançar na partida | partida (solo, parada, duelo) | `#play-next` · `.bq5-btn--primary.bq5-btn--lg` | `next` | Texto "Confirmar" / "Próxima" |
 | Outros "avançar" |
-| Desafio diário (menu) | menu principal | `.bq5-menu__item` ao lado de Jogar sozinho | `go-daily` | Texto "Desafio diário"; ícone reservado vazio até a arte chegar |
+| Desafio diário (menu) | menu principal | `.bq5-menu__item` ao lado de Jogar sozinho | `go-daily` | Título "Desafio diário" (tamanho padrão); frase de apoio "Desafios todos os dias" (pedido do usuário, 27-12-2026); ícone `.bq5-icon--daily` com a arte 32×32 (X19), exibida em 2× (64px) como os demais ícones do menu (Alpha 24.1) |
 | Desafie-me | tela do desafio diário (`#screen-daily`) | `#daily-start` · `.bq5-btn--gold.bq5-btn--lg` | `daily-start` | Inicia uma tentativa (desabilitado ao esgotar as 3) |
 | Voltar (Desafio diário) | tela do desafio diário (`#screen-daily`) | header · `.bq5-btn--red.bq5-btn--sm` | `daily-back` | Volta ao menu principal |
+| Jogar de novo / Jogar novamente (Alpha 24.2) | resultados (`#results-replay`) e modo alternativo (`#alt-end-again`, `#alt-msg-again`) | `.bq5-btn.bq5-btn--green` (resultados também `--lg` no alternativo) | `replay` / `mp-alt-again` | Arte verde de 3 estados; na Alpha 24.2 saiu do dourado (resultados) e do secundário (alternativo) a pedido do usuário |
 
 Não existe seta "avançar" global: avançar é sempre uma ação da tela (botão com texto).
 
@@ -24,6 +26,7 @@ Não existe seta "avançar" global: avançar é sempre uma ação da tela (botã
 - Cada tela que oferece retorno traz botão próprio no `<header>` (`data-action="back"`). `ui.js` mantém a pilha de telas (`history`) e `goBack()` desempilha.
 - A alpha #10.1 removeu a barra global (`#bq5-topbar`/`#bq5-back`) e as chamadas `hidden('#bq5-back')` que ficaram mortas em `play.js`, `campaign.js` e `local.js`. Partida, chefe e duelos seguem sem botão Voltar.
 - Os botões de cabeçalho usam `.bq5-btn--ghost.bq5-btn--sm`; o CSS os alinha à esquerda via `.bq5-screen__head > .bq5-btn { justify-self: start; }`.
+- Exceção (Alpha 24.1): `#boss-quit` é o único botão não-ghost da batalha do chefe — usa `.bq5-btn--danger.bq5-btn--sm` porque abandona o duelo (mesma semântica vermelha de "Sair da campanha"); na Alpha 24.1 saiu do `<header>` e passou a viver em `.bq5-boss__name-row`, junto ao nome do chefe.
 - Regra de acessibilidade: Voltar continua sendo um `<button>`; se a arte trocar o glifo por sprite, o nome acessível não pode ficar só na imagem.
 
 ## 3. Ganchos de CSS (o que mexer)

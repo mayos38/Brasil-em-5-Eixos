@@ -1,5 +1,7 @@
 # Registro de implementação — Módulo 16: Arte
 
+> **Nota de estado (2026-12-25):** o escopo abaixo descreve a entrega inicial (SVGs provisórios + art-lab). Desde então a Trilha A evoluiu muito: a pixel art das alphas #14–#22 substituiu os SVGs provisórios na maioria dos slots (catálogo X1–X18 no `docs/ASSET_CATALOG.md`), e o módulo ganhou a subcamada de áudio (`audio-catalog.js` + `audio.js`, X19–X20). Estado completo e pendências: linha do M16 no `PROGRESS.md` e bloco "Estado atualizado" do `docs/M16_PLANO_INTEGRACAO.md`.
+
 ## Escopo entregue
 
 O M16 cria uma camada visual independente da lógica de jogo e um laboratório de edição/pré-visualização:

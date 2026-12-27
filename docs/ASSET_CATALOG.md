@@ -60,8 +60,8 @@ Conclusão do inventário: o projeto hoje **não possui nenhum arquivo de asset 
 | F3 | Ilustrações específicas de conteúdo (ex.: fauna/região em revisões educativas) | `assets/images/illustrations/` | WebP/AVIF ou SVG | **Planejado** — pós-Beta, conforme necessidade editorial do banco | Interna / por definir na criação |
 | F4 | Elementos visuais para cartas (multiplayer/batalhas com cartas) | `assets/images/illustrations/` + moldura em CSS | WebP/SVG + CSS | **Planejado** — módulos 13–14 e expansão "batalhas com cartas" | Interna / por definir na criação |
 | F5 | Animações (micro-interações de recompensa, transições) | — (CSS/JS no momento da implementação) | CSS keyframes | **Planejado** — respeitar `prefers-reduced-motion` | n/a (código) |
-| F6 | Efeitos sonoros: acerto, erro, tempo esgotado, clique de navegação, fim de partida | `assets/audio/sfx/` (`sfx-acerto.ogg`, …) | OGG/MP3 ≤ 60 KB | **Aguardando aquisição ou criação** — somente com licença clara; sem download aleatório | Por definir (licença obrigatória antes do uso) |
-| F7 | Música de fundo para menu e partida | `assets/audio/music/` (`musica-menu-ambiental.mp3`, …) | MP3/OGG ≤ 1,5 MB/faixa | **Aguardando aquisição ou criação** — somente com licença clara (ex.: CC0/BY atribuída) | Por definir (licença obrigatória antes do uso) |
+| F6 | Efeitos sonoros: acerto, erro, tempo esgotado, clique de navegação, fim de partida | `assets/audio/sfx/` (`som-derrota-1.ogg` entregue na alpha #12 — ver X20; demais cues ainda pendentes) | OGG/MP3 ≤ 60 KB | **Em andamento (M16-A)** — produção própria via Nightloop; licença geral a definir pelo usuário (`dev/AUDIO_PENDENCIAS.txt`) |d aleatório | Por definir (licença obrigatória antes do uso) |
+| F7 | Música de fundo para menu e partida | `assets/audio/music/` (`musica-menu-1.ogg`, `musica-lobby-1.ogg`, `musica-chefe-sudeste.ogg` — ver X19) | MP3/OGG ≤ 1,5 MB/faixa | **Em andamento (M16-A)** — 3 faixas produzidas pelo usuário e normalizadas a -20,3 LUFS-I; fontes editáveis em `dev/audio-src/` | Licença geral a definir (`dev/AUDIO_PENDENCIAS.txt`, perguntas 1–4) |
 | F8 | Recursos gráficos exclusivos do modo Geógrafo (dificuldade máxima) | `assets/images/themes/` / `assets/icons/` | SVG/WebP | **Planejado** — expansão "Dificuldade Geógrafo" | Interna / por definir na criação |
 | F9 | Fontes locais WOFF2 (upgrade opcional da stack de sistema) | `assets/fonts/` | WOFF2 | **Aguardando aquisição ou criação** — somente OFL/SIL ou equivalente, com licença documentada aqui | Por definir (licença obrigatória antes do uso) |
 
@@ -104,6 +104,7 @@ Os itens B1–B3 e F6–F9 permanecem aguardando criação/aquisição e documen
 | X16 | Molduras de painel por eixo — Cultura, Economia, Animais e Cidades (externa 48×48 + interna 16×16), usadas na tela de partida (Alpha #21) | `brasil-quiz/assets/art/ui/painel-{cultura,economia,animais,cidades}.png` e `painel-interno-{...}.png` | PNG RGBA 48×48 / 16×16 | Fornecidos pelo usuário (Alpha #21) | Não exigida | Ver notas do X16 |
 | X17 | Barra de acertos — folha de sprites dos pips da barra de progresso (cinza/verde/vermelho, caixa-fonte 38×5 px com contorno) | `brasil-quiz/assets/art/ui/barra de acertos.png` | PNG RGBA 128×128 | Fornecida pelo usuário (Alpha #21) | Não exigida | Ver notas do X17 | — arara, capivara (nova arte da Alpha #20) e onça-pintada (aprimorada) | `brasil-quiz/assets/art/mascots/arara.png`, `capivara.png`, `onca-pintada.png` | PNG RGBA 100×100 / 64×64 / 64×64 | Fornecidos pelo usuário (Alpha #20) | Não exigida | Ver notas do X15 |
 | X18 | Personagens — Explorador/Exploradora + folhas de animação (idle/dano sofrido) e idles dos mascotes (Alpha #22) | `brasil-quiz/assets/art/characters/*.png`, `assets/art/mascots/*-idle.png` | PNG RGBA 64×64–300×300 (folhas de sprites) | Fornecidos pelo usuário (Alpha #22) | Não exigida | Ver notas do X18 |
+| X19 | Ícone do menu — Desafio diário (botão ao lado de "Jogar sozinho") | `brasil-quiz/assets/art/icons/desafio diario.png` | PNG RGBA 32×32 | Fornecida pelo usuário (entrega do Alpha #21) | Não exigida | Exibido em 2× inteira (64px) em `.bq5-icon--daily`; wired na Alpha 24.1 — antes era espaço reservado vazio (PATCHNOTES Alpha #21) |
 
 Notas do X1:
 - Gerado em 2026-11-29 mesclando a geometria dos 27 estados nas 5 regiões IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul); cores base = tokens `--bq5-region-*` de `css/style.css`; viewBox `0 0 760 796`.
@@ -198,6 +199,31 @@ Notas do X16 (Alpha #21, painéis por eixo — 2026-12-23):
 Notas do X17 (Alpha #21, barra de acertos — 2026-12-23):
 - `barra de acertos.png`: SHA-256 `f842c5a476a52422badb897e3fedff90b9962000b11fd0f21593c68080dec5e7` (128×128).
 - Três pílulas com contorno: cinza em `(13, 29)`, verde em `(77, 29)` e vermelho em `(13, 93)`; caixa-fonte de cada uma é 38×5 px. Os `.bq5-progress-pip` usam `background-position` sobre o sprite (escala ×2 por padrão, ×1 em telas ≤26rem), sem cor CS
+
+| X19 | Trilhas de fundo (M16-A): menu principal, lobby do multiplayer e chefe Sudeste | `brasil-quiz/assets/audio/music/musica-menu-1.ogg`, `musica-lobby-1.ogg`, `musica-chefe-sudeste.ogg` | OGG Vorbis (~2:55 / 0:57 / 1:32; normalizadas a -20,3 LUFS-I) | Produzidas pelo usuário (Nightloop); fontes editáveis WAV+MIDI em `dev/audio-src/` | **A definir** — ver perguntas 1–4 de `dev/AUDIO_PENDENCIAS.txt` | Ver notas do X19 |
+| X20 | SFX de derrota (alpha #12) — dispara no desfecho de campanha/multiplayer e corta a trilha da batalha | `brasil-quiz/assets/audio/sfx/som-derrota-1.ogg` | OGG (~4 s; -20,4 LUFS-I) | Produzido pelo usuário (Nightloop); fonte em `dev/audio-src/` | **A definir** — idem X19 | Ver notas do X20 |
+| X21 | Registro histórico — SVGs do início do projeto (período do módulo da campanha, nov/2026): fundo noturno, fallback do catálogo e esquema do Brasil | `brasil-quiz/assets/art/backgrounds/noite-cartografica.svg`, `assets/art/fallback.svg`, `assets/art/illustrations/mapa-brasil-esquematico.svg` | SVG (≤ 1 KB cada) | Início do projeto (autoria confirmada pelo usuário em 2026-12-25); mantidos por estarem **em uso** como padrões provisórios de `art-catalog.js`/`art.js` | Não exigida | Ver notas do X21 |
+| X22 | Texturas de painel: textura de grão e moldura (ainda sem referência no catálogo/código) | `brasil-quiz/assets/art/ui/painel-textura-grao.png`, `assets/art/ui/painel-moldura.png` | PNG (≤ 1 KB) | Fornecidos pelo usuário (autoria confirmada em 2026-12-25) | Não exigida | Ver notas do X22 |
+
+Notas do X19 (M16-A, trilhas — registrado 2026-12-25):
+- `musica-menu-1.ogg`: SHA-256 `92be99ec881d9a7436245623a382c36fda344da8942acee9ccd72b4663a6c060` (1,61 MB · -20,31 LUFS-I · pico -4,52 dBFS).
+- `musica-lobby-1.ogg`: SHA-256 `78d5bb9c04fa812a797c5b3030648ba6220d48cbfd539dfd71abfb8ae9826780` (0,51 MB · -20,35 LUFS-I).
+- `musica-chefe-sudeste.ogg`: SHA-256 `1b75f79c978eca286bd227b4f3603f0c434138d4e67d7aebffc109825d4e0630` (1,94 MB · -20,29 LUFS-I · pico -0,3 dBFS).
+- Renomeadas em 2026-12-06 para seguir a convenção de nomes deste catálogo; faixa do chefe acima do alvo de 1,5 MB/faixa — decisão do usuário de usar o volume do chefe como referência.
+- Cadastradas em `js/audio-catalog.js`; reprodução via `js/audio.js` (M16-A). Licença/autoria pendentes — não liberar distribuição pública antes das respostas de `dev/AUDIO_PENDENCIAS.txt`.
+
+Notas do X20 (M16-A, SFX — registrado 2026-12-25):
+- `som-derrota-1.ogg`: SHA-256 `aebd640d4a40c21dadeb956df72ad18bc28c2246bbc3f44f733dbdf6b1b65412` (96 KB · -20,4 LUFS-I).
+- Cue `defeat` no catálogo de áudio; coberto por `tests/run_audio.py` (catálogo + corte imediato da trilha). Demais cues do plano M16-A (UI, acerto/erro/tempo, dano, HP baixo, jingles) ainda sem arquivo.
+
+Notas do X21 e X22 (registro retroativo, resolvido em 2026-12-25):
+- Origens confirmadas pelo usuário: os 3 SVGs (X21) são do **início do projeto** (módulo da campanha); os 2 PNGs (X22) são **autoria do usuário**. Decisão: X21 permanece em disco como registro histórico porque está em uso — `noite-cartografica.svg` é o fundo/tema padrão e `mapa-brasil-esquematico.svg` a ilustração padrão de `art-catalog.js`/`art.js`, e `fallback.svg` é o reserva do próprio `art.js`; X22 fica cadastrado para uso futuro em painéis (nenhum código o referencia hoje). SHA-256 atuais:
+  - `noite-cartografica.svg`: `4ff436ee13aa7f57a8deb423b06024eca374284bbdb4f8b796a43e854eb6bd96`
+  - `fallback.svg`: `9b6538a528fccdfc890c0318c34441f3d54dc821ee2d1175ee5e371af4c30504`
+  - `mapa-brasil-esquematico.svg`: `6ab0892526a9762a364aba50b218c54849aad3c191728fc9deb8c2772e670b79`
+  - `painel-textura-grao.png`: `daf57cfc99151f1e1f92dd869d6e559b4dc3937e9f8a125ed50271588b5d1a2b`
+  - `painel-moldura.png`: `1c6743949bfe8f7fd98ff64725b44f7dac7b34c692042ea465a4752010fcf08b`
+- Nenhuma ação pendente: pendência de origem/resolução encerrada nesta data.
 
 Notas do X18 (Alpha #22, personagens e animações — 2026-12-24):
 - Personagens: `Explorador.png`: SHA-256 `93a1335249f93f4e62da30154817ebfa0283ed982deee0061adffcb785683cdf` (64×64) · `Exploradora.png`: SHA-256 `9f4385618893c092b2b9fdd6485041a8702575596a431d1f107ed74e7b8cc9d9` (64×64).
