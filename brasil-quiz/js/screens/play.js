@@ -90,19 +90,26 @@
     return label(config().themeLabels, theme, theme);
   }
 
-  function reverseTierForDifficulty(questionDifficulty, selectedTier) {
+  // Alpha 24.1: extrai a CHAVE do tier (para a inicial solta F/P/D/G); o rótulo
+  // continua saindo de reverseTierForDifficulty (tag de nome completo).
+  function tierKeyForDifficulty(questionDifficulty, selectedTier) {
     var tiers = config().tiers || {};
     var selectedValues = tiers[selectedTier];
     if (Array.isArray(selectedValues) && selectedValues.indexOf(questionDifficulty) !== -1) {
-      return label(config().tierLabels, selectedTier, selectedTier);
+      return selectedTier;
     }
     var keys = Object.keys(tiers);
     for (var i = 0; i < keys.length; i++) {
       if (Array.isArray(tiers[keys[i]]) && tiers[keys[i]].indexOf(questionDifficulty) !== -1) {
-        return label(config().tierLabels, keys[i], keys[i]);
+        return keys[i];
       }
     }
-    return 'Nível ' + questionDifficulty;
+    return null;
+  }
+
+  function reverseTierForDifficulty(questionDifficulty, selectedTier) {
+    var key = tierKeyForDifficulty(questionDifficulty, selectedTier);
+    return key ? label(config().tierLabels, key, key) : 'Nível ' + questionDifficulty;
   }
 
   function renderTags(question, snapshot) {
@@ -120,6 +127,23 @@
       regionNode.setAttribute('data-region', question.reg || '');
     }
     if (diffNode) diffNode.textContent = reverseTierForDifficulty(question.d, snapshot.diff);
+    // Alpha 24.1: iniciais soltas ao lado do ícone do eixo (decisão 2); a cor da
+    // de região vem do token [data-region]; sem valor, o span fica oculto.
+    var initialRegion = api.el('#play-initial-region');
+    if (initialRegion) {
+      var rInit = (config().regionInitials || {})[question.reg] || '';
+      initialRegion.textContent = rInit;
+      if (rInit) { initialRegion.setAttribute('data-region', question.reg || ''); initialRegion.removeAttribute('hidden'); }
+      else { initialRegion.removeAttribute('data-region'); initialRegion.setAttribute('hidden', ''); }
+    }
+    var initialDiff = api.el('#play-initial-diff');
+    if (initialDiff) {
+      var tKey = tierKeyForDifficulty(question.d, snapshot.diff);
+      var dInit = tKey ? (config().tierInitials || {})[tKey] || '' : '';
+      initialDiff.textContent = dInit;
+      if (dInit) { initialDiff.setAttribute('data-tier', tKey); initialDiff.removeAttribute('hidden'); }
+      else { initialDiff.removeAttribute('data-tier'); initialDiff.setAttribute('hidden', ''); }
+    }
   }
 
   function renderOptions() {

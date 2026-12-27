@@ -23,10 +23,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0A1220">
   <meta name="color-scheme" content="dark">
+  <!-- Alpha 24.3 hotfix: o documento não deve ser reusado do cache do navegador.
+       O ?v= só renova CSS/JS; sem isto, um index.html em cache mostrava o menu antigo
+       (causa do "botão do diário não mudou" no teste de 27-12-2026). -->
+  <meta http-equiv="Cache-Control" content="no-store">
   <title>Cinco Brasis</title>
   <!-- Alpha #4: fontes de interface (Pixeloid Sans local + Silkscreen via Google Fonts). -->
-  <link rel="stylesheet" href="css/style.css?v=alpha23.4">
-  <link rel="stylesheet" href="css/art.css?v=alpha23.4">
+  <link rel="stylesheet" href="css/style.css?v=alpha24.3">
+  <link rel="stylesheet" href="css/art.css?v=alpha24.3">
 </head>
 <body>
   <a class="bq5-skip" href="#bq5-main">Pular para o conteúdo</a>
@@ -103,9 +107,12 @@
               <span class="bq5-menu__text"><span class="bq5-menu__title">Jogar sozinho</span><span class="bq5-menu__hint">Jogue uma partida personalizada e teste seus conhecimentos</span></span>
             </button>
             <button class="bq5-menu__item bq5-compactable" type="button" data-action="go-daily">
-              <!-- Alpha 21: ícone reservado (arte do diário ainda não entregue — espaço vazio de propósito) -->
+              <!-- Alpha 24.1: ícone wired — arte 32×32 (X19 do catálogo) exibida em 2× (64px) -->
               <span class="bq5-icon bq5-icon--daily" aria-hidden="true"></span>
-              <span class="bq5-menu__text"><span class="bq5-menu__title">Desafio diário</span><span class="bq5-menu__hint">Cinco perguntas sobre o tema do dia. Três tentativas.</span></span>
+              <!-- Alpha 24.3 hotfix: o TÍTULO continua "Desafio diário" (mesmo tamanho
+                   dos demais); a frase de apoio passa a ser "Desafios todos os dias"
+                   (pedido do usuário, esclarecido no teste de 27-12-2026). -->
+              <span class="bq5-menu__text"><span class="bq5-menu__title">Desafio diário</span><span class="bq5-menu__hint">Desafios todos os dias</span></span>
             </button>
           </div>
           <button class="bq5-menu__item" type="button" data-action="go-blitz" id="menu-item-blitz" hidden>
@@ -418,8 +425,16 @@
           </div>
           <div id="play-tags" class="bq5-question__tags">
             <span id="play-tag-theme" class="bq5-tag" data-kind="theme" data-theme="" data-subtopic=""></span>
-            <span id="play-tag-region" class="bq5-tag" data-kind="region" data-region=""></span>
-            <span id="play-tag-diff" class="bq5-tag" data-kind="diff"></span>
+            <!-- Alpha 24.3: a inicial fica ACIMA da tag de nome completo correspondente
+                 (N sobre "Norte", P sobre "Padrão"), sem o círculo azul de CSS. -->
+            <span class="bq5-initial-group" data-kind="region">
+              <span id="play-initial-region" class="bq5-initial" data-kind="region" hidden></span>
+              <span id="play-tag-region" class="bq5-tag" data-kind="region" data-region=""></span>
+            </span>
+            <span class="bq5-initial-group" data-kind="diff">
+              <span id="play-initial-diff" class="bq5-initial" data-kind="diff" hidden></span>
+              <span id="play-tag-diff" class="bq5-tag" data-kind="diff"></span>
+            </span>
           </div>
           <h2 id="play-question" class="bq5-question__text">Texto da pergunta</h2>
         </article>
@@ -506,7 +521,8 @@
         <div class="bq5-actionbar">
           <button id="results-menu" class="bq5-btn bq5-btn--secondary" type="button" data-action="to-menu">Voltar ao menu principal</button>
           <button id="results-campaign" class="bq5-btn bq5-btn--secondary" type="button" data-action="to-campaign" hidden>Mapa</button>
-          <button id="results-replay" class="bq5-btn bq5-btn--gold" type="button" data-action="replay">Jogar de novo</button>
+          <!-- Alpha 24.2: "Jogar de novo" passa a verde (decisão do usuário). -->
+          <button id="results-replay" class="bq5-btn bq5-btn--green" type="button" data-action="replay">Jogar de novo</button>
         </div>
       </section>
 
@@ -538,6 +554,10 @@
   <button type="button" id="mapa-sudeste" class="bq5-cmap__region bq5-cmap__region--sudeste" data-regiao="sudeste" aria-label="Região Sudeste"></button>
   <button type="button" id="mapa-sul" class="bq5-cmap__region bq5-cmap__region--sul" data-regiao="sul" aria-label="Região Sul"></button>
 </div>
+
+<!-- Alpha 24.1 (decisão 7): texto explicativo do mapa completo — visível só no
+     estado do mapa; o renderMap alterna #campaign-map-hint junto com o título. -->
+<p id="campaign-map-hint" class="bq5-hint bq5-cmap__hint">Clique em uma região do mapa para jogar; cada região é desbloqueada ao vencer o chefe da anterior. Enfrente os desafios de cada região brasileira testando seus conhecimentos</p>
 
         <!-- Região em destaque: nome centralizado no topo, setas de troca e voltar ao menu principal -->
         <div id="campaign-region-head" class="bq5-cmap__regionhead" hidden>
@@ -574,9 +594,9 @@
       <!-- ===== CAMPANHA: desafio do chefe (módulo 12) ===== -->
       <section id="screen-boss" class="bq5-screen" data-screen="boss" data-phase="choosing" aria-labelledby="boss-title" hidden>
         <header class="bq5-screen__head">
-          <!-- Alpha #23.4: "Sair do desafio" saiu da actionbar inferior e veio para o topo,
-               menor (bq5-btn--sm). A ação continua ligada por data-action (campaign.js). -->
-          <button id="boss-quit" class="bq5-btn bq5-btn--danger bq5-btn--sm" type="button" data-action="boss-quit">Sair do desafio</button>
+          <!-- Alpha 24.1 (decisão 5): "Sair do desafio" saiu do topo da tela e foi para junto
+               do nome do chefe (coluna direita, .bq5-boss__name-row), compacto e responsivo.
+               A ação continua ligada por data-action (campaign.js). -->
           <h1 id="boss-title" class="bq5-screen__title">Desafio</h1>
           <p id="boss-problem" class="bq5-screen__lead"></p>
         </header>
@@ -597,7 +617,12 @@
             </div>
           </div>
           <div class="bq5-boss__side" data-side="boss">
-            <span id="boss-name" class="bq5-boss__who">Chefe</span>
+            <!-- Alpha 24.1 (decisão 5): botão de sair junto ao nome do chefe; o nome
+                 trunca e, sem espaço, o botão desce para baixo do nome (flex-wrap). -->
+            <div class="bq5-boss__name-row">
+              <span id="boss-name" class="bq5-boss__who">Chefe</span>
+              <button id="boss-quit" class="bq5-btn bq5-btn--danger bq5-btn--sm" type="button" data-action="boss-quit">Sair do desafio</button>
+            </div>
             <div class="bq5-boss__cast">
               <figure id="boss-boss-slot" class="bq5-companion" data-slot="boss" data-filled="false">
                 <div class="bq5-companion__frame"><div class="bq5-companion__art" aria-hidden="true"></div></div>
@@ -890,8 +915,16 @@
           </div>
           <div class="bq5-question__tags">
             <span id="mp-tag-theme" class="bq5-tag" data-kind="theme" data-theme=""></span>
-            <span id="mp-tag-region" class="bq5-tag" data-kind="region" data-region=""></span>
-            <span id="mp-tag-diff" class="bq5-tag" data-kind="diff"></span>
+            <!-- Alpha 24.3: inicial ACIMA da tag correspondente, sem círculo azul
+                 (mesmo esquema do solo). -->
+            <span class="bq5-initial-group" data-kind="region">
+              <span id="mp-initial-region" class="bq5-initial" data-kind="region" hidden></span>
+              <span id="mp-tag-region" class="bq5-tag" data-kind="region" data-region=""></span>
+            </span>
+            <span class="bq5-initial-group" data-kind="diff">
+              <span id="mp-initial-diff" class="bq5-initial" data-kind="diff" hidden></span>
+              <span id="mp-tag-diff" class="bq5-tag" data-kind="diff"></span>
+            </span>
           </div>
           <h2 id="mp-question" class="bq5-question__text">Texto da pergunta</h2>
         </article>
@@ -938,6 +971,13 @@
         </div>
         <div id="alt-pick-cards" class="bq5-altcards" role="group" aria-labelledby="alt-pick-title"></div>
         <p id="alt-pick-status" class="bq5-hint" role="status"></p>
+        <!-- Alpha 24.2: suas cartas sempre visíveis na parte inferior (menores e
+             bloqueadas ao dar carta ao oponente; cor normal e sem clique entre
+             rodadas). Só tema/dificuldade/dano — nunca a pergunta. -->
+        <section id="alt-pick-hand-wrap" class="bq5-section" aria-labelledby="alt-pick-hand-title" hidden>
+          <h2 id="alt-pick-hand-title" class="bq5-section__title">Suas cartas</h2>
+          <div id="alt-pick-hand" class="bq5-altcards" role="group" aria-labelledby="alt-pick-hand-title"></div>
+        </section>
       </section>
 
       <section id="screen-mp-alt-play" class="bq5-screen" data-screen="mp-alt-play" aria-labelledby="alt-play-title" hidden>
@@ -980,11 +1020,6 @@
           <span id="alt-time" class="bq5-hud__time bq5-num">45 s</span>
         </div>
 
-        <section id="alt-hand-wrap" class="bq5-section" aria-labelledby="alt-hand-title">
-          <h2 id="alt-hand-title" class="bq5-section__title">Escolha uma carta para responder</h2>
-          <div id="alt-hand" class="bq5-altcards" role="group" aria-labelledby="alt-hand-title"></div>
-        </section>
-
         <div id="alt-qwrap" hidden>
           <article class="bq5-question">
             <div class="bq5-question__tags">
@@ -1004,6 +1039,12 @@
         <div id="alt-events-wrap" hidden>
           <ol id="alt-events" class="bq5-altevents" aria-label="O que aconteceu na rodada"></ol>
         </div>
+        <!-- Alpha 24.2: a mão fica SEMPRE na parte inferior da tela. Ao escolher a
+             carta para responder, as restantes permanecem aqui, menores e bloqueadas. -->
+        <section id="alt-hand-wrap" class="bq5-section" aria-labelledby="alt-hand-title">
+          <h2 id="alt-hand-title" class="bq5-section__title">Escolha uma carta para responder</h2>
+          <div id="alt-hand" class="bq5-altcards" role="group" aria-labelledby="alt-hand-title"></div>
+        </section>
         <p id="alt-live" class="bq5-sr" role="status" aria-live="polite"></p>
         <div class="bq5-actionbar">
           <button id="alt-confirm" class="bq5-btn bq5-btn--primary bq5-btn--lg" type="button" data-action="mp-alt-confirm" disabled>Escolha uma carta</button>
@@ -1027,7 +1068,8 @@
         <p id="alt-end-note" class="bq5-hint" role="status"></p>
         <div class="bq5-altend-actions">
           <button id="alt-end-rematch" class="bq5-btn bq5-btn--gold bq5-btn--lg" type="button" data-action="mp-alt-rematch">Revanche</button>
-          <button id="alt-end-again" class="bq5-btn bq5-btn--secondary bq5-btn--lg" type="button" data-action="mp-alt-again">Jogar novamente</button>
+          <!-- Alpha 24.2: "Jogar novamente" verde (decisão do usuário). -->
+          <button id="alt-end-again" class="bq5-btn bq5-btn--green bq5-btn--lg" type="button" data-action="mp-alt-again">Jogar novamente</button>
           <button id="alt-end-menu" class="bq5-btn bq5-btn--red bq5-btn--lg" type="button" data-action="mp-alt-menu">Menu principal</button>
         </div>
       </section>
@@ -1037,7 +1079,8 @@
         <p id="alt-msg-sub" class="bq5-altmsg__sub" role="status"></p>
         <span id="alt-msg-spinner" class="bq5-spinner" aria-hidden="true"></span>
         <div id="alt-msg-actions" class="bq5-altend-actions" hidden>
-          <button id="alt-msg-again" class="bq5-btn bq5-btn--secondary bq5-btn--lg" type="button" data-action="mp-alt-again">Jogar novamente</button>
+          <!-- Alpha 24.2: "Jogar novamente" verde (decisão do usuário). -->
+          <button id="alt-msg-again" class="bq5-btn bq5-btn--green bq5-btn--lg" type="button" data-action="mp-alt-again">Jogar novamente</button>
           <button id="alt-msg-menu" class="bq5-btn bq5-btn--red bq5-btn--lg" type="button" data-action="mp-alt-menu">Menu principal</button>
         </div>
       </section>
@@ -1212,36 +1255,36 @@
   <!-- ============================================================
        SCRIPTS — ordem obrigatória (cada módulo depende dos anteriores)
        ============================================================ -->
-  <script src="js/config.js?v=alpha23.4"></script>
-  <script src="js/util.js?v=alpha23.4"></script>
-  <script src="js/storage.js?v=alpha23.4"></script>
-  <script src="js/bank.js?v=alpha23.4"></script>
-  <script src="js/engine.js?v=alpha23.4"></script>
-  <script src="js/ui.js?v=alpha23.4"></script>                       <!-- módulo 7 -->
-  <script src="js/art-catalog.js?v=alpha23.4"></script>              <!-- módulo 16-V: catálogo de artes -->
-  <script src="js/art.js?v=alpha23.4"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
-  <script src="js/audio-catalog.js?v=alpha23.4"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
-  <script src="js/audio.js?v=alpha23.4"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
-  <script src="js/profile.js?v=alpha23.4"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
-  <script src="js/screens/profile.js?v=alpha23.4"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
-  <script src="js/screens/menu.js?v=alpha23.4"></script>             <!-- módulo 8 -->
-  <script src="js/screens/setup.js?v=alpha23.4"></script>            <!-- módulo 9 -->
-  <script src="js/screens/play.js?v=alpha23.4"></script>             <!-- módulo 10 -->
-  <script src="js/screens/results.js?v=alpha23.4"></script>          <!-- módulo 11 -->
-  <script src="js/hp.js?v=alpha23.4"></script>                       <!-- módulo 18: sistema de HP -->
-  <script src="js/multiplayer/lan.js?v=alpha23.4"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
-  <script src="js/multiplayer/qr.js?v=alpha23.4"></script>           <!-- geração local de QR Code suplementar -->
-  <script src="js/multiplayer/qr-reader.js?v=alpha23.4"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
-  <script src="js/multiplayer/local.js?v=alpha23.4"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
-  <script src="js/multiplayer/alt.js?v=alpha23.4"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
-  <script src="js/campaign.js?v=alpha23.4"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
-<script src="js/daily.js?v=alpha23.4"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
-        <script src="js/screens/daily.js?v=alpha23.4"></script>
-  <script src="js/screens/campaign.js?v=alpha23.4"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
+  <script src="js/config.js?v=alpha24.3"></script>
+  <script src="js/util.js?v=alpha24.3"></script>
+  <script src="js/storage.js?v=alpha24.3"></script>
+  <script src="js/bank.js?v=alpha24.3"></script>
+  <script src="js/engine.js?v=alpha24.3"></script>
+  <script src="js/ui.js?v=alpha24.3"></script>                       <!-- módulo 7 -->
+  <script src="js/art-catalog.js?v=alpha24.3"></script>              <!-- módulo 16-V: catálogo de artes -->
+  <script src="js/art.js?v=alpha24.3"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
+  <script src="js/audio-catalog.js?v=alpha24.3"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
+  <script src="js/audio.js?v=alpha24.3"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
+  <script src="js/profile.js?v=alpha24.3"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
+  <script src="js/screens/profile.js?v=alpha24.3"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
+  <script src="js/screens/menu.js?v=alpha24.3"></script>             <!-- módulo 8 -->
+  <script src="js/screens/setup.js?v=alpha24.3"></script>            <!-- módulo 9 -->
+  <script src="js/screens/play.js?v=alpha24.3"></script>             <!-- módulo 10 -->
+  <script src="js/screens/results.js?v=alpha24.3"></script>          <!-- módulo 11 -->
+  <script src="js/hp.js?v=alpha24.3"></script>                       <!-- módulo 18: sistema de HP -->
+  <script src="js/multiplayer/lan.js?v=alpha24.3"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
+  <script src="js/multiplayer/qr.js?v=alpha24.3"></script>           <!-- geração local de QR Code suplementar -->
+  <script src="js/multiplayer/qr-reader.js?v=alpha24.3"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
+  <script src="js/multiplayer/local.js?v=alpha24.3"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
+  <script src="js/multiplayer/alt.js?v=alpha24.3"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
+  <script src="js/campaign.js?v=alpha24.3"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
+<script src="js/daily.js?v=alpha24.3"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
+        <script src="js/screens/daily.js?v=alpha24.3"></script>
+  <script src="js/screens/campaign.js?v=alpha24.3"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
   <!-- Módulo 15: bootstrap final (boot -> banco real -> menu). Deve ser o último script. -->
-  <script src="js/fx.js?v=alpha23.4"></script>
-  <script src="js/screens/welcome.js?v=alpha23.4"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
-  <script src="js/main.js?v=alpha23.4"></script>
+  <script src="js/fx.js?v=alpha24.3"></script>
+  <script src="js/screens/welcome.js?v=alpha24.3"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
+  <script src="js/main.js?v=alpha24.3"></script>
   <!-- M15 final (regra 9 do PROGRESS): dev/ui-preview.js desativado — a pré-visualização
        temporária de ?preview=menu não faz parte da distribuição; o arquivo permanece em dev/. -->
 </body>

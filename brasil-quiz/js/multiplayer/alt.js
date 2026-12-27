@@ -42,6 +42,8 @@
     difficultyWeights: { 1: 1, 2: 1, 3: 1, 4: 1 }
   };
   var OPTION_LABELS = ['A', 'B', 'C', 'D'];
+  // Alpha 24.2: tempo (ms) do quadriculado "carta eliminada" antes da nova aparecer.
+  var HAND_SWAP_MS = 1400;
   var A = null;
 
   function ui() { return BQ5.ui || null; }
@@ -94,6 +96,8 @@
       stage: 'idle',        // idle | give | discard | round | reveal | end | msg
       myHand: [],
       oppHand: [],
+      lastHand: [],          // Alpha 24.2: mão desenhada na rodada anterior (quadriculado)
+      handSwapPending: null, // Alpha 24.2: cids das novas cartas ainda não reveladas
       pickKind: null,
       pickChosen: undefined,
       pickEnd: 0,
@@ -204,9 +208,88 @@
     button.setAttribute('data-theme', card.t || '');
     button.setAttribute('aria-label', themeName(card.t) + ', ' + difficultyLabel(card.d) + ', dano ' + card.dmg);
     button.appendChild(mk('span', 'bq5-altcard__theme', themeName(card.t)));
+    // Alpha 24.3 hotfix: ícone do eixo em linha própria no meio do cartão
+    // (arte por data-theme no CSS; o texto já está no aria-label do botão).
+    var icon = mk('span', 'bq5-altcard__icon');
+    icon.setAttribute('aria-hidden', 'true');
+    button.appendChild(icon);
     button.appendChild(mk('span', 'bq5-altcard__diff', difficultyLabel(card.d)));
     button.appendChild(mk('span', 'bq5-altcard__dmg bq5-num', 'Dano ' + card.dmg));
     return button;
+  }
+
+  // ---------- Alpha 24.2: faixas de cartas (mão sempre visível) ----------
+
+  // Faixa inferior da tela de escolha: as próprias cartas, sem clique.
+  // give => menores e bloqueadas; discard => cor normal, ainda sem clique.
+  function renderPickHand(myHand, mini) {
+    var api = ui();
+    var wrap = api.el('#alt-pick-hand-wrap');
+    var box = api.el('#alt-pick-hand');
+    if (!wrap || !box) return;
+    clearNode(box);
+    var list = Array.isArray(myHand) ? myHand : [];
+    if (!list.length) { api.hidden('#alt-pick-hand-wrap', true); return; }
+    list.forEach(function (card) {
+      var button = cardButton(card, mini ? 'bq5-altcard--mini' : '');
+      button.disabled = true;
+      button.setAttribute('aria-disabled', 'true');
+      box.appendChild(button);
+    });
+    api.hidden('#alt-pick-hand-wrap', false);
+  }
+
+  // Mão da tela de rodada em modo "bloqueada": cartas menores, sem clique
+  // (usado depois de escolher a carta para responder).
+  function renderMiniHand(cards) {
+    var api = ui();
+    var hand = api.el('#alt-hand');
+    if (!hand) return;
+    clearNode(hand);
+    (cards || []).forEach(function (card) {
+      var button = cardButton(card, 'bq5-altcard--mini');
+      button.disabled = true;
+      button.setAttribute('aria-disabled', 'true');
+      hand.appendChild(button);
+    });
+    api.text('#alt-hand-title', 'Suas cartas');
+  }
+
+  // Tile quadriculado: carta eliminada (usada na rodada ou descartada pelo
+  // oponente) antes da nova carta aparecer no lugar.
+  function goneTile() {
+    var tile = mk('span', 'bq5-altgone');
+    tile.setAttribute('aria-hidden', 'true');
+    return tile;
+  }
+
+  // Mão da tela de rodada. prevHand: mão desenhada na rodada anterior;
+  // goneCids: cartas que saíram dela — viram quadriculado; as novas entram
+  // só quando não estiverem mais em handSwapPending (revelação do timer).
+  function renderRoundHand(cards, goneCids, prevHand) {
+    var api = ui();
+    var hand = api.el('#alt-hand');
+    if (!hand) return;
+    clearNode(hand);
+    var list = cards || [];
+    var prev = prevHand || [];
+    var prevCids = {};
+    prev.forEach(function (card) { prevCids[card.cid] = true; });
+    var present = {};
+    list.forEach(function (card) { present[card.cid] = true; });
+    var gone = goneCids || [];
+    // ordem anterior preservada; as que saíram viram quadriculado
+    prev.forEach(function (card) {
+      if (present[card.cid]) hand.appendChild(cardButton(card));
+      else if (gone.indexOf(card.cid) !== -1) hand.appendChild(goneTile());
+    });
+    // cartas novas (as pendentes de revelação ficam fora até o timer)
+    list.forEach(function (card) {
+      if (prevCids[card.cid]) return;
+      if (A.handSwapPending && A.handSwapPending[card.cid]) return;
+      hand.appendChild(cardButton(card));
+    });
+    api.text('#alt-hand-title', 'Escolha uma carta para responder');
   }
 
   // ---------- anfitrião: sorteio de cartas ----------
@@ -246,6 +329,12 @@
   function find(list, cid) {
     for (var i = 0; i < list.length; i++) if (list[i].cid === cid) return list[i];
     return null;
+  }
+
+  // Alpha 24.2: própria mão vinda do protocolo (give/discard); fora do tamanho
+  // esperado => lista vazia (a faixa inferior fica oculta).
+  function handList(msg) {
+    return msg && Array.isArray(msg.myHand) && msg.myHand.length <= 20 ? msg.myHand : [];
   }
 
   // ---------- início (anfitrião) ----------
@@ -288,8 +377,9 @@
       A.cands.host.push(drawCard());
       A.cands.guest.push(drawCard());
     }
-    K().send({ t: 'a:give', cands: A.cands.guest.map(summary), ms: A.cfg.pickMs });
-    uiPick('give', A.cands.host.map(summary), A.cfg.pickMs);
+    K().send({ t: 'a:give', cands: A.cands.guest.map(summary), myHand: A.hands.guest.map(summary), ms: A.cfg.pickMs });
+    // Alpha 24.2: a própria mão vai para a faixa inferior da tela de escolha.
+    uiPick('give', A.cands.host.map(summary), A.cfg.pickMs, A.hands.host.map(summary));
     setT('hostPick', resolveGive, A.cfg.pickMs + A.cfg.graceMs);
   }
 
@@ -320,8 +410,9 @@
   function startDiscard() {
     A.stage = 'discard';
     A.picks = {};
-    K().send({ t: 'a:discard', oppHand: A.hands.host.map(summary), ms: A.cfg.pickMs });
-    uiPick('discard', A.hands.guest.map(summary), A.cfg.pickMs);
+    K().send({ t: 'a:discard', oppHand: A.hands.host.map(summary), myHand: A.hands.guest.map(summary), ms: A.cfg.pickMs });
+    // Alpha 24.2: a própria mão vai para a faixa inferior (cor normal, sem clique).
+    uiPick('discard', A.hands.guest.map(summary), A.cfg.pickMs, A.hands.host.map(summary));
     setT('hostPick', resolveDiscard, A.cfg.pickMs + A.cfg.graceMs);
   }
 
@@ -440,7 +531,7 @@
 
   // ---------- telas: escolher carta (início) / descartar (entre rodadas) ----------
 
-  function uiPick(kind, cards, ms) {
+  function uiPick(kind, cards, ms, myHand) {
     var api = ui();
     A.stage = kind;
     A.pickKind = kind;
@@ -457,6 +548,10 @@
     var box = api.el('#alt-pick-cards');
     clearNode(box);
     cards.forEach(function (card) { box.appendChild(cardButton(card)); });
+    // Alpha 24.2: as próprias cartas ficam sempre visíveis na parte inferior —
+    // menores e bloqueadas ao dar carta ao oponente; cor normal (sem clique)
+    // entre rodadas. Só tema/dificuldade/dano, nunca a pergunta.
+    renderPickHand(myHand, give);
     renderAllHp();
     setTimerBar('#alt-pick-timer', '#alt-pick-time', ms, ms);
     if (api.currentScreen() !== 'mp-alt-pick') api.showScreen('mp-alt-pick', { history: false, clearHistory: true });
@@ -498,9 +593,32 @@
     api.text('#alt-round', msg.i + 1);
     api.text('#alt-rounds', A.cfg.rounds);
     renderAllHp();
-    var hand = api.el('#alt-hand');
-    clearNode(hand);
-    A.myHand.forEach(function (card) { hand.appendChild(cardButton(card)); });
+    // Alpha 24.2: a mão fica na parte inferior; cartas que saíram da mão
+    // anterior (usada na rodada ou descartada pelo oponente) viram quadriculado
+    // e a nova carta aparece depois de HAND_SWAP_MS.
+    var prevHand = A.lastHand || [];
+    var prevCids = {};
+    prevHand.forEach(function (card) { prevCids[card.cid] = true; });
+    var goneCids = [];
+    prevHand.forEach(function (card) {
+      var still = (msg.hand || []).some(function (next) { return next.cid === card.cid; });
+      if (!still) goneCids.push(card.cid);
+    });
+    A.handSwapPending = {};
+    (msg.hand || []).forEach(function (card) {
+      if (!prevCids[card.cid]) A.handSwapPending[card.cid] = true;
+    });
+    A.lastHand = (msg.hand || []).map(function (card) { return { cid: card.cid, t: card.t, d: card.d, dmg: card.dmg }; });
+    renderRoundHand(msg.hand, goneCids, prevHand);
+    clearT('handSwap');
+    if (goneCids.length && A.handSwapPending && Object.keys(A.handSwapPending).length) {
+      setT('handSwap', function () {
+        A.handSwapPending = null;
+        if (A.stage === 'round' && A.selCid == null && !A.myAnswered) renderRoundHand(A.myHand, [], prevHand);
+      }, HAND_SWAP_MS);
+    } else {
+      A.handSwapPending = null;
+    }
     api.hidden('#alt-hand-wrap', false);
     api.hidden('#alt-qwrap', true);
     api.hidden('#alt-events-wrap', true);
@@ -544,8 +662,11 @@
     if (!card) return false;
     var api = ui();
     A.selCid = cid;
-    // as outras cartas somem para liberar espaço às alternativas
-    api.hidden('#alt-hand-wrap', true);
+    // Alpha 24.2: as cartas restantes NÃO somem — ficam na parte inferior,
+    // menores e bloqueadas (o jogador lembra o que ainda possui).
+    clearT('handSwap');
+    A.handSwapPending = null;
+    renderMiniHand(A.myHand.filter(function (card) { return card.cid !== cid; }));
     api.hidden('#alt-qwrap', false);
     api.text('#alt-card-theme', themeName(card.t));
     var themeNode = api.el('#alt-card-theme');
@@ -587,6 +708,8 @@
     if (cid == null) choice = -1;
     var rem = Math.max(0, A.qEnd - now());
     A.myAnswered = true;
+    clearT('handSwap');
+    A.handSwapPending = null;
     ui().all('.bq5-option', ui().el('#alt-options')).forEach(function (button) { button.disabled = true; });
     ui().all('.bq5-altcard', ui().el('#alt-hand')).forEach(function (button) { button.disabled = true; });
     updateConfirm();
@@ -854,10 +977,10 @@
     switch (msg.t) {
       case 'a:init': if (!host) applyInit(msg); break;
       case 'a:give':
-        if (!host && Array.isArray(msg.cands) && msg.cands.length <= 20) uiPick('give', msg.cands, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
+        if (!host && Array.isArray(msg.cands) && msg.cands.length <= 20) uiPick('give', msg.cands, isInt(msg.ms) ? msg.ms : A.cfg.pickMs, handList(msg));
         break;
       case 'a:discard':
-        if (!host && Array.isArray(msg.oppHand) && msg.oppHand.length <= 20) uiPick('discard', msg.oppHand, isInt(msg.ms) ? msg.ms : A.cfg.pickMs);
+        if (!host && Array.isArray(msg.oppHand) && msg.oppHand.length <= 20) uiPick('discard', msg.oppHand, isInt(msg.ms) ? msg.ms : A.cfg.pickMs, handList(msg));
         break;
       case 'a:pick': if (host) onPick('guest', msg.kind, msg.cid); break;
       case 'a:round':

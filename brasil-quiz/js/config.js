@@ -32,6 +32,12 @@
     },
     tiers: { edu: [1], normal: [2], dificil: [3], geografo: [4] },
 
+    // Alpha 24.1: iniciais soltas de região e dificuldade na linha de tags, ao
+    // lado do ícone do eixo (decisão 2, docs/ALPHA24_1_PLANO.md). As tags com o
+    // nome completo continuam existindo; a inicial some quando não há valor.
+    regionInitials: { norte: 'N', nordeste: 'NE', 'centro-oeste': 'CE', sudeste: 'SE', sul: 'S' },
+    tierInitials: { edu: 'F', normal: 'P', dificil: 'D', geografo: 'G' },
+
     // Pontuação: base por dificuldade + bônus de tempo (segundos restantes, com teto)
     pointsBase: { 1: 10, 2: 20, 3: 40, 4: 80 },
     timeBonusMax: 7,
@@ -87,12 +93,14 @@
         strikeMults: { 1: 1.0, 2: 1.1, 3: 1.2, 4: 1.3 }, // acertos consecutivos; ≥4 = teto (§8.4)
         vulnBonus: 0.5,        // somado ao strike na carta vulnerável (§8.3/§8.5)
         maxStrikeMult: 1.8,    // teto do multiplicador resultante (strike + bônus) (§8.5)
-        // Críticos (alpha #9): sorteados a cada resposta, com gerador próprio (setCritRng).
+        // Críticos (alpha #9; alpha 24.1: 10% dos dois lados e multiplicador
+        // próprio do Geógrafo): sorteados a cada resposta, com gerador próprio (setCritRng).
         crit: {
-          chancePct: 5,        // chance de o acerto numa pergunta comum ser crítico (dano ao chefe)
-          vulnChancePct: 5,    // idem, numa pergunta do tema vulnerável ao chefe
-          takenChancePct: 5,   // chance de o erro/tempo esgotado numa pergunta vulnerável ser crítico (dano ao jogador)
-          mult: 1.5            // dano crítico = mult × o dano esperado
+          chancePct: 10,       // chance de o acerto numa pergunta comum ser crítico (dano ao chefe)
+          vulnChancePct: 10,   // idem, numa pergunta do tema vulnerável ao chefe
+          takenChancePct: 10,  // chance de o erro/tempo esgotado numa pergunta vulnerável ser crítico (dano ao jogador)
+          mult: 1.5,           // dano crítico = mult × o dano esperado (Fácil/Padrão/Difícil)
+          multGeografo: 2      // multiplicador crítico do Geógrafo (alpha 24.1)
         }
       },
       bosses: {

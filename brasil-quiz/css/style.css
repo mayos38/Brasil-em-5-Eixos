@@ -28,6 +28,7 @@
   --bq5-painel-value: #FFF1D8; /* valores/números: 5,97:1 no painel, 7,37:1 no interno */
   --bq5-painel-label: #E1D4AF; /* rótulos: 4,52:1 no painel, 5,57:1 no interno */
   --bq5-painel-shadow: #2A1D12; /* sombra de texto dos painéis */
+  --bq5-painel-verde-interno: #40552D; /* miolo do painel-interno-verde (Alpha 24.1: painel verde CSS puro das paradas) */
   color-scheme: dark;
 
   /* superfícies, texto e bordas — paleta do planejamento 5.5 */
@@ -124,6 +125,7 @@
   --bq5-r-lg: 1rem;
   --bq5-r-pill: 999px;
   --bq5-shadow-1: 0 2px 6px rgb(0 0 0 / 0.35);
+  --bq5-altgone-checker: rgb(0 0 0 / 0.28);  /* Alpha 24.2: quadriculado da carta eliminada (modo alternativo) */
   --bq5-shadow-2: 0 8px 24px rgb(0 0 0 / 0.35);
 
   /* layout */
@@ -935,6 +937,10 @@ code {
 .bq5-cmap__titlerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--bq5-sp-1) var(--bq5-sp-3); }
 .bq5-cmap__done { display: inline-flex; align-items: center; gap: var(--bq5-sp-2); margin: 0; color: var(--bq5-text-secondary); font-size: var(--bq5-fs-xs); }
 .bq5-cmap__done .bq5-meter { width: 2.5rem; height: 0.25rem; flex: none; }
+/* Alpha 24.3 hotfix: textura de grão + moldura (X22) atrás do mapa foram
+   testadas e REVERTIDAS a pedido do usuário no mesmo dia — a caixa segue sem
+   fundo/contorno, como antes. As artes painel-textura-grao.png e
+   painel-moldura.png continuam sem uso no código. */
 .bq5-cmap__wrap { position: relative; width: 100%; max-width: var(--cmap-map-max); margin-inline: auto; }
 /* Alpha #14 (mapa pixel art): a arte base é o PNG "brasil-pixel.png" (reexportado na
    alpha #17.1 com tonalidade corrigida — mesma silhueta, clip-paths seguem válidos);
@@ -1691,19 +1697,59 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   min-height: 9rem;
   padding: var(--bq5-sp-3) var(--bq5-sp-2);
   text-align: center;
-  background: var(--bq5-surface-1);
-  border: 2px solid var(--bq5-border-strong);
-  border-radius: var(--bq5-r-md);
-  box-shadow: var(--bq5-shadow-1);
-  transition: transform var(--bq5-dur-fast) var(--bq5-ease), border-color var(--bq5-dur-fast);
+  /* Alpha 24.3 hotfix: a carta é um painel (border-image com fill — o miolo vem
+     da arte); natureza e tema vazio usam o painel verde unificado. */
+  background: none;
+  border: 12px solid transparent;
+  border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px;
+  transition: transform var(--bq5-dur-fast) var(--bq5-ease);
 }
 .bq5-altcard:not(:disabled):active { transform: scale(0.97); }
-@media (hover: hover) { .bq5-altcard:hover:not(:disabled) { border-color: var(--bq5-primary); } }
 .bq5-altcard__theme { font-weight: 800; font-size: var(--bq5-fs-md); overflow-wrap: anywhere; }
 .bq5-altcard__diff { font-size: var(--bq5-fs-sm); color: var(--bq5-text-secondary); }
 .bq5-altcard__dmg { font-size: var(--bq5-fs-xs); font-weight: 700; padding: 0.125rem var(--bq5-sp-2); border-radius: var(--bq5-r-pill); background: var(--bq5-surface-2); }
-.bq5-altcard[data-state="chosen"] { border-color: var(--bq5-primary); background: var(--bq5-surface-2); }
+/* border-image ignora border-color: a seleção passa a outline dourado */
+.bq5-altcard[data-state="chosen"] { outline: 2px solid var(--bq5-primary); outline-offset: 2px; }
 .bq5-altcard[data-state="dimmed"] { opacity: 0.45; }
+
+/* ---- Alpha 24.2 — modo alternativo: faixa de cartas sempre visível ----
+   --mini: carta menor e bloqueada (escolha de carta para o oponente e mão
+   durante a pergunta). .bq5-altgone: quadriculado indicando a carta eliminada
+   (usada na rodada ou descartada pelo oponente) antes da nova aparecer.
+   Desabilitadas mantêm a cor habitual (decisão do usuário: "cor de sempre,
+   sem poderem ser clicáveis"). ---- */
+.bq5-altcard--mini {
+  min-height: 5.5rem;
+  gap: var(--bq5-sp-1);
+  padding: var(--bq5-sp-2) var(--bq5-sp-1);
+}
+.bq5-altcard--mini .bq5-altcard__theme { font-size: var(--bq5-fs-sm); }
+.bq5-altcard--mini .bq5-altcard__diff { font-size: var(--bq5-fs-xs); }
+.bq5-altcard--mini .bq5-altcard__dmg { font-size: var(--bq5-fs-xs); padding: 0 var(--bq5-sp-1); }
+.bq5-altcard:disabled { cursor: default; opacity: 1; }
+.bq5-altcard--mini:disabled { opacity: 0.8; }
+/* tile de carta eliminada: classe própria (não é .bq5-altcard) para não
+   participar de cliques nem de contagens de cartas clicáveis */
+.bq5-altgone {
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  min-height: 9rem;
+  padding: var(--bq5-sp-3) var(--bq5-sp-2);
+  background-color: var(--bq5-surface-2);
+  background-image: repeating-conic-gradient(var(--bq5-altgone-checker) 0% 25%, transparent 0% 50%);
+  background-size: 1.1rem 1.1rem;
+  border: 2px dashed var(--bq5-border-strong);
+  border-radius: var(--bq5-r-md);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bq5-altgone { animation: bq5-altgone 0.9s steps(2, jump-none) infinite; }
+}
+@keyframes bq5-altgone {
+  from { background-position: 0 0; }
+  to { background-position: 1.1rem 1.1rem; }
+}
 
 .bq5-altevents { display: grid; gap: var(--bq5-sp-2); }
 .bq5-altevent { padding: var(--bq5-sp-3); border-radius: var(--bq5-r-md); background: var(--bq5-surface-1); border: 1px solid var(--bq5-border-strong); font-size: var(--bq5-fs-sm); }
@@ -2472,27 +2518,34 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   box-shadow: none;
   image-rendering: pixelated;
 }
+/* Fix 27-12-2026 (v2): os estados da seta usam o SHORTHAND `background:` completo
+   (cor + imagem + center/100% 100% + no-repeat). Sem isso, o shorthand de
+   `.bq5-btn--ghost:hover:not(:disabled)` (0,3,0) ainda zerava position/size/repeat
+   (repeat+auto ⇒ seta de 32px repetida 2×2 no botão de 44px) e
+   `.bq5-btn:disabled` pintava quadrado cinza atrás da arte. O prefixo `.bq5-btn`
+   mantém a especificidade (0,3,0) com a regra posterior no arquivo; o :active com
+   o mesmo prefixo vence o :hover (vem depois), preservando a seta pressionada. */
 @media (hover: hover) {
-  [data-action='back']:hover,
-  [data-action='profile-back']:hover,
-  [data-action='profile-history-back']:hover,
-  [data-action='profile-match-back']:hover,
-  [data-action='profile-popup-close']:hover,
-  #campaign-back-map:hover { background-image: url('../assets/art/ui/seta-voltar-hover.png'); }
+  .bq5-btn[data-action='back']:hover,
+  .bq5-btn[data-action='profile-back']:hover,
+  .bq5-btn[data-action='profile-history-back']:hover,
+  .bq5-btn[data-action='profile-match-back']:hover,
+  .bq5-btn[data-action='profile-popup-close']:hover,
+  #campaign-back-map:hover { background: url('../assets/art/ui/seta-voltar-hover.png') center / 100% 100% no-repeat; }
 }
-[data-action='back']:active,
-[data-action='profile-back']:active,
-[data-action='profile-history-back']:active,
-[data-action='profile-match-back']:active,
-[data-action='profile-popup-close']:active,
-#campaign-back-map:active { background-image: url('../assets/art/ui/seta-voltar-pressionada.png'); }
+.bq5-btn[data-action='back']:active,
+.bq5-btn[data-action='profile-back']:active,
+.bq5-btn[data-action='profile-history-back']:active,
+.bq5-btn[data-action='profile-match-back']:active,
+.bq5-btn[data-action='profile-popup-close']:active,
+#campaign-back-map:active { background: url('../assets/art/ui/seta-voltar-pressionada.png') center / 100% 100% no-repeat; }
 /* a arte da seta não tem estado desabilitado: mantém a normal atenuada */
-[data-action='back']:disabled,
-[data-action='profile-back']:disabled,
-[data-action='profile-history-back']:disabled,
-[data-action='profile-match-back']:disabled,
-[data-action='profile-popup-close']:disabled,
-#campaign-back-map:disabled { background-image: url('../assets/art/ui/seta-voltar.png'); filter: grayscale(0.7) opacity(0.6); }
+.bq5-btn[data-action='back']:disabled,
+.bq5-btn[data-action='profile-back']:disabled,
+.bq5-btn[data-action='profile-history-back']:disabled,
+.bq5-btn[data-action='profile-match-back']:disabled,
+.bq5-btn[data-action='profile-popup-close']:disabled,
+#campaign-back-map:disabled { background: url('../assets/art/ui/seta-voltar.png') center / 100% 100% no-repeat; filter: grayscale(0.7) opacity(0.6); }
 
 /* ---- sprites de dano (fx.float kinds dmg/crit — o número continua junto) ---- */
 .bq5-fx-sprite {
@@ -2794,33 +2847,30 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 .bq5-boss__card[data-theme="economia"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/economia.png"); }
 .bq5-boss__card[data-theme="animais"] .bq5-boss__card-theme::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
-/* Modo alternativo (1x1): cartas da mão */
-.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme,
-.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme,
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme,
-.bq5-altcard[data-theme="economia"] .bq5-altcard__theme,
-.bq5-altcard[data-theme="animais"] .bq5-altcard__theme {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--bq5-sp-1);
+/* ---- Alpha 24.3 hotfix — modo alternativo (1x1): cartas da mão com painel
+   temático e ícone do eixo em linha própria no meio do cartão. As artes painel
+   por eixo (X16, 48×48) entram como border-image (slice 6 fill / 12px, igual ao
+   .painel verde); natureza não tem arte e mantém o painel verde unificado. Os
+   painéis INTERNOS por eixo (painel-interno-*.png) seguem sem uso até outro
+   momento. Texto em --bq5-painel-value: no miolo marrom #855324 dos painéis
+   temáticos, o creme dá 5,79:1 (o rótulo --bq5-painel-label daria 4,38:1). ---- */
+.bq5-altcard[data-theme="cultura"] { border-image: url('../assets/art/ui/painel-cultura.png') 6 fill / 12px; }
+.bq5-altcard[data-theme="economia"] { border-image: url('../assets/art/ui/painel-economia.png') 6 fill / 12px; }
+.bq5-altcard[data-theme="animais"] { border-image: url('../assets/art/ui/painel-animais.png') 6 fill / 12px; }
+.bq5-altcard[data-theme="cidades"] { border-image: url('../assets/art/ui/painel-cidades.png') 6 fill / 12px; }
+.bq5-altcard__theme { color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+.bq5-altcard__diff { color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+.bq5-altcard__dmg { color: var(--bq5-painel-value); }
+.bq5-altcard__icon { width: 32px; height: 32px; background-repeat: no-repeat; image-rendering: pixelated; }
+.bq5-altcard[data-theme="cidades"] .bq5-altcard__icon { background-image: url("../assets/art/icons/cidades.png"); }
+.bq5-altcard[data-theme="natureza"] .bq5-altcard__icon { background-image: url("../assets/art/icons/natureza.png"); }
+.bq5-altcard[data-theme="cultura"] .bq5-altcard__icon { background-image: url("../assets/art/icons/cultura.png"); }
+.bq5-altcard[data-theme="economia"] .bq5-altcard__icon { background-image: url("../assets/art/icons/economia.png"); }
+.bq5-altcard[data-theme="animais"] .bq5-altcard__icon { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
+@media (max-width: 26rem) {
+  .bq5-altcard__icon { width: 16px; height: 16px; }
+  .bq5-altcard[data-theme="animais"] .bq5-altcard__icon { transform: none; }
 }
-.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before,
-.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before,
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before,
-.bq5-altcard[data-theme="economia"] .bq5-altcard__theme::before,
-.bq5-altcard[data-theme="animais"] .bq5-altcard__theme::before {
-  content: "";
-  width: 32px;
-  height: 32px;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-.bq5-altcard[data-theme="cidades"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/cidades.png"); }
-.bq5-altcard[data-theme="natureza"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/natureza.png"); }
-.bq5-altcard[data-theme="cultura"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/cultura.png"); }
-.bq5-altcard[data-theme="economia"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/economia.png"); }
-.bq5-altcard[data-theme="animais"] .bq5-altcard__theme::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
 /* ---- Alpha #19 (cont.) — setas da região em foco (campanha) viram pixel art.
    "seta-amarela.png" (X10 no catálogo, 32×32) aponta para a esquerda; o botão
@@ -2933,6 +2983,43 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 #mp-themes .bq5-choice[data-theme="economia"]::before { background-image: url("../assets/art/icons/economia.png"); }
 #mp-themes .bq5-choice[data-theme="animais"]::before { background-image: url("../assets/art/icons/capivara-icone.png"); transform: scale(2); }
 
+/* ---- Alpha #24.2 — seletor de dificuldade do solo (#setup-tiers) entra na MESMA
+   família verde de 3 estados (normal/hover/pressionado/desativado), como os eixos
+   e a campanha. Seleção = ESTADO PRESSIONADO da arte (regra 11 + decisão do
+   usuário): sem "✓" dourado nem borda colorida (o css genérico de .bq5-choice é
+   neutralizado aqui). ---- */
+#setup-tiers .bq5-choice {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill;
+}
+#setup-tiers .bq5-choice__hint { color: var(--bq5-btn-green-ink); }
+@media (hover: hover) {
+  #setup-tiers .bq5-choice:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-verde-hover.png');
+  }
+}
+#setup-tiers .bq5-choice[aria-checked="true"]:not(:disabled) {
+  border-width: 6px;
+  border-color: transparent;
+  background: none;
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+#setup-tiers .bq5-choice[aria-checked="true"] .bq5-choice__label::before { content: none; }
+#setup-tiers .bq5-choice:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-verde-disabled.png');
+}
+
 /* =====================================================================
    Alpha #20 — Atualização "Consistência" (docs/PATCHNOTES.txt).
    Círculos das etiquetas de partida removidos; painel interno vermelho na
@@ -3022,37 +3109,95 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 /* =====================================================================
    Alpha #21 — Painel dinâmico por eixo na tela de partida.
    O atributo data-eixo (setado pelo módulo daily.applyEixoFrame a partir
-   do tema/eixo da questão atual) troca as molduras externas (.bq5-question)
-   e internas (#play-options) pela arte do eixo: painel/painel-interno em
-   9-slice slice 6/3, ampliação inteira 2x — o mesmo esquema de Perfil/
-   Setup. NATUREZA reutiliza o verde (decisão do usuário). Corte SECO:
-   nenhuma transição/translação nas molduras. Sem data-eixo, nada muda.
+   do tema/eixo da questão atual) ativa o escopo de arte da partida. Corte
+   SECO: nenhuma transição/translação nas molduras. Sem data-eixo, nada muda.
+   Alpha 24.3 (docs/ALPHA24_3_PLANO.md, decisão confirmada): unidade
+   artística — a moldura da pergunta (.bq5-question) E cada alternativa
+   (.bq5-option) usam o PAINEL VERDE (painel-verde.png, slice 6, 12px, 2x)
+   para TODOS os eixos, sem painel interno. Estados: selected = dourado
+   pressionado, correct = verde normal (o botão verde permanece em uso),
+   wrong = PAINEL vermelho (painel-interno-vermelho.png, slice 3, 6px) ao
+   invés do botão vermelho. As marcas antigas (✓/✗, bordas 2px coloridas,
+   keys coloridas, fundo cinza de desabilitado) são neutralizadas dentro
+   deste escopo; o contrato data-state continua o mesmo
+   (selected/correct/wrong/dimmed) e o pop/shake (só transform) fica.
    ===================================================================== */
 .bq5-screen[data-eixo] .bq5-question {
   border-style: solid;
   border-width: 12px;
+  border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px;
   image-rendering: pixelated;
   border-radius: 0;
   box-shadow: none;
   background: none;
 }
-.bq5-screen[data-eixo="cultura"] .bq5-question { border-image: url('../assets/art/ui/painel-cultura.png') 6 fill / 12px; }
-.bq5-screen[data-eixo="economia"] .bq5-question { border-image: url('../assets/art/ui/painel-economia.png') 6 fill / 12px; }
-.bq5-screen[data-eixo="animais"] .bq5-question { border-image: url('../assets/art/ui/painel-animais.png') 6 fill / 12px; }
-.bq5-screen[data-eixo="cidades"] .bq5-question { border-image: url('../assets/art/ui/painel-cidades.png') 6 fill / 12px; }
-.bq5-screen[data-eixo="natureza"] .bq5-question { border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px; }
 
+/* Alpha 24.3: o grupo perde a moldura; cada alternativa carrega o PAINEL
+   VERDE — unificado para todos os eixos, sem painel interno. */
 .bq5-screen[data-eixo] .bq5-options {
-  border-style: solid;
-  border-width: 6px;
-  image-rendering: pixelated;
-  padding: var(--bq5-sp-3) var(--bq5-sp-2);
+  border-style: none;
+  border-width: 0;
+  border-image: none;
 }
-.bq5-screen[data-eixo="cultura"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-cultura.png') 3 fill / 6px; }
-.bq5-screen[data-eixo="economia"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-economia.png') 3 fill / 6px; }
-.bq5-screen[data-eixo="animais"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-animais.png') 3 fill / 6px; }
-.bq5-screen[data-eixo="cidades"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-cidades.png') 3 fill / 6px; }
-.bq5-screen[data-eixo="natureza"] .bq5-options { border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px; }
+.bq5-screen[data-eixo] .bq5-option {
+  border: 12px solid transparent;
+  border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px;
+  image-rendering: pixelated;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--bq5-painel-value);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+
+/* Alpha 24.3 — neutraliza as marcas antigas de seleção/resultado dentro do
+   escopo eixo (as genéricas perdem na especificidade). Permanecem: opacity
+   do dimmed, keys A/B/C/D e as animações pop/shake (só transform). O estado
+   volta para 6px (a base em painel verde é 12px; border-box + min-height
+   evitam salto de layout nas respostas normais). */
+.bq5-screen[data-eixo] .bq5-option[data-state="selected"],
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"],
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"] {
+  border-width: 6px;
+  border-color: transparent;
+  background: none;
+}
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"]::after,
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"]::after { content: none; }
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"] .bq5-option__key,
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"] .bq5-option__key {
+  background: var(--bq5-surface-2);
+  color: inherit;
+}
+.bq5-screen[data-eixo] .bq5-option:disabled:not([data-state="correct"]):not([data-state="wrong"]) {
+  color: var(--bq5-painel-value);
+  border-color: transparent;
+  background: none;
+}
+
+/* Alpha 24.3 — arte dos estados: selected = dourado pressionado, correct =
+   verde normal (botão verde permanece em uso) e wrong = PAINEL vermelho
+   (painel-interno-vermelho, slice 3) ao invés do botão vermelho. Vem depois
+   das regras de neutralização (mesma especificidade, ordem posterior vence).
+   A tinta do texto segue os tokens --bq5-btn-*-ink. */
+.bq5-screen[data-eixo] .bq5-option[data-state="selected"] {
+  border: 6px solid transparent;
+  border-image: url('../assets/art/ui/botao-dourado-pressionado.png') 6 fill / 6px;
+  color: var(--bq5-btn-yellow-ink);
+  text-shadow: none;
+}
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"] {
+  border: 6px solid transparent;
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill / 6px;
+  color: var(--bq5-btn-green-ink);
+  text-shadow: none;
+}
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"] {
+  border: 6px solid transparent;
+  border-image: url('../assets/art/ui/painel-interno-vermelho.png') 3 fill / 6px;
+  color: var(--bq5-btn-red-ink);
+  text-shadow: none;
+}
 
 /* Alpha #21 — tela do Desafio diário + resumo das tentativas nos resultados. */
 .bq5-daily-card__theme { font-size: clamp(1.25rem, 4vw, 1.75rem); margin-block: var(--bq5-sp-1) var(--bq5-sp-2); }
@@ -3063,8 +3208,15 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 
 /* Cartão da tela do Desafio diário (sobre .painel): respiro interno próprio. */
 .bq5-daily-card { padding: var(--bq5-sp-4); }
-/* Ícone reservado do botão "Desafio diário" — espaço vazio de propósito até a arte chegar. */
-.bq5-icon--daily { /* sem arte ainda (decisão registrada no PATCHNOTES) */ }
+/* Alpha 24.1: ícone do botão "Desafio diário" — arte 32×32 entregue
+   (assets/art/icons/desafio diario.png), exibida em 2× inteira (64px) como os
+   demais ícones do menu. Em telas ≤26rem a regra do par (38×32) continua valendo. */
+.bq5-icon--daily {
+  width: 64px;
+  height: 64px;
+  background: url('../assets/art/icons/desafio diario.png') center / 64px 64px no-repeat;
+  image-rendering: pixelated;
+}
 
 /* Resumo das tentativas do dia nos resultados: rótulo à esquerda da linha. */
 .bq5-daily-summary__name { color: var(--bq5-painel-label); }
@@ -3073,11 +3225,29 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    espaço do botão solo (par de 2 colunas em qualquer largura); os demais modos
    continuam em coluna única. Em telas pequenas só some a frase de apoio e o
    ícone encolhe — NUNCA empilha. */
-.bq5-menu__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bq5-sp-3); }
+/* Alpha 24.3: espaço entre "Jogar sozinho" e "Desafio diário" reduzido em 2px
+   (0.75rem − 0.125rem); como os dois são colunas 1fr, cada botão expande 1px. */
+.bq5-menu__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--bq5-sp-3) - 0.125rem); }
 @media (max-width: 26rem) {
   .bq5-compactable .bq5-menu__hint { display: none; }
   .bq5-menu__pair .bq5-menu__item { padding: var(--bq5-sp-2); gap: var(--bq5-sp-2); min-height: 3.25rem; }
   .bq5-menu__pair .bq5-icon { width: 38px; height: 32px; background-size: 38px 32px; }
+}
+/* ---- Alpha 24.3 hotfix (2ª rodada, teste de 27-12-2026): no par
+   "Jogar sozinho" + diário o texto de apoio encostava/saía nas laterais da
+   moldura (palavras longas como PERSONALIZADA/CONHECIMENTOS são mais largas
+   que a coluna de texto). Correções: a coluna de texto pode encolher (min-width
+   0) e palavras longas quebram dentro dela em vez de invadir a moldura; o
+   apoio fica um tamanho menor; até 40rem os ícones do par encolhem para dar
+   mais largura ao texto (botões com cara mais cheia). ---- */
+.bq5-menu__pair .bq5-menu__text { min-width: 0; }
+.bq5-menu__pair .bq5-menu__title,
+.bq5-menu__pair .bq5-menu__hint { overflow-wrap: break-word; }
+.bq5-menu__pair .bq5-menu__hint { font-size: 0.6875rem; }
+/* só entre 26rem e 40rem: em ≤26rem a regra do par (38×32) continua valendo. */
+@media (min-width: 26rem) and (max-width: 40rem) {
+  .bq5-menu__pair .bq5-icon { width: 48px; height: 40px; background-size: 48px 40px; }
+  .bq5-icon--daily { width: 40px; height: 40px; background-size: 40px 40px; }
 }
 
 /* =====================================================================
@@ -3139,3 +3309,145 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 #mp-role .bq5-choice.bq5-btn--green[aria-checked="true"] {
   border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
 }
+
+/* =====================================================================
+   Alpha 24.1 — Retouches (docs/ALPHA24_1_PLANO.md, decisões confirmadas).
+   ===================================================================== */
+
+/* Alpha 24.3 — a inicial de região/dificuldade fica ACIMA da tag de nome
+   completo correspondente (não mais lado a lado com o ícone do eixo). O
+   círculo azul de CSS (borda + border-radius + caixa fixa) foi removido:
+   resta apenas a letra, centralizada sobre a tag. Sem valor, o span fica
+   oculto (comportamento do JS preservado). */
+.bq5-initial-group {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bq5-initial {
+  --c: var(--bq5-border-strong);
+  align-self: center;
+  display: inline-block;
+  font-size: var(--bq5-fs-xs);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--bq5-text-primary, inherit);
+}
+
+/* Painel verde CSS puro (decisão 6): SOMENTE o painel das paradas
+   (.bq5-route__points) — miolo verde, borda com o lipio escuro dos painéis,
+   cantos retos e texto com os tokens de tinta do painel. */
+.bq5-route__points {
+  background: var(--bq5-painel-verde-interno);
+  border: 6px solid var(--bq5-painel-shadow);
+  border-radius: 0;
+  color: var(--bq5-painel-value);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+
+/* "Sair do desafio" ao lado do nome do chefe (decisão 5): linha compacta — o
+   nome trunca e o botão encolhe; sem espaço, o botão desce para baixo do nome
+   (flex-wrap). O tamanho dinâmico vem de fs-xs + padding apertado. */
+.bq5-boss__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bq5-sp-1) var(--bq5-sp-2);
+  max-width: 100%;
+  min-width: 0;
+}
+.bq5-boss__name-row .bq5-boss__who { min-width: 0; }
+.bq5-boss__name-row #boss-quit {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 0.15rem var(--bq5-sp-2);
+  font-size: var(--bq5-fs-xs);
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Texto explicativo do mapa completo (decisão 7) — visível só no estado do
+   mapa; o renderMap alterna #campaign-map-hint junto com o título. */
+.bq5-cmap__hint { margin: var(--bq5-sp-3) auto 0; max-width: 60ch; text-align: center; }
+
+/* =====================================================================
+   Alpha 24.3 — Tela de resultados e menu (docs/ALPHA24_3_PLANO.md).
+   ===================================================================== */
+
+/* ---- Resultado: campanha (stage/campaign) → "Voltar ao menu principal"
+   vermelho e "Mapa" verde; solo → "Voltar ao menu principal" vermelho.
+   Escopo por #screen-results[data-mode] (setado por results.js); nenhum
+   HTML muda. Demais modos (daily, MP) seguem com .bq5-btn--secondary.
+   Mesma mecânica border-image 6 fill dos botões vermelho/verde globais. ---- */
+#screen-results[data-mode="stage"] #results-menu,
+#screen-results[data-mode="campaign"] #results-menu,
+#screen-results[data-mode="solo"] #results-menu {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-red-ink);
+  border-image: url('../assets/art/ui/botao-vermelho-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  #screen-results[data-mode="stage"] #results-menu:hover:not(:disabled),
+  #screen-results[data-mode="campaign"] #results-menu:hover:not(:disabled),
+  #screen-results[data-mode="solo"] #results-menu:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-vermelho-hover.png');
+  }
+}
+#screen-results[data-mode="stage"] #results-menu:active:not(:disabled),
+#screen-results[data-mode="campaign"] #results-menu:active:not(:disabled),
+#screen-results[data-mode="solo"] #results-menu:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-vermelho-pressionado.png');
+}
+#screen-results[data-mode="stage"] #results-menu:disabled,
+#screen-results[data-mode="campaign"] #results-menu:disabled,
+#screen-results[data-mode="solo"] #results-menu:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-red-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-vermelho-disabled.png');
+}
+
+/* "Mapa" (só campanha — visível quando result.stage) usa o botão verde. */
+#screen-results[data-mode="stage"] #results-campaign,
+#screen-results[data-mode="campaign"] #results-campaign {
+  background: none;
+  border: 6px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  border-image: url('../assets/art/ui/botao-verde-normal.png') 6 fill;
+}
+@media (hover: hover) {
+  #screen-results[data-mode="stage"] #results-campaign:hover:not(:disabled),
+  #screen-results[data-mode="campaign"] #results-campaign:hover:not(:disabled) {
+    background: none;
+    border-color: transparent;
+    border-image-source: url('../assets/art/ui/botao-verde-hover.png');
+  }
+}
+#screen-results[data-mode="stage"] #results-campaign:active:not(:disabled),
+#screen-results[data-mode="campaign"] #results-campaign:active:not(:disabled) {
+  border-image-source: url('../assets/art/ui/botao-verde-pressionado.png');
+}
+#screen-results[data-mode="stage"] #results-campaign:disabled,
+#screen-results[data-mode="campaign"] #results-campaign:disabled {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bq5-btn-green-ink);
+  cursor: default;
+  border-image-source: url('../assets/art/ui/botao-verde-disabled.png');
+}
+
+/* ---- Menu: o título do botão do diário continua "Desafio diário" no tamanho
+   padrão (mesmo dos demais botões); a frase de apoio longa ("Desafios todos os
+   dias") é coberta pela redução do apoio do par (0,6875rem, acima). ---- */

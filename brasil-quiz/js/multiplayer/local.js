@@ -1141,13 +1141,20 @@
     showQuestion(msg.i, msg.q);
   }
 
-  function difficultyLabel(d) {
+  // Alpha 24.1: chave do tier (para a inicial solta G/F/P/D); rótulo continua
+  // em difficultyLabel (tag de nome completo).
+  function difficultyTier(d) {
     var tiers = config().tiers || {};
     var best = null;
     Object.keys(tiers).forEach(function (key) {
       var list = tiers[key];
       if (Array.isArray(list) && list.indexOf(d) !== -1 && (!best || list.length < tiers[best].length)) best = key;
     });
+    return best;
+  }
+
+  function difficultyLabel(d) {
+    var best = difficultyTier(d);
     return best ? label(config().tierLabels, best, best) : 'Nível ' + d;
   }
 
@@ -1186,6 +1193,22 @@
       regionNode.setAttribute('data-region', pub.reg || '');
     }
     if (diffNode) diffNode.textContent = difficultyLabel(pub.d);
+    // Alpha 24.1: iniciais soltas ao lado do ícone do eixo (mesmo esquema do solo).
+    var initialRegion = api.el('#mp-initial-region');
+    if (initialRegion) {
+      var rInit = (config().regionInitials || {})[pub.reg] || '';
+      initialRegion.textContent = rInit;
+      if (rInit) { initialRegion.setAttribute('data-region', pub.reg || ''); initialRegion.removeAttribute('hidden'); }
+      else { initialRegion.removeAttribute('data-region'); initialRegion.setAttribute('hidden', ''); }
+    }
+    var initialDiff = api.el('#mp-initial-diff');
+    if (initialDiff) {
+      var tKey = difficultyTier(pub.d);
+      var dInit = tKey ? (config().tierInitials || {})[tKey] || '' : '';
+      initialDiff.textContent = dInit;
+      if (dInit) { initialDiff.setAttribute('data-tier', tKey); initialDiff.removeAttribute('hidden'); }
+      else { initialDiff.removeAttribute('data-tier'); initialDiff.setAttribute('hidden', ''); }
+    }
 
     var root = api.el('#mp-options');
     api.all('.bq5-option', root).forEach(function (button, index) {

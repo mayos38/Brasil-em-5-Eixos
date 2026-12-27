@@ -158,6 +158,16 @@
     return info && info.name ? info.name : ('Chefe de ' + regionLabel(region));
   }
 
+  // Alpha 24.1: o multiplicador crítico do feedback acompanha a dificuldade
+  // (Geógrafo 2x; Fácil/Padrão/Difícil 1,5x) — nada de "1,5x" fixo no texto.
+  function critMultLabel(tier) {
+    var boss = (cfg().campaignV2 || {}).boss || {};
+    var crit = boss.crit || {};
+    var m = tier === 'geografo' && typeof crit.multGeografo === 'number' ? crit.multGeografo
+      : (typeof crit.mult === 'number' ? crit.mult : 1.5);
+    return String(m).replace('.', ',') + 'x';
+  }
+
   function renderRegion(entry, index) {
     var api = ui();
     var fragment = api.cloneTemplate('tpl-route-node');
@@ -277,7 +287,11 @@
     // Alpha #22: os seletores de dificuldade saíram da tela (viraram pop-up ⚙);
     // o título "Campanha" só existe na visão do mapa — no foco da região o
     // cabeçalho próprio da região já identifica a tela.
+    // Alpha 24.1: o marcador x/5 e o texto explicativo só existem no mapa
+    // completo (decisão 3); no foco da região ficam ocultos.
     api.hidden('#campaign-title', !!entry);
+    api.hidden('#campaign-progress-text', !!entry);
+    api.hidden('#campaign-map-hint', !!entry);
     api.hidden('#campaign-back-map', !entry);
 
     var route = api.el('#campaign-route');
@@ -755,9 +769,11 @@
     if (res.critToBoss) title = 'Acerto crítico!';
     else if (res.critToPlayer) title += ' Dano crítico!';
     api.text('#boss-feedback-title', title);
+    // Alpha 24.1: o multiplicador do feedback acompanha a dificuldade (Geógrafo 2x, demais 1,5x).
+    var critLabel = critMultLabel(S.tier);
     var line = res.correct
-      ? 'Você causou ' + Math.round(res.dealtToBoss) + ' de dano ao chefe' + (res.critToBoss ? ' (crítico, 1,5x)' : '') + '. Sequência: ' + res.strike + '.'
-      : 'Você perdeu ' + Math.round(res.dealtToPlayer) + ' de HP' + (res.critToPlayer ? ' (crítico, 1,5x)' : '') + '. A sequência foi zerada.';
+      ? 'Você causou ' + Math.round(res.dealtToBoss) + ' de dano ao chefe' + (res.critToBoss ? ' (crítico, ' + critLabel + ')' : '') + '. Sequência: ' + res.strike + '.'
+      : 'Você perdeu ' + Math.round(res.dealtToPlayer) + ' de HP' + (res.critToPlayer ? ' (crítico, ' + critLabel + ')' : '') + '. A sequência foi zerada.';
     if (q && !res.correct) line += ' Resposta correta: ' + q.o[q.a] + '.';
     if (q && q.e) line += ' ' + q.e;
     api.text('#boss-feedback-text', line);
