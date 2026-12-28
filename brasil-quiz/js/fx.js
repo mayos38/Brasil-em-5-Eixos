@@ -103,6 +103,24 @@
     return true;
   }
 
+  // Alpha 24.8: vinheta de tela ('red' = dano sofrido; 'gold' = crítico no chefe, com tremor).
+  function vignette(kind) {
+    if (!doc) return false;
+    var v = doc.createElement('div');
+    v.className = 'bq5-vignette bq5-vignette--' + kind;
+    v.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(v);
+    autoRemove(v, 700);
+    if (kind === 'gold' && !reduced()) {
+      var screen = doc.querySelector('.bq5-screen:not([hidden])');
+      if (screen) {
+        restart(screen, 'bq5-quake');
+        global.setTimeout(function () { screen.classList.remove('bq5-quake'); }, 400);
+      }
+    }
+    return true;
+  }
+
   function pop(target) {
     var el = resolve(target);
     if (!el) return false;
@@ -169,7 +187,7 @@
     }
     var b = doc.createElement('button');
     b.type = 'button';
-    b.className = 'bq5-btn bq5-btn--primary';
+    b.className = 'bq5-btn ' + (opts && opts.gold ? 'bq5-btn--gold' : 'bq5-btn--primary');
     b.textContent = 'Continuar';
     b.addEventListener('click', dismiss);
     panel.appendChild(b);
@@ -232,8 +250,8 @@
       doc.body.appendChild(urgentNode);
     }
     var app = doc.getElementById('bq5-app');
-    if (app) app.setAttribute('data-urgent', 'true');
-    urgentNode.setAttribute('data-on', 'true');
+    if (app && app.getAttribute('data-urgent') !== 'true') app.setAttribute('data-urgent', 'true');
+    if (urgentNode.getAttribute('data-on') !== 'true') urgentNode.setAttribute('data-on', 'true');
     // rede de segurança: se os ticks pararem (resposta/saída), desliga sozinho
     if (urgentTimer !== null) global.clearTimeout(urgentTimer);
     urgentTimer = global.setTimeout(urgentOff, 1500);
@@ -309,7 +327,7 @@
   }
 
   BQ5.fx = {
-    hit: hit, float: float, pop: pop, confetti: confetti, result: result, clear: clear, reduced: reduced,
+    hit: hit, vignette: vignette, float: float, pop: pop, confetti: confetti, result: result, clear: clear, reduced: reduced,
     combo: combo, urgent: urgent, count: count, curtain: curtain, init: init
   };
   init();

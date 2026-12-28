@@ -14,6 +14,7 @@
   var root = null;
   var modalState = null;
   var history = [];
+  var resizeBound = false;
 
   function element(target, scope) {
     if (!target) return null;
@@ -29,7 +30,9 @@
 
   function setText(target, value) {
     var node = element(target);
-    if (node) node.textContent = value == null ? '' : String(value);
+    var next = value == null ? '' : String(value);
+    // Alpha 24.6: não reescreve texto igual (evita layout repetido nos relógios)
+    if (node && !(node.firstElementChild === null && node.textContent === next)) node.textContent = next;
     return node;
   }
 
@@ -276,6 +279,19 @@
       if (!keepOpen) closeModal();
     });
 
+    /* Alpha 24.9 hotfix: reajusta as barras de acertos quando a janela muda de
+       tamanho (rotação do celular etc.). Listener único e guardado — harnesses
+       sem addEventListener simplesmente não o registram. */
+    if (typeof global.addEventListener === 'function' && !resizeBound) {
+      resizeBound = true;
+      var scheduleRefit = function () {
+        if (typeof global.setTimeout === 'function') global.setTimeout(refitProgressAll, 150);
+        else refitProgressAll();
+      };
+      global.addEventListener('resize', scheduleRefit);
+      global.addEventListener('orientationchange', scheduleRefit);
+    }
+
     actionBound = true;
     updateBackButton();
     return { ok: true };
@@ -312,8 +328,43 @@
     return !!(app && app.getAttribute('data-motion') === 'reduced');
   }
 
+  /* Alpha 24.9 hotfix — barra de acertos proporcional (docs/ALPHA24_9_PLANO.md).
+     fitProgress mede quanto .bq5-question-progress excede o próprio container e
+     define --bq5-pip-zoom (<1) para os pips encolherem até caber; se já couber,
+     nada muda. Sem regras de jogo: apresentação pura. Em ambientes sem layout
+     (harnesses V8) as medições não existem e a função é um no-op seguro. */
+  function fitProgress(target) {
+    var bar = element(target);
+    if (!bar || !bar.style) return false;
+    var style = bar.style;
+    if (typeof style.setProperty !== 'function' || typeof style.getPropertyValue !== 'function') return false;
+    if (typeof style.removeProperty === 'function') style.removeProperty('--bq5-pip-zoom');
+    var kids = bar.children;
+    if (!kids || !kids.length) return true;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      var available = bar.clientWidth;
+      var natural = bar.scrollWidth;
+      if (typeof available !== 'number' || typeof natural !== 'number') return false;
+      if (!(available > 0) || !(natural > available)) return true;
+      var current = parseFloat(style.getPropertyValue('--bq5-pip-zoom')) || 1;
+      var next = Math.floor(current * (available / natural) * 0.98 * 1000) / 1000;
+      if (!(next > 0) || next >= current) break;
+      style.setProperty('--bq5-pip-zoom', String(Math.max(0.02, next)));
+    }
+    return true;
+  }
+
+  function refitProgressAll() {
+    var bars = elements('.bq5-question-progress');
+    for (var i = 0; i < bars.length; i++) {
+      if (bars[i].children && bars[i].children.length) fitProgress(bars[i]);
+    }
+  }
+
   var UI = {
     init: init,
+    fitProgress: fitProgress,
+    refitProgressAll: refitProgressAll,
     el: element,
     all: elements,
     text: setText,

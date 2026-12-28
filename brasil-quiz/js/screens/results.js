@@ -328,8 +328,9 @@
       // deixando órfão o texto "Resposta certa:" do <p class="bq5-review__line"> — era
       // exatamente a linha vazia visível no print do usuário. Agora remove-se a linha
       // INTEIRA: sobe-se pela árvore até o ancestral com a classe da linha.
+      var secret = campaign || (!isCorrect(entry) && api.el('#screen-results').getAttribute('data-mode') === 'daily');
       if (correct) {
-        if (campaign) {
+        if (secret) {
           var line = correct;
           while (line && line.parentNode && !(line.classList && line.classList.contains('bq5-review__line'))) {
             line = line.parentNode;
@@ -345,7 +346,7 @@
       // Alpha #20 (ajuste): na campanha NÃO há explicação das respostas — a cor
       // do painel (verde/vermelho) já indica acerto/erro. Demais modos mantêm.
       if (expl) {
-        if (campaign && expl.parentNode) expl.parentNode.removeChild(expl);
+        if (secret && expl.parentNode) expl.parentNode.removeChild(expl);
         else expl.textContent = 'Explicação: ' + String(explanation);
       }
       if (campaign && !isCorrect(entry) && item.classList) {

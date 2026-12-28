@@ -17,6 +17,9 @@
 
 /* ---------- 1. TOKENS ---------- */
 :root {
+  --bq5-outline-dark: #000;
+  --bq5-vignette-red: rgba(200, 20, 20, 0.65);
+  --bq5-vignette-gold: rgba(255, 196, 40, 0.65);
   --bq5-btn-yellow: #F2C230;
   --bq5-btn-yellow-ink: #1B1500;
   --bq5-btn-red: #C62828;
@@ -132,6 +135,7 @@
   --bq5-w-app: 60rem;                    /* menus/campanha até 960px */
   --bq5-w-question: 45rem;              /* fluxo de questão até 720px */
   --bq5-nav-size: 2.75rem;               /* botões de navegação: voltar, ‹ e › (docs/NAVEGACAO_BOTOES.md) */
+  --bq5-pip-zoom: 1;                     /* Alpha 24.9: encolhimento proporcional da barra de acertos quando não cabe na tela (BQ5.ui.fitProgress define <1 inline só quando necessário) */
   --bq5-tap: 3rem;                       /* mínimo 48px */
   --bq5-option-min: 3.5rem;              /* mínimo 56px */
   --bq5-avatar: clamp(3.5rem, 18vw, 5.5rem);
@@ -471,6 +475,15 @@ code {
   .bq5-progress-pip[data-state="correct"] { background-position: -77px -29px; }
   .bq5-progress-pip[data-state="wrong"] { background-position: -13px -93px; }
 }
+/* Alpha 24.9 hotfix — a barra de acertos encolhe proporcionalmente para caber.
+   Cada pílula tem largura FIXA e há uma por questão/rodada (solo padrão 10 →
+   416px; MP 15 → 626px em telas ≤26rem), então a linha estourava a viewport em
+   celulares de 320–380px e causava overflow horizontal (deslizar para a direita).
+   BQ5.ui.fitProgress() mede o excesso e define --bq5-pip-zoom (<1) SÓ quando
+   necessário; o padrão 1 mantém intacto onde já cabe. zoom escala o elemento
+   inteiro, preservando o alinhamento do sprite (docs/ALPHA24_9_PLANO.md).
+   O diário (#daily-attempts-bar) tem regra própria por ID e não é afetado. */
+.bq5-question-progress .bq5-progress-pip { zoom: var(--bq5-pip-zoom, 1); }
 
 /* Barra fina do relógio no topo do painel de questão. */
 .bq5-meter {
@@ -490,7 +503,7 @@ code {
   border-radius: inherit;
 }
 .bq5-meter--progress .bq5-meter__fill { background: var(--bq5-success); }
-.bq5-meter--time .bq5-meter__fill { background: var(--bq5-primary); }
+.bq5-meter--time .bq5-meter__fill { background: var(--bq5-primary); transition: none; } /* Alpha 24.6: degraus de 1 s */
 .bq5-meter--time[data-level="warn"] .bq5-meter__fill { background: var(--bq5-warning); }
 .bq5-meter--time[data-level="danger"] .bq5-meter__fill { background: var(--bq5-error); }
 .bq5-meter--time[data-level="danger"] { animation: bq5-pulse 0.6s ease-in-out infinite; }
@@ -3490,3 +3503,36 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 /* ---- Menu: o título do botão do diário continua "Desafio diário" no tamanho
    padrão (mesmo dos demais botões); a frase de apoio longa ("Desafios todos os
    dias") é coberta pela redução do apoio do par (0,6875rem, acima). ---- */
+
+/* ===== Alpha 24.8 ===== */
+/* chefe: sair à direita, menor, na mesma linha do título */
+#screen-boss .bq5-boss__title-row { flex-wrap: nowrap; justify-content: space-between; width: 100%; }
+#screen-boss .bq5-boss__title-row .bq5-screen__title { min-width: 0; }
+#screen-boss #boss-quit { flex: 0 0 auto; margin-left: auto; width: auto; min-height: 2rem; padding: 0.125rem 0.5rem; font-size: 0.75rem; }
+/* cartas com o painel do eixo (ícone e nome mantidos) */
+.bq5-boss__card[data-theme="cultura"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-cultura.png') 6 fill / 12px; image-rendering: pixelated; }
+.bq5-boss__card[data-theme="economia"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-economia.png') 6 fill / 12px; image-rendering: pixelated; }
+.bq5-boss__card[data-theme="animais"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-animais.png') 6 fill / 12px; image-rendering: pixelated; }
+.bq5-boss__card[data-theme="cidades"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-cidades.png') 6 fill / 12px; image-rendering: pixelated; }
+.bq5-boss__card:not([data-theme="natureza"]) :is(.bq5-boss__card-theme, .bq5-boss__card-note) { color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+.bq5-boss__card[data-state="chosen"] { outline: 3px solid var(--bq5-painel-title); outline-offset: 1px; }
+/* feedback da rodada em painel interno verde */
+.bq5-feedback, .bq5-feedback[data-kind] { background: none; border: 6px solid transparent; border-radius: 0; border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px; image-rendering: pixelated; color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
+.bq5-feedback .bq5-feedback__title, .bq5-feedback[data-crit="true"] .bq5-feedback__title { color: var(--bq5-painel-title); }
+#mp-feedback-points { display: none; }
+/* desafio diário: contorno de 1px e contador maior */
+#screen-daily :is(.bq5-profile__title, .bq5-profile__subtitle, .bq5-daily-card__theme) { text-shadow: -1px -1px 0 var(--bq5-white), 0 -1px 0 var(--bq5-white), 1px -1px 0 var(--bq5-white), -1px 0 0 var(--bq5-white), 1px 0 0 var(--bq5-white), -1px 1px 0 var(--bq5-white), 0 1px 0 var(--bq5-white), 1px 1px 0 var(--bq5-white); color: var(--bq5-painel-shadow); }
+#screen-daily .bq5-profile__hint { color: var(--bq5-white); text-shadow: -1px -1px 0 var(--bq5-outline-dark), 0 -1px 0 var(--bq5-outline-dark), 1px -1px 0 var(--bq5-outline-dark), -1px 0 0 var(--bq5-outline-dark), 1px 0 0 var(--bq5-outline-dark), -1px 1px 0 var(--bq5-outline-dark), 0 1px 0 var(--bq5-outline-dark), 1px 1px 0 var(--bq5-outline-dark); }
+#daily-attempts-bar { gap: var(--bq5-sp-2); }
+#daily-attempts-bar .bq5-progress-pip { zoom: 1.5; }
+@media (max-width: 26rem) { #daily-attempts-bar .bq5-progress-pip { zoom: 2.2; } }
+/* resultados (campanha): botões cabem em telas estreitas */
+#screen-results[data-mode="stage"] .bq5-actionbar, #screen-results[data-mode="campaign"] .bq5-actionbar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--bq5-sp-2); }
+#screen-results[data-mode="stage"] .bq5-actionbar .bq5-btn, #screen-results[data-mode="campaign"] .bq5-actionbar .bq5-btn { flex: 1 1 8rem; width: auto; min-width: 0; max-width: 14rem; white-space: normal; }
+/* vinhetas e tremor */
+.bq5-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1000; animation: bq5-vignette 0.6s ease-out forwards; }
+.bq5-vignette--red { background: radial-gradient(ellipse at center, transparent 50%, var(--bq5-vignette-red) 100%); }
+.bq5-vignette--gold { background: radial-gradient(ellipse at center, transparent 50%, var(--bq5-vignette-gold) 100%); }
+@keyframes bq5-vignette { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.bq5-quake { animation: bq5-quake 0.35s linear; }
+@keyframes bq5-quake { 25% { translate: -3px 1px; } 50% { translate: 3px -1px; } 75% { translate: -2px 0; } }

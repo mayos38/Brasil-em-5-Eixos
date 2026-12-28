@@ -143,6 +143,22 @@
     return { src: a.src, fw: Number(a.fw), fh: Number(a.fh), frames: frames, fps: Number(a.fps) > 0 ? Number(a.fps) : 4, once: !!a.once };
   }
   function isFiniteInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
+  // Alpha 24.6: sprite de tela oculta não mantém timer; fica estacionado até voltar.
+  var parked = [];
+  var boundsCache = {}; // área útil medida uma única vez por folha
+  function park(span) {
+    var state = span._bq5anim;
+    global.clearInterval(state.timer); state.timer = null;
+    parked.push(span);
+  }
+  function resumeParked() {
+    var list = parked; parked = [];
+    list.forEach(function (span) {
+      if (span.isConnected === false) return; // descartado: não volta
+      if (!span.getClientRects().length) { parked.push(span); return; }
+      span._bq5anim.start();
+    });
+  }
   function stopSheet(node) {
     if (!node || !node.querySelectorAll) return;
     var sheets = node.querySelectorAll('.bq5-art__sheet');
@@ -192,7 +208,8 @@
         span.style.backgroundPosition = (cols > 1 ? (fx / (nw - anim.fw)) * 100 : 0) + '% ' + (rows > 1 ? (fy / (nh - anim.fh)) * 100 : 0) + '%';
       };
       applyFrame(anim.frames[0]);
-      var bounds = measureFrame(probe, anim.fw, anim.fh);
+      var key = url + '|' + anim.fw + 'x' + anim.fh;
+      var bounds = boundsCache[key] || (boundsCache[key] = measureFrame(probe, anim.fw, anim.fh));
       if (bounds) {
         var inFrame = node.closest && node.closest('.bq5-companion');
         setSprite(span, anim.fw, bounds, inFrame ? undefined : SPRITE_FILL_ROUND);
@@ -200,7 +217,10 @@
       span.classList.add('bq5-art__sheet--ready');
       if (reducedMotion()) return; // movimento reduzido: quadro estático
       var state = span._bq5anim;
-      state.timer = global.setInterval(function () {
+      var step = function () {
+        // removido do documento (ex.: lista refeita): encerra — era o vazamento
+        if (span.isConnected === false) { global.clearInterval(state.timer); state.timer = null; return; }
+        if (span.getClientRects && !span.getClientRects().length) { park(span); return; }
         state.i += 1;
         if (state.i >= state.frames.length) {
           if (!anim.once) { state.i = 0; applyFrame(state.frames[0]); return; }
@@ -210,7 +230,9 @@
           return;
         }
         applyFrame(state.frames[state.i]);
-      }, Math.round(1000 / anim.fps));
+      };
+      state.start = function () { if (state.timer == null) state.timer = global.setInterval(step, Math.round(1000 / anim.fps)); };
+      state.start();
     };
     probe.onerror = function () { node.setAttribute('data-art-error', 'true'); };
     probe.src = (opts && opts.basePath || '') + url;
@@ -330,7 +352,8 @@
       var side = Math.max(nw, nh); // a imagem é contida num quadrado de lado = maior dimensão
       var declared = sprite && sprite.size === side && sprite.bounds ? sprite.bounds : null;
       var pixel = sprite && typeof sprite.pixel === 'boolean' ? sprite.pixel : side <= 64;
-      var bounds = declared || measureBounds(img);
+      var src = img.getAttribute('src');
+      var bounds = declared || boundsCache[src] || (boundsCache[src] = measureBounds(img));
       if (pixel) img.classList.add('bq5-art__image--pixel');
       if (!bounds) return;
       // desloca para o quadrado de contenção (imagens não quadradas ficam centradas)
@@ -440,7 +463,12 @@
     if (global.document && global.document.documentElement) global.document.documentElement.setAttribute('data-bq5-theme', current.themeId);
     initialized = true;
     if (BQ5.ui && typeof BQ5.ui.on === 'function' && !init._uiBound) {
-      BQ5.ui.on('screen:change', function () { apply(global.document); });
+      BQ5.ui.on('screen:change', function (detail) {
+        // Alpha 24.6: redesenha só a tela exibida e retoma sprites estacionados.
+        var shown = detail && detail.to && global.document.getElementById(['screen', detail.to].join('-'));
+        apply(shown || global.document);
+        resumeParked();
+      });
       init._uiBound = true;
     }
     apply(global.document);

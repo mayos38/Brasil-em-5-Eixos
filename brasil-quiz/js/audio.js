@@ -145,7 +145,28 @@
 
   /* Toca a faixa pedida. Sequência: sai a anterior (5 s, pausada no fim),
      entra a nova (3 s; 5 s se for a primeira da sessão). */
+  function pageHidden() { return !!(global.document && global.document.hidden); }
+
+  /* Alpha 24.7: minimizado, o som para; ao voltar, retoma a cena pedida por último.
+     Não toca em cronômetros do jogo (regra: não existe pausa). */
+  function onVisibility() {
+    if (pageHidden()) {
+      ++gen;                       // cancela fades em andamento
+      cancelTimer();
+      Object.keys(nodes).forEach(function (id) { try { nodes[id].pause(); } catch (e) {} });
+      return;
+    }
+    if (state.muted || !state.unlocked || !state.lastScene) return;
+    var wanted = trackForScene(state.lastScene);
+    if (state.currentId && (!wanted || wanted.id !== state.currentId)) {
+      silence(nodes[state.currentId]);
+      state.currentId = null;
+    }
+    applyScene(state.lastScene);
+  }
+
   function playTrack(track, scene) {
+    if (pageHidden()) return { ok: true, deferred: true, trackId: track && track.id };
     if (!track) return stopPlayback(false);
 
     var myGen = ++gen;
@@ -176,7 +197,7 @@
         ramp(el, 0, target, isFirst ? FADE_IN_FIRST_MS : FADE_IN_NEXT_MS, myGen, function () {});
       }
       if (promise && typeof promise.then === 'function') {
-        promise.then(enter, function () { state.unlocked = false; state.pendingScene = scene || null; });
+        promise.then(enter, function () { if (myGen !== gen) return; state.unlocked = false; state.pendingScene = scene || null; });
       } else { enter(); }
       emit('audio:change', { trackId: track.id, scene: scene || null });
       return { ok: true, trackId: track.id };
@@ -242,6 +263,8 @@
   function applyScene(scene) {
     if (!state.initialized) return { ok: false, code: 'NOT_INITIALIZED' };
     state.pendingScene = scene || null;
+    state.lastScene = scene || null;
+    if (pageHidden()) return { ok: true, deferred: true };
     if (!state.unlocked) return { ok: true, waitingUnlock: true };
     var track = trackForScene(scene);
     if (!track) { stopPlayback(false); emit('audio:silence', { scene: scene || null }); return { ok: true, silent: true }; }
@@ -279,7 +302,7 @@
   function onScreenChange(detail) { if (detail && detail.to) applyScene(detail.to); }
 
   function playSfx(item) {
-    if (!hasAudioElement() || state.muted || !state.unlocked) return null;
+    if (!hasAudioElement() || state.muted || !state.unlocked || pageHidden()) return null;
     try {
       var el = new global.Audio();
       el.src = item.src;
@@ -308,6 +331,7 @@
         lastCue = { id: cue, at: now };
         stopPlayback(true);
         state.pendingScene = null;
+        state.lastScene = null;      // não volta ao reabrir o app
       }
       playSfx(item);
       return;
@@ -324,6 +348,7 @@
     var api = ui();
     if (api && typeof api.on === 'function') { api.on('screen:change', onScreenChange); api.on('sfx:play', onSfx); }
     addUnlockListeners();
+    if (global.document && global.document.addEventListener) global.document.addEventListener('visibilitychange', onVisibility);
     emit('audio:init', { muted: state.muted, available: state.available });
     return { ok: true };
   }

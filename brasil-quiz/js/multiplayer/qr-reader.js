@@ -168,6 +168,57 @@
     return result && result.data ? String(result.data) : '';
   }
 
+  // ---------- jsQR em segundo plano (Alpha 24.7) ----------
+  // Mesma resolução e mesmos parâmetros; só sai da thread da interface.
+  // Qualquer falha do Worker volta ao método direto (runJsQr).
+  var WORKER_TIMEOUT_MS = 8000;
+  var worker = null, workerBroken = false, workerJobs = {}, workerSeq = 0;
+
+  function stopWorker(value) {
+    if (worker) { try { worker.terminate(); } catch (e) { /* ignora */ } }
+    worker = null;
+    var jobs = workerJobs; workerJobs = {};
+    Object.keys(jobs).forEach(function (id) { global.clearTimeout(jobs[id].timer); jobs[id].done(value); });
+  }
+
+  function failWorker() { workerBroken = true; stopWorker(null); } // null = refazer no modo direto
+
+  function getWorker() {
+    if (worker || workerBroken) return worker;
+    try {
+      if (!global.Worker || !global.Blob || !global.URL || !global.URL.createObjectURL) return null;
+      var url = new global.URL(VENDOR_SRC, global.location && global.location.href).href;
+      var code = 'importScripts(' + JSON.stringify(url) + ');' +
+        'var fn=self.jsQR&&(self.jsQR.default||self.jsQR);' +
+        'onmessage=function(e){var d=e.data,r=fn(new Uint8ClampedArray(d.buffer),d.width,d.height,{inversionAttempts:"dontInvert"});' +
+        'postMessage({id:d.id,text:r&&r.data?String(r.data):""});};';
+      var blobUrl = global.URL.createObjectURL(new global.Blob([code], { type: 'text/javascript' }));
+      worker = new global.Worker(blobUrl);
+      worker.onmessage = function (event) {
+        var job = workerJobs[event.data.id];
+        if (!job) return;
+        delete workerJobs[event.data.id];
+        global.clearTimeout(job.timer);
+        job.done(event.data.text);
+      };
+      worker.onerror = function () { failWorker(); };
+    } catch (error) { workerBroken = true; worker = null; }
+    return worker;
+  }
+
+  function scanWithJsQr(fn, canvas) {
+    var target = getWorker();
+    if (!target) return runJsQr(fn, canvas);
+    var image = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
+    return new Promise(function (resolve) {
+      var id = ++workerSeq;
+      workerJobs[id] = { done: resolve, timer: global.setTimeout(failWorker, WORKER_TIMEOUT_MS) };
+      try {
+        target.postMessage({ id: id, buffer: image.data.buffer, width: image.width, height: image.height }, [image.data.buffer]);
+      } catch (error) { failWorker(); }
+    }).then(function (text) { return text === null ? runJsQr(fn, canvas) : text; });
+  }
+
   // Decodifica o canvas de amostragem. useFallback: se o motor nativo não achar
   // nada, tenta também o jsQR (usado em fotos; ao vivo seria custo em dobro).
   function decodeCanvas(canvas, useFallback) {
@@ -185,7 +236,7 @@
             if (!detector) throw fail('NO_ENGINE', 'Nenhum leitor de QR disponível');
             return '';
           }
-          return runJsQr(fn, canvas);
+          return scanWithJsQr(fn, canvas);
         });
       });
     });
@@ -201,6 +252,7 @@
   }
 
   function release() {
+    stopWorker(''); // leitura pendente é descartada
     if (sampleCanvas) { sampleCanvas.width = 0; sampleCanvas.height = 0; }
     sampleCanvas = null;
   }

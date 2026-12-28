@@ -83,6 +83,9 @@
       pip.setAttribute('data-state', status);
       root.appendChild(pip);
     }
+    // Alpha 24.9 hotfix: encolhe a barra proporcionalmente quando não cabe na
+    // tela (telas de 320–380px estouravam com 10+ pips de largura fixa).
+    if (typeof api.fitProgress === 'function') api.fitProgress(root);
   }
 
   function formatTheme(theme) {
@@ -162,11 +165,16 @@
     });
   }
 
+  var curMode = 'solo';
+
   function renderHud(snapshot, answered) {
     var api = ui();
     api.text('#play-index', snapshot.index + 1);
     api.text('#play-total', snapshot.total);
     api.text('#play-score', snapshot.score);
+    curMode = snapshot.mode || 'solo';
+    var scoreNode = api.el('#play-score');
+    if (scoreNode && scoreNode.parentNode) scoreNode.parentNode.hidden = curMode !== 'solo';
     setProgress(snapshot, answered);
   }
 
@@ -176,16 +184,7 @@
 
   function updateTimerDisplay(remaining) {
     var api = ui();
-    var bar = api.el('#play-timer');
-    var text = api.el('#play-time-left');
-    var ratio = durationMs > 0 ? Math.max(0, Math.min(1, remaining / durationMs)) : 0;
-    var seconds = Math.max(0, Math.ceil(remaining / 1000));
-    if (bar) {
-      bar.setAttribute('data-level', ratio < 0.2 ? 'danger' : (ratio < 0.5 ? 'warn' : 'ok'));
-      if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', String(ratio));
-      bar.setAttribute('aria-label', 'Tempo restante: ' + seconds + ' segundos');
-    }
-    if (text) text.textContent = seconds + ' s';
+    BQ5.util.timer(api.el('#play-timer'), api.el('#play-time-left'), remaining, durationMs);
     if (BQ5.fx) BQ5.fx.urgent(remaining);
   }
 
@@ -223,7 +222,7 @@
     buttons.forEach(function (button, index) {
       button.disabled = true;
       button.setAttribute('aria-pressed', index === choice ? 'true' : 'false');
-      if (index === currentQuestion.a) button.setAttribute('data-state', 'correct');
+      if (index === currentQuestion.a && (curMode !== 'daily' || index === choice)) button.setAttribute('data-state', 'correct');
       else if (!timedOut && index === choice) button.setAttribute('data-state', 'wrong');
       else button.setAttribute('data-state', 'dimmed');
     });
@@ -242,9 +241,11 @@
       box.setAttribute('data-kind', kind);
     }
     if (title) title.textContent = result.timedOut ? 'Tempo esgotado!' : (result.correct ? 'Muito bem!' : 'Não foi dessa vez.');
+    if (points) points.hidden = curMode !== 'solo';
     if (points) points.textContent = result.points > 0 ? '+' + result.points + ' pontos' : '0 pontos';
     var explanation = currentQuestion.e || 'Continue explorando os cinco eixos da Geografia do Brasil.';
-    if (!result.correct) explanation = 'Resposta correta: ' + correctText + '. ' + explanation;
+    if (!result.correct && curMode === 'daily') explanation = 'Essa não é a alternativa correta.';
+    else if (!result.correct) explanation = 'Resposta correta: ' + correctText + '. ' + explanation;
     if (text) text.textContent = explanation;
 
     setMood(result.correct ? 'happy' : 'sad', result.correct ? 'Mandou bem! 🧭' : (result.timedOut ? 'O tempo acabou. Vamos à próxima!' : 'Aprender também é corrigir a rota.'));
@@ -255,6 +256,10 @@
       points.classList.remove('bq5-anim-pop');
       void points.offsetWidth;
       points.classList.add('bq5-anim-pop');
+    }
+    if (curMode !== 'solo') {
+      announce(result.correct ? 'Resposta correta.' : (curMode === 'daily' ? 'Resposta incorreta.' : 'Resposta incorreta. A resposta correta era ' + correctText + '.'));
+      return;
     }
     announce(result.timedOut
       ? 'Tempo esgotado. A resposta correta era ' + correctText + '. Zero pontos.'

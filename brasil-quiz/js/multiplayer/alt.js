@@ -191,13 +191,7 @@
 
   function setTimerBar(barSel, textSel, remaining, total) {
     var api = ui();
-    var ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
-    var bar = api.el(barSel);
-    if (bar) {
-      bar.setAttribute('data-level', ratio < 0.2 ? 'danger' : (ratio < 0.5 ? 'warn' : 'ok'));
-      if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', String(ratio));
-    }
-    api.text(textSel, Math.max(0, Math.ceil(remaining / 1000)) + ' s');
+    BQ5.util.timer(api.el(barSel), api.el(textSel), remaining, total);
     if (BQ5.fx && total > 0 && remaining < total) BQ5.fx.urgent(remaining); // alpha #11: últimos 5 s
   }
 
@@ -776,6 +770,7 @@
     renderAllHp();
     api.emit('sfx:play', { cue: ev.who === me() ? (ev.ok ? 'correct' : 'wrong') : (ev.ok ? 'wrong' : 'correct') });
     if (BQ5.fx && ev.ok) {
+      if (ev.who !== me() && BQ5.fx.vignette) BQ5.fx.vignette('red');
       // alpha #11: acertou -> o alvo perde HP.
       // Alpha #23.4: o fx de dano atinge o PERSONAGEM do oponente (antes ia para a barra de HP).
       BQ5.fx.hit(ev.who === me() ? '#alt-play-opp-slot' : '#alt-play-player-slot', { text: '-' + ev.dmg });

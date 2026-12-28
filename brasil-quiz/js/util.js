@@ -34,6 +34,24 @@
     return null;
   };
 
+  // Alpha 24.6: relógio das partidas. Só escreve no DOM quando o segundo muda
+  // (barra em degraus, sem transição). Os limiares de cor usam o tempo real.
+  function setAttr(node, name, value) {
+    if (!node.getAttribute || node.getAttribute(name) !== value) node.setAttribute(name, value);
+  }
+  U.timer = function (bar, text, remaining, total) {
+    var ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+    var seconds = Math.max(0, Math.ceil(remaining / 1000));
+    var step = total > 0 ? String(Math.max(0, Math.min(1, seconds * 1000 / total))) : '0';
+    if (bar) {
+      setAttr(bar, 'data-level', ratio < 0.2 ? 'danger' : (ratio < 0.5 ? 'warn' : 'ok'));
+      setAttr(bar, 'aria-label', 'Tempo restante: ' + seconds + ' segundos');
+      var style = bar.style;
+      if (style && style.setProperty && (!style.getPropertyValue || style.getPropertyValue('--p') !== step)) style.setProperty('--p', step);
+    }
+    if (text && text.textContent !== seconds + ' s') text.textContent = seconds + ' s';
+  };
+
   let AC = null;
   function audioCtx() {
     const Ctor = (typeof AudioContext !== 'undefined') ? AudioContext : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null);

@@ -1264,6 +1264,9 @@
       pip.setAttribute('data-state', state);
       root.appendChild(pip);
     }
+    // Alpha 24.9 hotfix: encolhe a barra proporcionalmente quando não cabe na
+    // tela (15 rodadas × pips fixos estouravam 320–380px e até o desktop).
+    if (typeof api.fitProgress === 'function') api.fitProgress(root);
   }
 
   function renderOppStatus() {
@@ -1299,16 +1302,7 @@
 
   function updateTimerDisplay(remaining) {
     var api = ui();
-    var bar = api.el('#mp-timer');
-    var text = api.el('#mp-time-left');
-    var ratio = S.limitMs > 0 ? Math.max(0, Math.min(1, remaining / S.limitMs)) : 0;
-    var seconds = Math.max(0, Math.ceil(remaining / 1000));
-    if (bar) {
-      bar.setAttribute('data-level', ratio < 0.2 ? 'danger' : (ratio < 0.5 ? 'warn' : 'ok'));
-      if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', String(ratio));
-      bar.setAttribute('aria-label', 'Tempo restante: ' + seconds + ' segundos');
-    }
-    if (text) text.textContent = seconds + ' s';
+    BQ5.util.timer(api.el('#mp-timer'), api.el('#mp-time-left'), remaining, S.limitMs);
     if (BQ5.fx) BQ5.fx.urgent(remaining); // alpha #11: últimos 5 s
   }
 

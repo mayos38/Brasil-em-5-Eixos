@@ -781,6 +781,8 @@
     if (BQ5.fx) {
       BQ5.fx.urgent(null);
       // alpha #11: acerto fere o chefe; erro/tempo fere o jogador (visual apenas)
+      if (res.critToBoss) BQ5.fx.vignette('gold');
+      else if (!res.correct) BQ5.fx.vignette('red');
       if (res.correct) BQ5.fx.hit('#boss-boss-slot', { crit: !!res.critToBoss, text: '-' + Math.round(res.dealtToBoss) });
       else BQ5.fx.hit('#boss-player-slot', { crit: !!res.critToPlayer, text: '-' + Math.round(res.dealtToPlayer) });
     }
@@ -802,6 +804,7 @@
       api.hidden('#boss-feedback', false);
       if (BQ5.fx) {
         BQ5.fx.result(res.fight.over, {
+          gold: res.fight.over === 'win',
           delay: 900,
           title: res.fight.over === 'win' ? 'Vitória!' : 'Você foi derrotado',
           text: res.fight.over === 'win' ? 'O chefe caiu!' : 'Seu HP chegou a zero. Tente de novo!'
@@ -867,11 +870,8 @@
       var totalChoose = chooseTimeoutMs();
       var leftChoose = Math.max(0, S.chooseEndAt - now);
       var secsChoose = Math.ceil(leftChoose / 1000);
-      api.text('#boss-time-left', secsChoose + ' s');
-      setMeter('#boss-timer', totalChoose > 0 ? leftChoose / totalChoose : 0);
+      BQ5.util.timer(api.el('#boss-timer'), api.el('#boss-time-left'), leftChoose, totalChoose);
       if (S.chosen === null) {
-        var ct = api.el('#boss-timer');
-        if (ct) ct.setAttribute('data-level', leftChoose < totalChoose * 0.2 ? 'danger' : (leftChoose < totalChoose * 0.5 ? 'warn' : 'ok'));
         api.text('#boss-message', 'Escolha uma carta em ' + secsChoose + ' s…');
         if (leftChoose <= 0 && f.hand && f.hand.length) selectCard(Math.floor(Math.random() * f.hand.length), true);
       } else if (f.hand && f.hand[S.chosen]) {
@@ -896,15 +896,7 @@
       }
       if (S.fightPhase === 'answering') {
         var remaining = Math.max(0, S.answerEndAt - now);
-        var ratio = f.limitMs > 0 ? remaining / f.limitMs : 0;
-        var timer = api.el('#boss-timer');
-        var secs = Math.ceil(remaining / 1000);
-        if (timer) {
-          timer.setAttribute('data-level', ratio < 0.2 ? 'danger' : (ratio < 0.5 ? 'warn' : 'ok'));
-          timer.setAttribute('aria-label', 'Tempo restante: ' + secs + ' segundos');
-        }
-        setMeter('#boss-timer', ratio);
-        api.text('#boss-time-left', secs + ' s');
+        BQ5.util.timer(api.el('#boss-timer'), api.el('#boss-time-left'), remaining, f.limitMs);
         if (BQ5.fx) BQ5.fx.urgent(remaining);
         if (remaining <= 0) submit(-1); // tempo esgotado
       }
