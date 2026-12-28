@@ -632,7 +632,14 @@ code {
 .bq5-hud__cell { display: grid; gap: 0.125rem; }
 .bq5-hud__label { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); }
 .bq5-hud__value { font-size: var(--bq5-fs-lg); font-weight: 800; line-height: 1.1; }
-.bq5-hud__meters { grid-column: 1 / -1; display: grid; gap: var(--bq5-sp-2); }
+/* Alpha 24.9 complemento — por que o estouro persistiu: .bq5-hud__meters é um
+   item spanning (grid-column 1/-1) com min-width auto, então as trilhas do grid
+   cresciam até o conteúdo da barra; a caixa da barra "cabia" no próprio excesso
+   (clientWidth == scrollWidth) e o fitProgress não enxergava estouro — quem
+   estourava era a página. min-width: 0 devolve a largura real disponível ao
+   cliente; overflow-x: clip é a rede de segurança: em nenhum cenário a barra
+   desloca a página para a direita. */
+.bq5-hud__meters { grid-column: 1 / -1; display: grid; gap: var(--bq5-sp-2); min-width: 0; overflow-x: clip; }
 .bq5-hud__time { font-size: var(--bq5-fs-xs); color: var(--bq5-text-secondary); text-align: right; }
 
 /* ELENCO: espaço reservado para personagem e companheiro animal. */
@@ -3267,6 +3274,11 @@ e carta ativa do modo alternativo (#alt-card-theme) */
   .bq5-compactable .bq5-menu__hint { display: none; }
   .bq5-menu__pair .bq5-menu__item { padding: var(--bq5-sp-2); gap: var(--bq5-sp-2); min-height: 3.25rem; }
   .bq5-menu__pair .bq5-icon { width: 38px; height: 32px; background-size: 38px 32px; }
+  /* Alpha 24.9 complemento (pedido do usuário): -4px no espaço entre o ícone e
+     o texto de "Jogar sozinho" em telas pequenas — o título ganha 4px de
+     folga antes da borda da moldura verde do par, evitando encostar/pegar
+     na moldura ao tocar no botão. */
+  .bq5-menu__pair .bq5-menu__item[data-action="go-solo"] { gap: 0.25rem; }
 }
 /* ---- Alpha 24.3 hotfix (2ª rodada, teste de 27-12-2026): no par
    "Jogar sozinho" + diário o texto de apoio encostava/saía nas laterais da
@@ -3520,9 +3532,10 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 .bq5-feedback, .bq5-feedback[data-kind] { background: none; border: 6px solid transparent; border-radius: 0; border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px; image-rendering: pixelated; color: var(--bq5-painel-value); text-shadow: 0 1px 0 var(--bq5-painel-shadow); }
 .bq5-feedback .bq5-feedback__title, .bq5-feedback[data-crit="true"] .bq5-feedback__title { color: var(--bq5-painel-title); }
 #mp-feedback-points { display: none; }
-/* desafio diário: contorno de 1px e contador maior */
-#screen-daily :is(.bq5-profile__title, .bq5-profile__subtitle, .bq5-daily-card__theme) { text-shadow: -1px -1px 0 var(--bq5-white), 0 -1px 0 var(--bq5-white), 1px -1px 0 var(--bq5-white), -1px 0 0 var(--bq5-white), 1px 0 0 var(--bq5-white), -1px 1px 0 var(--bq5-white), 0 1px 0 var(--bq5-white), 1px 1px 0 var(--bq5-white); color: var(--bq5-painel-shadow); }
-#screen-daily .bq5-profile__hint { color: var(--bq5-white); text-shadow: -1px -1px 0 var(--bq5-outline-dark), 0 -1px 0 var(--bq5-outline-dark), 1px -1px 0 var(--bq5-outline-dark), -1px 0 0 var(--bq5-outline-dark), 1px 0 0 var(--bq5-outline-dark), -1px 1px 0 var(--bq5-outline-dark), 0 1px 0 var(--bq5-outline-dark), 1px 1px 0 var(--bq5-outline-dark); }
+/* Alpha 24.9 complemento: o contorno de 1px do desafio diário (Alpha 24.8) foi
+   REMOVIDO a pedido do usuário ("muito feio") — títulos/voltam às cores
+   habituais dos painéis, sem text-shadow de contorno. O contador de tentativas
+   maior (abaixo) permanece. */
 #daily-attempts-bar { gap: var(--bq5-sp-2); }
 #daily-attempts-bar .bq5-progress-pip { zoom: 1.5; }
 @media (max-width: 26rem) { #daily-attempts-bar .bq5-progress-pip { zoom: 2.2; } }

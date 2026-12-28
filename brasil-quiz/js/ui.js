@@ -345,7 +345,20 @@
       var available = bar.clientWidth;
       var natural = bar.scrollWidth;
       if (typeof available !== 'number' || typeof natural !== 'number') return false;
-      if (!(available > 0) || !(natural > available)) return true;
+      /* Alpha 24.9 complemento: se a barra ainda está oculta (clientWidth 0 —
+         a tela pode ser medida antes de aparecer), agenda UMA re medição para
+         não pular o encolhimento na primeira questão. */
+      if (!(available > 0)) {
+        if (typeof global.setTimeout === 'function' && typeof bar.getAttribute === 'function' && !bar.getAttribute('data-fit-retry')) {
+          if (typeof bar.setAttribute === 'function') bar.setAttribute('data-fit-retry', '1');
+          global.setTimeout(function () {
+            if (typeof bar.removeAttribute === 'function') bar.removeAttribute('data-fit-retry');
+            fitProgress(bar);
+          }, 80);
+        }
+        return false;
+      }
+      if (!(natural > available)) return true;
       var current = parseFloat(style.getPropertyValue('--bq5-pip-zoom')) || 1;
       var next = Math.floor(current * (available / natural) * 0.98 * 1000) / 1000;
       if (!(next > 0) || next >= current) break;
