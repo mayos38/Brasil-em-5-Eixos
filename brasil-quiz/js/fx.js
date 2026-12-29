@@ -187,7 +187,10 @@
     }
     var b = doc.createElement('button');
     b.type = 'button';
-    b.className = 'bq5-btn ' + (opts && opts.gold ? 'bq5-btn--gold' : 'bq5-btn--primary');
+    // Alpha 24.10: opt-in `red` — na derrota do chefe o "Continuar" usa a arte
+    // vermelha (pedido do usuário); vitória segue dourada, demais casos inalterados.
+    var btnCls = opts && opts.red ? 'bq5-btn--red' : (opts && opts.gold ? 'bq5-btn--gold' : 'bq5-btn--primary');
+    b.className = 'bq5-btn ' + btnCls;
     b.textContent = 'Continuar';
     b.addEventListener('click', dismiss);
     panel.appendChild(b);

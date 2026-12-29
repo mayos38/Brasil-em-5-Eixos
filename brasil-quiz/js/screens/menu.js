@@ -146,7 +146,60 @@
     });
     updateMotionControl();
     updateAudioControl();
+    updateFullscreenControl();
   }
+
+  // Alpha 24.10: tela cheia/sair da tela cheia nas opções do menu.
+  // Fullscreen API padrão + prefixo webkit (Chrome/Samsung Android; Firefox usa o padrão).
+  // Só age por gesto do usuário (clique) — requisito dos navegadores móveis.
+  function docEl() { return global.document && global.document.documentElement ? global.document.documentElement : null; }
+
+  function fsSupported() {
+    var el = docEl();
+    if (!el) return false;
+    return typeof el.requestFullscreen === 'function' || typeof el.webkitRequestFullscreen === 'function';
+  }
+
+  function isFullscreen() {
+    var d = global.document;
+    if (!d) return false;
+    return !!(d.fullscreenElement || d.webkitFullscreenElement);
+  }
+
+  function updateFullscreenControl() {
+    var button = ui().el('[data-action="toggle-fullscreen"]');
+    if (!button) return;
+    var supported = fsSupported();
+    if (!supported) {
+      button.textContent = 'Tela cheia: indisponível neste dispositivo';
+      button.disabled = true;
+      button.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    var on = isFullscreen();
+    button.disabled = false;
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.textContent = 'Tela cheia: ' + (on ? 'ativada' : 'desativada');
+  }
+
+  function toggleFullscreen() {
+    var d = global.document;
+    var el = docEl();
+    if (!d || !el) return;
+    try {
+      if (isFullscreen()) {
+        var exit = typeof d.exitFullscreen === 'function' ? d.exitFullscreen : (typeof d.webkitExitFullscreen === 'function' ? d.webkitExitFullscreen : null);
+        if (exit) { var pe = exit.call(d); if (pe && typeof pe.catch === 'function') pe.catch(function () {}); }
+        return;
+      }
+      var enter = typeof el.requestFullscreen === 'function' ? el.requestFullscreen : (typeof el.webkitRequestFullscreen === 'function' ? el.webkitRequestFullscreen : null);
+      if (!enter) { toast('Tela cheia indisponível neste navegador.', 'error'); updateFullscreenControl(); return; }
+      var pp = enter.call(el, { navigationUI: 'hide' });
+      if (pp && typeof pp.catch === 'function') pp.catch(function () {});
+    } catch (e) { /* navegador recusou o gesto — mantém o rótulo atual */ }
+  }
+
+  function onFsChange() { updateFullscreenControl(); }
 
   // Módulo 21 (áudio): o botão de mute vive nas opções do menu principal.
   function audio() { return BQ5.audio || null; }
@@ -242,6 +295,13 @@
     unsubscribers.push(ui().onAction('open-customization', openCustomization));
     unsubscribers.push(ui().onAction('toggle-motion', toggleMotion));
     unsubscribers.push(ui().onAction('toggle-audio', toggleAudio));
+    unsubscribers.push(ui().onAction('toggle-fullscreen', toggleFullscreen));
+    // Alpha 24.10: o rótulo acompanha a saída da tela cheia por gesto do sistema
+    // (voltar do Android, Esc) — sem isso o botão ficaria com texto velho.
+    if (global.document && typeof global.document.addEventListener === 'function') {
+      global.document.addEventListener('fullscreenchange', onFsChange);
+      global.document.addEventListener('webkitfullscreenchange', onFsChange);
+    }
     unsubscribers.push(ui().on('screen:change', function (detail) {
       if (detail && detail.to === 'menu') render();
     }));
@@ -270,7 +330,9 @@
     init: init,
     render: render,
     show: show,
-    refresh: render
+    refresh: render,
+    // Alpha 24.10: exportado para testes estruturais/consumo futuro.
+    toggleFullscreen: toggleFullscreen
   };
 
   BQ5.screens = BQ5.screens || {};

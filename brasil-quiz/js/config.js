@@ -86,7 +86,7 @@
         checkpointPct: { edu: 75, normal: 75, dificil: 75, geografo: 67 },       // nova tentativa começa com o chefe nesse %
         revealDelayMs: 3000,   // carta revelada parada na tela antes do relógio (§6)
         chooseTimeoutMs: 5000, // Alpha 13: tempo para escolher a carta; sem escolha, sorteio entre as 3
-        chosenHoldMs: 900,     // Alpha 13: atraso com a carta escolhida em verde antes da pergunta
+        chosenHoldMs: 1000,    // Alpha 13/24.10: atraso com a carta escolhida visível (as outras somem) antes da pergunta
         systemGapMs: 2000,    // intervalo de sistema entre o desfecho e a próxima mão (~2s, §6)
         cardsPerHand: 3,       // três cartas por mão — temas e IDs de pergunta distintos
         vulnChancePct: 20,     // chance POR MÃO de conter a carta do tema vulnerável (§8.3)

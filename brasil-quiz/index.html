@@ -29,8 +29,8 @@
   <meta http-equiv="Cache-Control" content="no-store">
   <title>Cinco Brasis</title>
   <!-- Alpha #4: fontes de interface (Pixeloid Sans local + Silkscreen via Google Fonts). -->
-  <link rel="stylesheet" href="css/style.css?v=alpha24.9b">
-  <link rel="stylesheet" href="css/art.css?v=alpha24.9b">
+  <link rel="stylesheet" href="css/style.css?v=alpha24.10b">
+  <link rel="stylesheet" href="css/art.css?v=alpha24.10b">
 </head>
 <body>
   <a class="bq5-skip" href="#bq5-main">Pular para o conteúdo</a>
@@ -598,7 +598,7 @@
                título da página (na Alpha 24.1 vivia junto ao nome do chefe).
                A ação continua ligada por data-action (campaign.js). -->
           <div class="bq5-boss__title-row">
-            <h1 id="boss-title" class="bq5-screen__title">Desafio</h1>
+            <h1 id="boss-title" class="bq5-screen__title">Combate</h1>
             <button id="boss-quit" class="bq5-btn bq5-btn--danger bq5-btn--sm" type="button" data-action="boss-quit">Sair do desafio</button>
           </div>
           <p id="boss-problem" class="bq5-screen__lead"></p>
@@ -672,7 +672,7 @@
 
         <div class="bq5-actionbar">
           <button id="boss-confirm" class="bq5-btn bq5-btn--gold" type="button" data-action="boss-confirm" disabled>Confirmar</button>
-          <button id="boss-retry" class="bq5-btn bq5-btn--primary" type="button" data-action="boss-retry" hidden>Tentar de novo</button>
+          <button id="boss-retry" class="bq5-btn bq5-btn--green" type="button" data-action="boss-retry" hidden>Tentar de novo</button>
           <button id="boss-finish" class="bq5-btn bq5-btn--gold" type="button" data-action="boss-finish" hidden>Concluir</button>
         </div>
       </section>
@@ -1184,7 +1184,7 @@
         <div class="painel bq5-route__points" hidden>
           <ul class="bq5-route__list"></ul>
           <p class="bq5-route__boss-note bq5-hint"></p>
-          <button class="bq5-btn bq5-btn--primary bq5-btn--block bq5-route__boss" type="button" data-action="campaign-boss" data-value="">Desafio do chefe</button>
+          <button class="bq5-btn bq5-btn--gold bq5-btn--block bq5-route__boss" type="button" data-action="campaign-boss" data-value="">Desafio do chefe</button>
         </div>
       </div>
     </li>
@@ -1231,16 +1231,22 @@
     <!-- Alpha 13 (menos é mais): bullet points orientam o que muda ao desativar;
          sem texto de persistência no dispositivo. -->
     <div class="bq5-menu-options">
-      <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button" data-action="toggle-motion" aria-pressed="false">
+      <!-- Alpha 24.10: botões verdes (pedido do usuário); "Concluir" do modal segue com a arte atual. -->
+      <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button" data-action="toggle-motion" aria-pressed="false">
         Reduzir animações: desativado
       </button>
       <ul class="bq5-rules">
         <li>Ao desativar, a interface volta a usar todas as animações (entradas, pop e tremor).</li>
         <li>O jogo funciona igual; muda apenas o movimento na tela.</li>
       </ul>
-      <button class="bq5-btn bq5-btn--secondary bq5-btn--block" type="button"
+      <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button"
         data-action="toggle-audio" aria-pressed="false">
         Música e efeitos sonoros: ativados
+      </button>
+      <!-- Alpha 24.10: tela cheia/sair (Chrome/Firefox/Samsung Android; prefixo webkit de fallback). -->
+      <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button"
+        data-action="toggle-fullscreen" aria-pressed="false">
+        Tela cheia: desativada
       </button>
       <ul class="bq5-rules">
         <li>Ao desativar, o jogo fica mudo: sem música nem efeitos sonoros.</li>
@@ -1257,36 +1263,36 @@
   <!-- ============================================================
        SCRIPTS — ordem obrigatória (cada módulo depende dos anteriores)
        ============================================================ -->
-  <script src="js/config.js?v=alpha24.9b"></script>
-  <script src="js/util.js?v=alpha24.9b"></script>
-  <script src="js/storage.js?v=alpha24.9b"></script>
-  <script src="js/bank.js?v=alpha24.9b"></script>
-  <script src="js/engine.js?v=alpha24.9b"></script>
-  <script src="js/ui.js?v=alpha24.9b"></script>                       <!-- módulo 7 -->
-  <script src="js/art-catalog.js?v=alpha24.9b"></script>              <!-- módulo 16-V: catálogo de artes -->
-  <script src="js/art.js?v=alpha24.9b"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
-  <script src="js/audio-catalog.js?v=alpha24.9b"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
-  <script src="js/audio.js?v=alpha24.9b"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
-  <script src="js/profile.js?v=alpha24.9b"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
-  <script src="js/screens/profile.js?v=alpha24.9b"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
-  <script src="js/screens/menu.js?v=alpha24.9b"></script>             <!-- módulo 8 -->
-  <script src="js/screens/setup.js?v=alpha24.9b"></script>            <!-- módulo 9 -->
-  <script src="js/screens/play.js?v=alpha24.9b"></script>             <!-- módulo 10 -->
-  <script src="js/screens/results.js?v=alpha24.9b"></script>          <!-- módulo 11 -->
-  <script src="js/hp.js?v=alpha24.9b"></script>                       <!-- módulo 18: sistema de HP -->
-  <script src="js/multiplayer/lan.js?v=alpha24.9b"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
-  <script src="js/multiplayer/qr.js?v=alpha24.9b"></script>           <!-- geração local de QR Code suplementar -->
-  <script src="js/multiplayer/qr-reader.js?v=alpha24.9b"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
-  <script src="js/multiplayer/local.js?v=alpha24.9b"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
-  <script src="js/multiplayer/alt.js?v=alpha24.9b"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
-  <script src="js/campaign.js?v=alpha24.9b"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
-<script src="js/daily.js?v=alpha24.9b"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
-        <script src="js/screens/daily.js?v=alpha24.9b"></script>
-  <script src="js/screens/campaign.js?v=alpha24.9b"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
+  <script src="js/config.js?v=alpha24.10b"></script>
+  <script src="js/util.js?v=alpha24.10b"></script>
+  <script src="js/storage.js?v=alpha24.10b"></script>
+  <script src="js/bank.js?v=alpha24.10b"></script>
+  <script src="js/engine.js?v=alpha24.10b"></script>
+  <script src="js/ui.js?v=alpha24.10b"></script>                       <!-- módulo 7 -->
+  <script src="js/art-catalog.js?v=alpha24.10b"></script>              <!-- módulo 16-V: catálogo de artes -->
+  <script src="js/art.js?v=alpha24.10b"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
+  <script src="js/audio-catalog.js?v=alpha24.10b"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
+  <script src="js/audio.js?v=alpha24.10b"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
+  <script src="js/profile.js?v=alpha24.10b"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
+  <script src="js/screens/profile.js?v=alpha24.10b"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
+  <script src="js/screens/menu.js?v=alpha24.10b"></script>             <!-- módulo 8 -->
+  <script src="js/screens/setup.js?v=alpha24.10b"></script>            <!-- módulo 9 -->
+  <script src="js/screens/play.js?v=alpha24.10b"></script>             <!-- módulo 10 -->
+  <script src="js/screens/results.js?v=alpha24.10b"></script>          <!-- módulo 11 -->
+  <script src="js/hp.js?v=alpha24.10b"></script>                       <!-- módulo 18: sistema de HP -->
+  <script src="js/multiplayer/lan.js?v=alpha24.10b"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
+  <script src="js/multiplayer/qr.js?v=alpha24.10b"></script>           <!-- geração local de QR Code suplementar -->
+  <script src="js/multiplayer/qr-reader.js?v=alpha24.10b"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
+  <script src="js/multiplayer/local.js?v=alpha24.10b"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
+  <script src="js/multiplayer/alt.js?v=alpha24.10b"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
+  <script src="js/campaign.js?v=alpha24.10b"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
+<script src="js/daily.js?v=alpha24.10b"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
+        <script src="js/screens/daily.js?v=alpha24.10b"></script>
+  <script src="js/screens/campaign.js?v=alpha24.10b"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
   <!-- Módulo 15: bootstrap final (boot -> banco real -> menu). Deve ser o último script. -->
-  <script src="js/fx.js?v=alpha24.9b"></script>
-  <script src="js/screens/welcome.js?v=alpha24.9b"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
-  <script src="js/main.js?v=alpha24.9b"></script>
+  <script src="js/fx.js?v=alpha24.10b"></script>
+  <script src="js/screens/welcome.js?v=alpha24.10b"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
+  <script src="js/main.js?v=alpha24.10b"></script>
   <!-- M15 final (regra 9 do PROGRESS): dev/ui-preview.js desativado — a pré-visualização
        temporária de ?preview=menu não faz parte da distribuição; o arquivo permanece em dev/. -->
 </body>

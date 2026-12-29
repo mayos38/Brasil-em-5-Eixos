@@ -559,6 +559,8 @@
       var card = f.hand[i];
       if (!card) { b.hidden = true; return; }
       b.hidden = false;
+      // Alpha 24.10: limpa o data-away usado no hold da escolha (markPicked).
+      b.removeAttribute('data-away');
       var theme = b.querySelector('.bq5-boss__card-theme');
       var note = b.querySelector('.bq5-boss__card-note');
       if (theme) theme.textContent = themeLabel(card.theme);
@@ -602,10 +604,11 @@
     var api = ui();
     if (!f) return;
     var info = f.boss || {};
-    api.text('#boss-title', bossName(info, f.region));
+    // Alpha 24.10: o título é fixo "Combate" (HTML estático — sem redundância com
+    // o nome do chefe, que continua em #boss-name). O lead dourado mostra apenas
+    // região · dificuldade; o "problem" editorial e o tema vulnerável saíram daqui.
     api.text('#boss-name', bossName(info, f.region));
-    api.text('#boss-problem', (info.problem ? info.problem + ' · ' : '') + regionLabel(f.region) + ' · ' + tierLabel(f.tier)
-      + (info.vulnTheme ? ' · Vulnerável: ' + themeLabel(info.vulnTheme) : ''));
+    api.text('#boss-problem', regionLabel(f.region) + ' · ' + tierLabel(f.tier));
     renderBars(f);
 
     var box = api.el('#boss-question-box');
@@ -648,8 +651,9 @@
       api.text('#boss-message', 'Escolha uma carta antes que o tempo acabe.');
       setBossButtons({});
     } else if (phase === 'revealing' || phase === 'answering') {
-      api.hidden('#boss-hand', false);
-      renderHand(f, false);
+      // Alpha 24.10: com a pergunta na tela a mão inteira some — mais espaço útil
+      // para as alternativas (a carta escolhida já cumpriu seu papel no hold de 1s).
+      api.hidden('#boss-hand', true);
       var q = currentQuestion(f);
       if (box) box.hidden = false;
       if (opts) opts.hidden = false;
@@ -671,7 +675,8 @@
   // um leve atraso (chosenHoldMs). Sem escolha em chooseTimeoutMs, o sorteio cai
   // aleatoriamente entre as 3 cartas da mão.
   function chooseTimeoutMs() { var v = bossCfg().chooseTimeoutMs; return isInt(v) && v > 0 ? v : 5000; }
-  function chosenHoldMs() { var v = bossCfg().chosenHoldMs; return isInt(v) && v >= 0 ? v : 900; }
+  // Alpha 24.10: fallback acompanha o config (1000ms).
+  function chosenHoldMs() { var v = bossCfg().chosenHoldMs; return isInt(v) && v >= 0 ? v : 1000; }
 
   function resetChoice() {
     if (S.holdTimerId !== null && typeof global.clearTimeout === 'function') global.clearTimeout(S.holdTimerId);
@@ -680,11 +685,16 @@
     S.chosen = null;
   }
 
+  // Alpha 24.10: ao escolher, só a carta escolhida permanece visível durante o
+  // hold (~1s); as outras somem na hora (pedido do usuário após o teste).
+  // data-away + CSS visibility preserva o slot no grid — a carta não "pula"
+  // de posição durante o hold (estilo inline é proibido pela regra estrutural).
   function markPicked(index) {
     var api = ui();
     api.all('.bq5-boss__card', api.el('#boss-hand')).forEach(function (b, i) {
-      if (i === index) b.setAttribute('data-state', 'picked');
-      else b.disabled = true;
+      if (i === index) { b.setAttribute('data-state', 'picked'); return; }
+      b.disabled = true;
+      b.setAttribute('data-away', 'true');
     });
   }
 
@@ -807,7 +817,9 @@
           gold: res.fight.over === 'win',
           delay: 900,
           title: res.fight.over === 'win' ? 'Vitória!' : 'Você foi derrotado',
-          text: res.fight.over === 'win' ? 'O chefe caiu!' : 'Seu HP chegou a zero. Tente de novo!'
+          text: res.fight.over === 'win' ? 'O chefe caiu!' : 'Seu HP chegou a zero. Tente de novo!',
+          // Alpha 24.10 (foto do usuário): na derrota o "Continuar" usa a arte vermelha.
+          red: res.fight.over !== 'win'
         });
       }
     } else {
