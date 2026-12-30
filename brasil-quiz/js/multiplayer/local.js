@@ -941,7 +941,9 @@
       var title = button.querySelector('.bq5-choice__label');
       var hint = button.querySelector('.bq5-choice__hint');
       if (title) title.textContent = option.label;
-      if (hint) hint.textContent = option.hint;
+      // Alpha 24.11: a contagem de perguntas sai dos botões do tema (telas em
+      // quadrados iguais); o hint fica vazio e o CSS o oculta em #mp-themes.
+      if (hint) hint.textContent = '';
       var selected = option.value === S.theme;
       button.setAttribute('data-value', option.value);
       button.setAttribute('data-action', 'mp-select-theme');

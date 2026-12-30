@@ -32,6 +32,9 @@
   --bq5-painel-label: #E1D4AF; /* rótulos: 4,52:1 no painel, 5,57:1 no interno */
   --bq5-painel-shadow: #2A1D12; /* sombra de texto dos painéis */
   --bq5-painel-verde-interno: #40552D; /* miolo do painel-interno-verde (Alpha 24.1: painel verde CSS puro das paradas) */
+  /* Alpha 24.10 (fechamento): contorno da letra das alternativas — verde do
+     mesmo matiz do círculo (--bq5-painel-verde-interno), escurecido p/ contraste. */
+  --bq5-key-outline: #1E2913;
   color-scheme: dark;
 
   /* superfícies, texto e bordas — paleta do planejamento 5.5 */
@@ -2544,6 +2547,8 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 [data-action='profile-history-back'],
 [data-action='profile-match-back'],
 [data-action='profile-popup-close'],
+[data-action='daily-back'],
+#campaign-back-menu,
 #campaign-back-map {
   width: var(--bq5-tap);
   min-width: var(--bq5-tap);
@@ -2568,6 +2573,8 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
   .bq5-btn[data-action='profile-history-back']:hover,
   .bq5-btn[data-action='profile-match-back']:hover,
   .bq5-btn[data-action='profile-popup-close']:hover,
+  .bq5-btn[data-action='daily-back']:hover,
+  #campaign-back-menu:hover,
   #campaign-back-map:hover { background: url('../assets/art/ui/seta-voltar-hover.png') center / 100% 100% no-repeat; }
 }
 .bq5-btn[data-action='back']:active,
@@ -2575,6 +2582,8 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 .bq5-btn[data-action='profile-history-back']:active,
 .bq5-btn[data-action='profile-match-back']:active,
 .bq5-btn[data-action='profile-popup-close']:active,
+.bq5-btn[data-action='daily-back']:active,
+#campaign-back-menu:active,
 #campaign-back-map:active { background: url('../assets/art/ui/seta-voltar-pressionada.png') center / 100% 100% no-repeat; }
 /* a arte da seta não tem estado desabilitado: mantém a normal atenuada */
 .bq5-btn[data-action='back']:disabled,
@@ -2582,6 +2591,8 @@ button.bq5-profile__match:focus-visible { outline: 2px solid var(--bq5-focus); o
 .bq5-btn[data-action='profile-history-back']:disabled,
 .bq5-btn[data-action='profile-match-back']:disabled,
 .bq5-btn[data-action='profile-popup-close']:disabled,
+.bq5-btn[data-action='daily-back']:disabled,
+#campaign-back-menu:disabled,
 #campaign-back-map:disabled { background: url('../assets/art/ui/seta-voltar.png') center / 100% 100% no-repeat; filter: grayscale(0.7) opacity(0.6); }
 
 /* ---- sprites de dano (fx.float kinds dmg/crit — o número continua junto) ---- */
@@ -3523,7 +3534,8 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 /* chefe: sair à direita, menor, na mesma linha do título */
 #screen-boss .bq5-boss__title-row { flex-wrap: nowrap; justify-content: space-between; width: 100%; }
 #screen-boss .bq5-boss__title-row .bq5-screen__title { min-width: 0; }
-#screen-boss #boss-quit { flex: 0 0 auto; margin-left: auto; width: auto; min-height: 2rem; padding: 0.125rem 0.5rem; font-size: 0.75rem; }
+/* Alpha 24.10 hotfix: botão mais enxuto — texto só "Sair", fonte/padding menores. */
+#screen-boss #boss-quit { flex: 0 0 auto; margin-left: auto; width: auto; min-height: 1.75rem; padding: 0.0625rem 0.375rem; font-size: 0.6875rem; }
 /* cartas com o painel do eixo (ícone e nome mantidos) */
 .bq5-boss__card[data-theme="cultura"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-cultura.png') 6 fill / 12px; image-rendering: pixelated; }
 .bq5-boss__card[data-theme="economia"] { background: none; border: 12px solid transparent; border-radius: 0; box-shadow: none; border-image: url('../assets/art/ui/painel-economia.png') 6 fill / 12px; image-rendering: pixelated; }
@@ -3619,19 +3631,255 @@ e carta ativa do modo alternativo (#alt-card-theme) */
 #screen-boss .bq5-options { padding-top: calc(1.05rem - 2px); }
 
 /* 6) Alternativas — todos os modos com moldura de eixo (solo, diário, chefe,
-      MP clássico e alternativo): a letra A/B/C/D sai de "flutuando acima" e
-      passa a OCUPAR O CHANFRADO ESQUERDO da moldura (primeira coluna do
-      grid); o texto ganha a largura restante e chega a 3px do fim da moldura
-      à direita (mínimo pedido). Sem coluna vazia à direita (gap fantasma). */
+      MP clássico e alternativo). Alpha 24.10 HOTFIX (pedido do usuário + imagem
+      de 29-12-2026): a letra A/B/C/D fica NO CHANFRO DA ARTE — canto extremo
+      superior esquerdo do botão (top/left 0, sobre o pixel chanfrado da
+      moldura) — em posição absoluta; o texto usa a largura total da moldura
+      até 3px do fim à direita. Círculo CSS VERDE-ESCURO
+      (--bq5-painel-verde-interno) com a letra DOURADA (--bq5-fx-gold)
+      (correção: a primeira leitura inverteu as cores). */
 .bq5-screen[data-eixo] .bq5-option {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--bq5-sp-2);
+  grid-template-columns: minmax(0, 1fr);
   padding-block: var(--bq5-sp-3);
-  padding-inline: 0.375rem 0.1875rem; /* chanfrado esquerdo / mínimo 3px à direita */
+  padding-inline: 0.375rem 0.1875rem; /* mínimo 3px entre texto e fim da moldura */
 }
 .bq5-screen[data-eixo] .bq5-option__key {
-  position: static;
-  top: auto;
-  left: auto;
-  align-self: center;
+  position: absolute;
+  /* Offsets são relativos à padding box (dentro da moldura de 12px). Para
+     encostar no CHANFRO DA ARTE — primeiro pixel do canto superior esquerdo
+     do botão — o deslocamento negativo compensa a borda (-0.75rem = 12px).
+     Com top/left 0 o círculo ficava ~12px recuado, sobre o miolo (bug da
+     primeira tentativa do hotfix). */
+  top: -0.875rem;
+  left: -0.875rem;
+  z-index: 1;
+  width: 1.375rem;
+  height: 1.375rem;
+  background: var(--bq5-painel-verde-interno);
+  border: none;
+  /* Alpha 24.10 (fechamento): fonte ligeiramente menor + contorno verde bem
+     escuro no dourado para contraste; o círculo sobe ~2px além da moldura.
+     O contorno usa um verde do mesmo matiz do círculo (--bq5-painel-verde-
+     interno #40552D escurecido) — coesão de cores preservada. */
+  font-size: 0.75rem;
+  color: var(--bq5-fx-gold);
+  text-shadow:
+    -1px -1px 0 var(--bq5-key-outline), 1px -1px 0 var(--bq5-key-outline),
+    -1px 1px 0 var(--bq5-key-outline), 1px 1px 0 var(--bq5-key-outline);
 }
+/* selected/correct/wrong reduzem a moldura para 6px (Alpha 24.3): o
+   deslocamento negativo acompanha para a letra continuar colada ao canto
+     visível da arte em todos os estados. */
+.bq5-screen[data-eixo] .bq5-option[data-state="selected"] .bq5-option__key,
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"] .bq5-option__key,
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"] .bq5-option__key {
+  top: -0.5rem;
+  left: -0.5rem;
+}
+/* A neutralização Alpha 24.3 pintava a key de cinza em correct/wrong; dentro
+   deste escopo o círculo verde-escuro com letra dourada permanece em todos os
+   estados (regra posterior com a mesma especificidade vence). */
+.bq5-screen[data-eixo] .bq5-option[data-state="correct"] .bq5-option__key,
+.bq5-screen[data-eixo] .bq5-option[data-state="wrong"] .bq5-option__key {
+  background: var(--bq5-painel-verde-interno);
+  color: var(--bq5-fx-gold);
+}
+
+/* HOTFIX Alpha 24.10 — barra de acertos (pips) removida de todas as telas de
+   partida: solo E diário compartilham #screen-play (#play-progress); o MP
+   clássico tem a própria (#mp-progress). A exceção pedida é a tela inicial do
+   desafio diário (#daily-attempts-bar), que continua. DOM/JS intactos —
+   fitProgress já lida com barra oculta (guarda clientWidth=0 da Alpha 24.9);
+   a remoção definitiva do HTML fica para uma limpeza futura junto dos testes
+   estruturais (run_ui_structure exige #play-progress). */
+#play-progress, #mp-progress { display: none; }
+
+/* =====================================================================
+   Alpha 24.11 — docs/ALPHA24_11_PLANO.md (pedido do usuário pós-teste,
+   mensagem de 29-12-2026). Só apresentação/fluxo visual; nenhuma regra
+   de domínio muda (regra 6 do PROGRESS). Sem data-eixo nada muda nas
+   telas de partida (princípio da Alpha #21).
+   ===================================================================== */
+
+/* 1) Menu: o avatar do cartão do jogador troca o círculo azul por um QUADRADO
+      com a arte do painel verde interno (painel-interno-verde.png, slice 3 fill /
+      6px — mesma linguagem da Alpha #16). Único uso da classe: menu. */
+#screen-menu .bq5-player-card__avatar {
+  border-radius: 0;
+  border: 6px solid transparent;
+  border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px;
+  background: none;
+  image-rendering: pixelated;
+}
+
+/* 2) Perfil: a arte visível do personagem cresce DENTRO do mesmo quadrado.
+      Geometria medida (Explorador.png 64x64, conteúdo de 17x31 px): o art.js já
+      aplica --bq5-sprite-s = 1.61 para o conteúdo ocupar ~78% da caixa; DOBRAR
+      (x2) daria ~156% e cortaria cabeça/pés — impossível no mesmo quadrado.
+      Correção do usuário (mensagem de 30-12): sem corte. Fator escolhido: x1.2
+      sobre a base (~93% da caixa, o máximo que cabe com folga mínima),
+      mantendo o translate base (deslocamentos do art.js são ~±1px). */
+#screen-profile .bq5-profile__portrait-art > .bq5-art__image--pixel {
+  transform: translate(calc(var(--bq5-sprite-x) * 100%), calc(var(--bq5-sprite-y) * 100%)) scale(calc(var(--bq5-sprite-s) * 1.2));
+}
+
+/* 3) Pop-up "Personagem e mascote": seta voltar vermelha no TOPO, ao lado do
+      título (o botão já é ícone via [data-action='profile-popup-close']); o
+      conteúdo fica livre para ocupar a parte superior. Mesma linguagem dos
+      cabeçalhos de tela (colunas simétricas => título centrado de verdade). */
+.bq5-profile__popup-head {
+  display: grid;
+  grid-template-columns: var(--bq5-tap) minmax(0, 1fr) var(--bq5-tap);
+  align-items: center;
+}
+.bq5-profile__popup-head > .bq5-btn { grid-column: 1; justify-self: start; }
+.bq5-profile__popup-head > .bq5-profile__popup-title { grid-column: 2; margin: 0; text-align: center; }
+
+/* 4/6) Cabeçalhos "Jogar sozinho", "Multiplayer 1x1" e "Criar partida": a seta
+      voltar sai da linha própria acima do título e passa ao lado dele (esquerda),
+      com o título CENTRALIZADO; o lead atravessa as três colunas abaixo.
+      Libera o topo para o conteúdo ocupar. */
+.bq5-screen[data-screen="setup"] .bq5-screen__head,
+.bq5-screen[data-screen="mp-mode"] .bq5-screen__head,
+.bq5-screen[data-screen="mp-setup"] .bq5-screen__head {
+  grid-template-columns: var(--bq5-tap) minmax(0, 1fr) var(--bq5-tap);
+  align-items: center;
+}
+.bq5-screen[data-screen="setup"] .bq5-screen__head > .bq5-btn,
+.bq5-screen[data-screen="mp-mode"] .bq5-screen__head > .bq5-btn,
+.bq5-screen[data-screen="mp-setup"] .bq5-screen__head > .bq5-btn { grid-column: 1; }
+.bq5-screen[data-screen="setup"] .bq5-screen__head > .bq5-screen__title,
+.bq5-screen[data-screen="mp-mode"] .bq5-screen__head > .bq5-screen__title,
+.bq5-screen[data-screen="mp-setup"] .bq5-screen__head > .bq5-screen__title { grid-column: 2; text-align: center; }
+.bq5-screen[data-screen="setup"] .bq5-screen__head > .bq5-screen__lead,
+.bq5-screen[data-screen="mp-mode"] .bq5-screen__head > .bq5-screen__lead,
+.bq5-screen[data-screen="mp-setup"] .bq5-screen__head > .bq5-screen__lead { grid-column: 1 / -1; }
+
+/* 4b) Jogar sozinho: a faixa de aumentar/diminuir perguntas (stepper do painel
+      verde "Número de perguntas") fica CENTRALIZADA no painel, em vez de à esquerda. */
+#setup-section-count .bq5-stepper { display: flex; justify-content: center; }
+
+/* 5) Multiplayer — escolha o tema: seis quadrados IGUAIS (Aleatório + 5 eixos),
+      dois por linha no celular / três em telas largas. A contagem de perguntas sai
+      dos botões (local.js já não escreve o hint; o CSS garante). A linha
+      #mp-theme-hint (rodadas da partida) MANTÉM — pedido do usuário. */
+#mp-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bq5-sp-2);
+}
+#mp-themes .bq5-choice {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: var(--bq5-sp-2);
+}
+#mp-themes .bq5-choice__hint { display: none; }
+@media (min-width: 40rem) {
+  #mp-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 7) Perfil — tela de histórico: a lista ganha o PAINEL VERDE e cada partida o
+      painel verde interno (artes X22/Alpha #16), no lugar do CSS puro (borda/fundo
+      cinza). Tintas da paleta --bq5-painel-* (contrastes medidos na Alpha #16).
+      A lista "Últimas partidas" do perfil não muda. Guard :empty esconde a moldura
+      quando não há partidas (o <p> de vazio fica fora do painel). */
+#screen-profile-history .bq5-profile__history {
+  border: 12px solid transparent;
+  border-image: url('../assets/art/ui/painel-verde.png') 6 fill / 12px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--bq5-sp-3);
+  image-rendering: pixelated;
+}
+#screen-profile-history .bq5-profile__history:empty { display: none; }
+#screen-profile-history .bq5-profile__match {
+  border: 6px solid transparent;
+  border-image: url('../assets/art/ui/painel-interno-verde.png') 3 fill / 6px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bq5-painel-value);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+#screen-profile-history .bq5-profile__match-meta { color: var(--bq5-painel-label); }
+#screen-profile-history .bq5-profile__match-meta b { color: var(--bq5-painel-value); }
+
+/* 8) Campanha: "Sair da campanha" (agora seta vermelha, id na lista de estados)
+      sai da direita para a ESQUERDA da barra. No foco de região a barra e o botão
+      "dificuldade" somem (campaign.js os oculta); a seta #campaign-back-map segue
+      devolvendo ao mapa completo. */
+.bq5-cmap__toolbar [data-action="campaign-back"] { margin-left: 0; }
+
+/* 9) Campanha — região em foco: some a "linha dourada" entre o mapa em foco e o
+      cartão "Acertos nas paradas" (#campaign-region-state, dourada e presente só
+      nos estados Concluída/Bloqueada — redundante com o texto dentro do cartão).
+      DOM/JS intactos; os demais indicativos (texto do cartão, opacidade de
+      bloqueada) permanecem. */
+#campaign-region-state { display: none; }
+
+/* 11) Partida (todos os modos com data-eixo): o painel da pergunta passa a usar o
+      miolo do PAINEL VERDE INTERNO e o cronômetro vira uma faixa fina de painel
+      verde normal embutida no pé do cartão.
+      - Miolo escuro via ::before dentro da moldura de 12px (a moldura externa
+        continua o painel verde aprovado na Alpha 24.3 — sem trocar arte/slice);
+        filhos acima da camada (::before z-index 0, conteúdo z-index 1).
+      - Ordem dos blocos: tags no TOPO (dentro da moldura) -> pergunta ->
+        cronômetro embaixo (order; o DOM de solo/MP/chefe não muda).
+      - Linha de tags: grade 1fr auto 1fr — dificuldade à esquerda, eixo+ícone
+        centralizado, região à direita (no alternativo, sem região, o eixo fica
+        centralizado e a dificuldade à esquerda).
+      - Cronômetro: perde a caixa sticky/fundo escuro (o "buraco"); SEM decoration
+        própria (a primeira tentativa — faixa de painel-verde.png com margens
+        negativas — foi o "efeito estranho" removido a pedido do usuário em 30-12).
+        Barra e segundos apoiam direto sobre o miolo interno, no pé do cartão.
+      - Chefe: a faixa também fica estática (a base sticky continua existindo —
+        o teste estrutural a exige).
+      Sem data-eixo, nada muda (fallback CSS puro intacto). */
+.bq5-screen[data-eixo] .bq5-question { position: relative; }
+.bq5-screen[data-eixo] .bq5-question::before {
+  content: "";
+  position: absolute;
+  inset: 12px; /* recorte interno da moldura de 12px */
+  background: var(--bq5-painel-verde-interno);
+  z-index: 0;
+}
+.bq5-screen[data-eixo] .bq5-question > * { position: relative; z-index: 1; }
+/* Linha de tags no TOPO da moldura (dentro dela): um ÚNICO grupo CENTRALIZADO —
+   dificuldade à esquerda do eixo, eixo+ícone no centro, região à direita
+   (correção do usuário com imagem de 30-12: a grade 1fr/auto/1fr espalhava os
+   itens pelas extremidades e desalinhava as alturas; o grupo centralizado com
+   order é o comportamento pedido). flex-wrap só por segurança em telas minúsculas.
+   Correção final (usuário): align-items FLEX-END — o grupo do eixo é o mais alto
+   (ícone + texto) e, centrado, deixava "Padrão"/"Sudeste" acima de "Natureza";
+   alinhando pelo fim, os três textos ficam na MESMA linha. */
+.bq5-screen[data-eixo] .bq5-question__tags {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--bq5-sp-3);
+}
+.bq5-screen[data-eixo] .bq5-question__tags > [data-kind="diff"] { order: 1; }
+.bq5-screen[data-eixo] .bq5-question__tags > [data-kind="theme"] { order: 2; }
+.bq5-screen[data-eixo] .bq5-question__tags > [data-kind="region"] { order: 3; }
+.bq5-screen[data-eixo] .bq5-question__text {
+  order: 2;
+  color: var(--bq5-painel-value);
+  text-shadow: 0 1px 0 var(--bq5-painel-shadow);
+}
+/* Cronômetro embutido no pé do cartão, SEM caixa própria (correção do usuário
+   de 30-12: a faixa de painel verde com margens negativas foi o "efeito estranho"
+   — removida). Resta: ordem no fim, sem fundo/borda/padding/margem; a barra e os
+   segundos apoiam direto sobre o miolo interno escuro, encostados na moldura. */
+.bq5-screen[data-eixo] .bq5-question__timer {
+  order: 3;
+  background: none;
+  border: 0;
+  padding-block: 0;
+  margin: 0;
+}
+#screen-boss .bq5-question__timer { position: static; }

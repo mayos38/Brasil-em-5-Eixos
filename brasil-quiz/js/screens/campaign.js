@@ -293,6 +293,11 @@
     api.hidden('#campaign-progress-text', !!entry);
     api.hidden('#campaign-map-hint', !!entry);
     api.hidden('#campaign-back-map', !entry);
+    // Alpha 24.11: no foco da região, "Sair da campanha" (agora seta vermelha à
+    // esquerda) e o botão "dificuldade" somem — a seta #campaign-back-map devolve
+    // ao mapa completo, onde os dois voltam a aparecer.
+    api.hidden('#campaign-back-menu', !!entry);
+    api.hidden('#campaign-options-btn', !!entry);
 
     var route = api.el('#campaign-route');
     clear(route);
