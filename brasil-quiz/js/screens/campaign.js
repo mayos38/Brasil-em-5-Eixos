@@ -486,9 +486,21 @@
 
   // ---------- desafio do chefe ----------
 
+  /* Complemento alpha 25 — SFX de cronômetro da batalha de chefe (volume baixo
+     via gainDb do catálogo): toca somente enquanto o relógio EFETIVO corre — após
+     os revealDelayMs (3 s) de revelação da carta. Para junto com a resposta
+     registrada e em qualquer saída da luta (stopTimer é chamado por abort/quit/
+     retry/finish/fim da batalha). */
+  function cronometro(on) {
+    var a = global.BQ5 && global.BQ5.audio;
+    if (!a || typeof a.startLoopSfx !== 'function') return;
+    try { if (on) a.startLoopSfx('cronometro'); else a.stopLoopSfx('cronometro'); } catch (e) {}
+  }
+
   function stopTimer() {
     if (S.timerId !== null && typeof global.clearInterval === 'function') global.clearInterval(S.timerId);
     S.timerId = null;
+    cronometro(false); // alpha 25 complemento: defesa — luta encerrada/saída da tela
   }
 
   function startTimer() {
@@ -729,6 +741,7 @@
     if (!isInt(index) || index < 0 || index >= hand.length) return { ok: false, code: 'BAD_CARD' };
     S.chosen = index;
     markPicked(index);
+    if (!byTimeout) ui().emit('sfx:play', { cue: 'card-pick' }); // Alpha 25: carta do chefe (sorteio por tempo não emite)
     var label = themeLabel(hand[index].theme);
     ui().text('#boss-message', byTimeout
       ? 'Tempo esgotado — carta sorteada: ' + label + '.'
@@ -766,6 +779,9 @@
       api.toast(res && res.errors ? res.errors.join(' ') : 'Não foi possível registrar a resposta.', 'error');
       return res || { ok: false };
     }
+    cronometro(false); // alpha 25 complemento: resposta registrada (ou tempo esgotado)
+    // Alpha 24.12: sobe a tela para o topo antes do resultado.
+    scrollFightToTop();
     // revela gabarito
     var buttons = api.all('.bq5-option', api.el('#boss-options'));
     buttons.forEach(function (b, i) {
@@ -832,6 +848,16 @@
       api.text('#boss-message', 'Próxima mão em instantes…');
     }
     return res;
+  }
+
+  // Alpha 24.12: puxa a tela do combate para o topo antes de revelar o
+  // resultado — o dano sendo aplicado fica visível (animação inalterada).
+  function scrollFightToTop() {
+    var screen = ui().el('#screen-boss');
+    if (screen && typeof screen.scrollIntoView === 'function') {
+      try { screen.scrollIntoView({ block: 'start' }); } catch (error) { /* sem rolagem no ambiente */ }
+    }
+    if (typeof global.scrollTo === 'function') global.scrollTo(0, 0);
   }
 
   function confirm() {
@@ -909,6 +935,7 @@
         // fim da pausa de revelação: libera as alternativas e inicia o relógio da resposta
         api.all('.bq5-option', api.el('#boss-options')).forEach(function (b) { b.disabled = false; });
         setPhase('answering');
+        cronometro(true); // alpha 25 complemento: relógio efetivo do chefe correndo
         api.text('#boss-message', 'Selecione uma alternativa e confirme.');
       }
       if (S.fightPhase === 'answering') {

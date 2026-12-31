@@ -1160,6 +1160,16 @@
     return best ? label(config().tierLabels, best, best) : 'Nível ' + d;
   }
 
+  /* Complemento alpha 25 — SFX de cronômetro do duelo clássico (volume baixo via
+     gainDb do catálogo): toca enquanto o relógio efetivo da rodada corre e para
+     quando a resposta é registrada/encerrada (submitMine, applyReveal, showResult,
+     teardown). */
+  function cronometro(on) {
+    var a = global.BQ5 && global.BQ5.audio;
+    if (!a || typeof a.startLoopSfx !== 'function') return;
+    try { if (on) a.startLoopSfx('cronometro'); else a.stopLoopSfx('cronometro'); } catch (e) {}
+  }
+
   function showQuestion(i, pub) {
     var api = ui();
     clearTimer('reveal');
@@ -1232,6 +1242,7 @@
       screen.classList.add('bq5-is-entering');
     }
     startTick();
+    cronometro(true); // alpha 25 complemento: relógio efetivo da rodada correndo
     announce('Rodada ' + (i + 1) + ' de ' + S.total + '. Selecione uma alternativa e confirme.');
   }
 
@@ -1353,6 +1364,7 @@
     announce(choice === -1 ? 'Tempo esgotado. Aguardando o oponente.' : 'Resposta enviada. Aguardando o oponente.');
     if (S.role === 'host') hostRecord('host', choice, rem);
     else send({ t: 'ans', i: S.i, choice: choice, rem: rem });
+    cronometro(false); // alpha 25 complemento: resposta registrada (ou tempo esgotado)
     return { ok: true };
   }
 
@@ -1453,6 +1465,7 @@
     var api = ui();
     clearTimer('tick');
     clearTimer('deadline');
+    cronometro(false); // alpha 25 complemento: rodada encerrada (defensivo)
     S.phase = 'reveal';
     S.abs = msg.abs;
     S.over = msg.over || null;
@@ -1477,21 +1490,14 @@
     });
 
     var timedOut = mine.choice === -1;
-    var kind = timedOut ? 'timeout' : (mine.ok ? 'correct' : 'wrong');
+    // Alpha 24.12: o MP clássico não mostra mais explicação na partida — o
+    // feedback é visual (alternativa verde/vermelha com as artes atuais).
+    // O painel #mp-feedback fica sempre oculto; só o announce (teclado/SR)
+    // continua descrevendo a rodada.
     var box = api.el('#mp-feedback');
-    if (box) { box.hidden = false; box.setAttribute('data-kind', kind); }
-    api.text('#mp-feedback-title', timedOut ? 'Tempo esgotado!' : (mine.ok ? 'Muito bem!' : 'Não foi dessa vez.'));
-    api.text('#mp-feedback-points', mine.pts > 0 ? '+' + mine.pts + ' pontos' : '0 pontos');
+    if (box) { box.hidden = true; }
     var oppText = opp.choice === -1 ? displayOpp() + ' não respondeu a tempo.' : (opp.ok ? displayOpp() + ' acertou.' : displayOpp() + ' errou.');
-    var explanation = msg.e || 'Continue explorando os cinco eixos da Geografia do Brasil.';
-    api.text('#mp-feedback-text', oppText + ' ' + (mine.ok ? '' : 'Resposta correta: ' + correctText + '. ') + explanation);
     api.emit('sfx:play', { cue: mine.ok ? 'correct' : (timedOut ? 'timeout' : 'wrong') });
-    var pointsNode = api.el('#mp-feedback-points');
-    if (pointsNode && pointsNode.classList && !api.isReducedMotion()) {
-      pointsNode.classList.remove('bq5-anim-pop');
-      void pointsNode.offsetWidth;
-      pointsNode.classList.add('bq5-anim-pop');
-    }
     announce((mine.ok ? 'Você acertou. ' : 'Você errou. ') + oppText + ' Placar de acertos: você ' + myRight() + ', ' + displayOpp() + ' ' + oppRight() + '.');
 
     renderHud();
@@ -1547,6 +1553,7 @@
 
   function showResult(outcome, reason) {
     clearAllTimers();
+    cronometro(false); // alpha 25 complemento: partida encerrada (defensivo)
     stopRevealTicker();
     S.phase = 'ended';
     // alpha 12: som de derrota — uma única vez, assim que a derrota é definida
@@ -1663,6 +1670,7 @@
 
   function teardown() {
     stopQrScanner(false);
+    cronometro(false); // alpha 25 complemento: saiu/desconectou (defensivo)
     Object.keys(variants).forEach(function (key) {
       if (variants[key] && typeof variants[key].reset === 'function') variants[key].reset();
     });

@@ -145,7 +145,7 @@
       showCancel: false
     });
     updateMotionControl();
-    updateAudioControl();
+    updateAudioControls();
     updateFullscreenControl();
   }
 
@@ -201,35 +201,64 @@
 
   function onFsChange() { updateFullscreenControl(); }
 
-  // Módulo 21 (áudio): o botão de mute vive nas opções do menu principal.
+  // Módulo 21 (áudio): Alpha 25 — dois botões independentes nas opções do menu
+  // (efeitos e músicas podem ser desligados separadamente ou juntos).
   function audio() { return BQ5.audio || null; }
 
-  function updateAudioControl() {
-    var button = ui().el('[data-action="toggle-audio"]');
+  function updateSfxControl() {
+    var button = ui().el('[data-action="toggle-sfx"]');
     if (!button) return;
     var api = audio();
-    var muted = !!(api && typeof api.isMuted === 'function' && api.isMuted());
+    var muted = !!(api && typeof api.isSfxMuted === 'function' && api.isSfxMuted());
     var available = !api || typeof api.isAvailable !== 'function' || api.isAvailable();
     button.setAttribute('aria-pressed', muted ? 'true' : 'false');
     if (!available) {
-      button.textContent = 'Música e efeitos sonoros: indisponíveis neste dispositivo';
+      button.textContent = 'Efeitos sonoros: indisponíveis neste dispositivo';
       button.disabled = true;
       return;
     }
     button.disabled = false;
-    button.textContent = 'Música e efeitos sonoros: ' + (muted ? 'desativados' : 'ativados');
+    button.textContent = 'Efeitos sonoros: ' + (muted ? 'desativados' : 'ativados');
   }
 
-  function toggleAudio() {
+  function updateMusicControl() {
+    var button = ui().el('[data-action="toggle-music"]');
+    if (!button) return;
     var api = audio();
-    if (!api || typeof api.toggleMuted !== 'function') {
+    var muted = !!(api && typeof api.isMusicMuted === 'function' && api.isMusicMuted());
+    var available = !api || typeof api.isAvailable !== 'function' || api.isAvailable();
+    button.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    if (!available) {
+      button.textContent = 'Músicas: indisponíveis neste dispositivo';
+      button.disabled = true;
+      return;
+    }
+    button.disabled = false;
+    button.textContent = 'Músicas: ' + (muted ? 'desativadas' : 'ativadas');
+  }
+
+  function updateAudioControls() { updateSfxControl(); updateMusicControl(); }
+
+  function toggleSfx() {
+    var api = audio();
+    if (!api || typeof api.toggleSfxMuted !== 'function') {
       toast('O áudio ainda não está disponível nesta versão.', 'error');
       return;
     }
-    var res = api.toggleMuted();
-    updateAudioControl();
-    var muted = !!(res && res.muted);
-    ui().toast(muted ? 'Áudio desativado.' : 'Áudio ativado.', 'success');
+    var res = api.toggleSfxMuted();
+    updateSfxControl();
+    ui().toast(res && res.sfxMuted ? 'Efeitos sonoros desativados.' : 'Efeitos sonoros ativados.', 'success');
+  }
+
+  function toggleMusic() {
+    var api = audio();
+    if (!api || typeof api.toggleMusicMuted !== 'function') {
+      toast('O áudio ainda não está disponível nesta versão.', 'error');
+      return;
+    }
+    var res = api.toggleMusicMuted();
+    updateMusicControl();
+    ui().toast(res && res.musicMuted ? 'Músicas desativadas.' : 'Músicas ativadas.', 'success');
   }
 
   function updateMotionControl() {
@@ -294,7 +323,8 @@
     unsubscribers.push(ui().onAction('open-options', openOptions));
     unsubscribers.push(ui().onAction('open-customization', openCustomization));
     unsubscribers.push(ui().onAction('toggle-motion', toggleMotion));
-    unsubscribers.push(ui().onAction('toggle-audio', toggleAudio));
+    unsubscribers.push(ui().onAction('toggle-sfx', toggleSfx));
+    unsubscribers.push(ui().onAction('toggle-music', toggleMusic));
     unsubscribers.push(ui().onAction('toggle-fullscreen', toggleFullscreen));
     // Alpha 24.10: o rótulo acompanha a saída da tela cheia por gesto do sistema
     // (voltar do Android, Esc) — sem isso o botão ficaria com texto velho.

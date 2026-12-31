@@ -1708,6 +1708,22 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 .bq5-hpbar__fill { display: block; height: 100%; width: calc(var(--p, 1) * 100%); background: var(--bq5-success); transition: width 0.6s var(--bq5-ease), background-color 0.3s; }
 .bq5-hpbar[data-level="warn"] .bq5-hpbar__fill { background: var(--bq5-primary); }
 .bq5-hpbar[data-level="danger"] .bq5-hpbar__fill { background: var(--bq5-error); }
+/* Alpha 24.12: linha da barra de HP + indicador de resultado da rodada no
+   modo alternativo — "acertou" (verde) / "errou" (vermelho), fonte bem
+   pequena, ao lado da barra (pedido do usuário). */
+.bq5-althp__barrow { display: flex; align-items: center; gap: var(--bq5-sp-2); min-width: 0; }
+.bq5-althp__barrow .bq5-hpbar { flex: 1 1 auto; min-width: 0; }
+.bq5-althp__side[data-who="opp"] .bq5-althp__barrow { flex-direction: row-reverse; }
+.bq5-altresult {
+  flex: 0 0 auto;
+  font-size: 0.5rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.bq5-altresult[data-kind="hit"] { color: var(--bq5-success); }
+.bq5-altresult[data-kind="miss"] { color: var(--bq5-error); }
 #screen-mp-alt-pick .bq5-meter, #screen-mp-alt-play .bq5-meter { --p: 1; }
 .bq5-althead { display: flex; align-items: center; justify-content: space-between; gap: var(--bq5-sp-3); }
 
@@ -1730,7 +1746,9 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 .bq5-altcard:not(:disabled):active { transform: scale(0.97); }
 .bq5-altcard__theme { font-weight: 800; font-size: var(--bq5-fs-md); overflow-wrap: anywhere; }
 .bq5-altcard__diff { font-size: var(--bq5-fs-sm); color: var(--bq5-text-secondary); }
-.bq5-altcard__dmg { font-size: var(--bq5-fs-xs); font-weight: 700; padding: 0.125rem var(--bq5-sp-2); border-radius: var(--bq5-r-pill); background: var(--bq5-surface-2); }
+/* Alpha 24.12: o "círculo preto" atrás do dano saiu — o texto fica sem
+   caixa própria (pedido do usuário). */
+.bq5-altcard__dmg { font-size: var(--bq5-fs-xs); font-weight: 700; }
 /* border-image ignora border-color: a seleção passa a outline dourado */
 .bq5-altcard[data-state="chosen"] { outline: 2px solid var(--bq5-primary); outline-offset: 2px; }
 .bq5-altcard[data-state="dimmed"] { opacity: 0.45; }
@@ -1748,7 +1766,6 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
 }
 .bq5-altcard--mini .bq5-altcard__theme { font-size: var(--bq5-fs-sm); }
 .bq5-altcard--mini .bq5-altcard__diff { font-size: var(--bq5-fs-xs); }
-.bq5-altcard--mini .bq5-altcard__dmg { font-size: var(--bq5-fs-xs); padding: 0 var(--bq5-sp-1); }
 .bq5-altcard:disabled { cursor: default; opacity: 1; }
 .bq5-altcard--mini:disabled { opacity: 0.8; }
 /* tile de carta eliminada: classe própria (não é .bq5-altcard) para não
@@ -1774,12 +1791,9 @@ button.bq5-cmap__region { position: absolute; inset: 0; width: 100%; height: 100
   to { background-position: 1.1rem 1.1rem; }
 }
 
-.bq5-altevents { display: grid; gap: var(--bq5-sp-2); }
-.bq5-altevent { padding: var(--bq5-sp-3); border-radius: var(--bq5-r-md); background: var(--bq5-surface-1); border: 1px solid var(--bq5-border-strong); font-size: var(--bq5-fs-sm); }
-.bq5-altevent[data-kind="hit"][data-who="me"] { border-color: var(--bq5-success); }
-.bq5-altevent[data-kind="hit"][data-who="opp"] { border-color: var(--bq5-error); }
-@media (prefers-reduced-motion: no-preference) { .bq5-altevent { animation: bq5-altevent-in 0.3s var(--bq5-ease); } }
-@keyframes bq5-altevent-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+/* Alpha 24.12: a lista de eventos da rodada (.bq5-altevents/.bq5-altevent)
+   foi removida — o resultado de cada jogador agora é um indicador minúsculo
+   ao lado da barra de HP (ver .bq5-altresult abaixo). */
 
 .bq5-altsummary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bq5-sp-3); }
 .bq5-altsum { padding: var(--bq5-sp-3); background: var(--bq5-surface-1); border: 1px solid var(--bq5-border-strong); border-radius: var(--bq5-r-md); min-width: 0; }
@@ -3763,15 +3777,20 @@ e carta ativa do modo alternativo (#alt-card-theme) */
       dois por linha no celular / três em telas largas. A contagem de perguntas sai
       dos botões (local.js já não escreve o hint; o CSS garante). A linha
       #mp-theme-hint (rodadas da partida) MANTÉM — pedido do usuário. */
+/* Alpha 24.12: três colunas em todas as larguras — os botões quadrados
+   ficam menores no celular (pedido do usuário). */
 #mp-themes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--bq5-sp-2);
 }
 #mp-themes .bq5-choice {
   aspect-ratio: 1 / 1;
   display: grid;
   place-content: center;
+  /* Alpha 24.12: justify-items centraliza o ÍCONE (::before de largura
+     fixa não estica no grid e ficava à esquerda do botão). */
+  justify-items: center;
   text-align: center;
   padding: var(--bq5-sp-2);
 }
@@ -3877,9 +3896,34 @@ e carta ativa do modo alternativo (#alt-card-theme) */
    segundos apoiam direto sobre o miolo interno escuro, encostados na moldura. */
 .bq5-screen[data-eixo] .bq5-question__timer {
   order: 3;
+  /* Alpha 24.12: position static explícito — o cronômetro não pode
+     descolar da moldura (a base sticky continua existindo para o teste
+     estrutural, mas nas telas de partida ele é estático). */
+  position: static;
   background: none;
   border: 0;
   padding-block: 0;
   margin: 0;
 }
-#screen-boss .bq5-question__timer { position: static; }
+#screen-boss .bq5-question__timer { position: static; order: 3; }
+
+/* Alpha 24.12 — garantia por tela de partida (independe do data-eixo, que só
+   existe depois da 1ª pergunta renderizada): o cronômetro fica DENTRO da
+   moldura da pergunta, logo após o enunciado (order: 3), embutido e sem
+   sticky/transparência. Cobre solo/campanha/diário (#screen-play), duelo
+   clássico (#mp-play) e alternativo (#mp-alt-play). */
+.bq5-screen[data-screen="play"] .bq5-question__timer,
+.bq5-screen[data-screen="mp-play"] .bq5-question__timer,
+.bq5-screen[data-screen="mp-alt-play"] .bq5-question__timer {
+  position: static;
+  order: 3;
+}
+
+/* Alpha 24.12 — chefe: enquanto o jogador aguarda os ~3 s antes do tempo
+   correr (fase "revealing"), as alternativas ficam dessaturadas/cinza.
+   Não há arte de botão desativado para .bq5-option; o usuário autorizou o
+   filtro de dessaturação. */
+#screen-boss[data-phase="revealing"] .bq5-option {
+  filter: grayscale(1);
+  opacity: 0.7;
+}

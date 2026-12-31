@@ -201,9 +201,8 @@
     button.setAttribute('data-cid', String(card.cid));
     button.setAttribute('data-theme', card.t || '');
     button.setAttribute('aria-label', themeName(card.t) + ', ' + difficultyLabel(card.d) + ', dano ' + card.dmg);
-    button.appendChild(mk('span', 'bq5-altcard__theme', themeName(card.t)));
-    // Alpha 24.3 hotfix: ícone do eixo em linha própria no meio do cartão
-    // (arte por data-theme no CSS; o texto já está no aria-label do botão).
+    // Alpha 24.12: o NOME do eixo saiu da carta — o ícone (arte por data-theme
+    // no CSS) já indica o eixo; o texto continua no aria-label do botão.
     var icon = mk('span', 'bq5-altcard__icon');
     icon.setAttribute('aria-hidden', 'true');
     button.appendChild(icon);
@@ -426,6 +425,16 @@
     startRound(A.round + 1);
   }
 
+  /* Complemento alpha 25 — SFX de cronômetro do modo alternativo (volume baixo via
+     gainDb do catálogo): toca enquanto o relógio efetivo da rodada corre (a rodada
+     inteira, escolha de carta + resposta) e para quando a resposta é registrada,
+     a rodada revela ou a partida encerra/sai. NÃO toca nos picks give/discard. */
+  function cronometro(on) {
+    var a = global.BQ5 && global.BQ5.audio;
+    if (!a || typeof a.startLoopSfx !== 'function') return;
+    try { if (on) a.startLoopSfx('cronometro'); else a.stopLoopSfx('cronometro'); } catch (e) {}
+  }
+
   function startRound(i) {
     A.round = i;
     A.stage = 'round';
@@ -620,8 +629,10 @@
     }
     api.hidden('#alt-hand-wrap', false);
     api.hidden('#alt-qwrap', true);
-    api.hidden('#alt-events-wrap', true);
-    clearNode(api.el('#alt-events'));
+    // Alpha 24.12: indicadores de resultado limpos a cada rodada nova; a
+    // linha de eixo/dificuldade volta a aparecer para a próxima carta.
+    setResultMark('host', null); setResultMark('guest', null);
+    api.hidden('#alt-qtags', false);
     api.text('#alt-hand-title', 'Escolha uma carta para responder');
     var opts = api.all('.bq5-option', api.el('#alt-options'));
     opts.forEach(function (button) { button.disabled = false; button.removeAttribute('data-state'); button.setAttribute('aria-pressed', 'false'); });
@@ -632,6 +643,7 @@
     if (screen && screen.classList && !api.isReducedMotion()) { screen.classList.remove('bq5-is-entering'); screen.classList.add('bq5-is-entering'); }
     setTimerBar('#alt-timer', '#alt-time', msg.limitMs, msg.limitMs);
     startTick();
+    cronometro(true); // alpha 25 complemento: relógio efetivo da rodada correndo
     api.text('#alt-live', 'Rodada ' + (msg.i + 1) + ' de ' + A.cfg.rounds + '. Escolha uma carta.');
   }
 
@@ -639,6 +651,26 @@
     var text = '';
     if (A.stage === 'round') text = A.oppAnswered ? K().oppName() + ' já respondeu.' : K().oppName() + ' ainda está pensando…';
     ui().text('#alt-opp-status', text);
+  }
+
+  // Alpha 24.12: indicadores "acertou"/"errou" ao lado das barras de HP.
+  function setResultMark(who, ok) {
+    var mark = ui().el(who === me() ? '#alt-result-me' : '#alt-result-opp');
+    if (!mark) return;
+    if (ok == null) { mark.textContent = ''; mark.removeAttribute('data-kind'); mark.setAttribute('hidden', ''); return; }
+    mark.textContent = ok ? 'acertou' : 'errou';
+    mark.setAttribute('data-kind', ok ? 'hit' : 'miss');
+    mark.removeAttribute('hidden');
+  }
+
+  // Alpha 24.12: puxa a tela para o topo no instante em que os dois já
+  // confirmaram — assim o dano (animação inalterada) fica visível.
+  function scrollToTop() {
+    var screen = global.document && global.document.getElementById ? global.document.getElementById('screen-mp-alt-play') : null;
+    if (screen && typeof screen.scrollIntoView === 'function') {
+      try { screen.scrollIntoView({ block: 'start' }); } catch (error) { /* sem rolagem no ambiente */ }
+    }
+    if (typeof global.scrollTo === 'function') global.scrollTo(0, 0);
   }
 
   function updateConfirm() {
@@ -661,12 +693,16 @@
     if (!card) return false;
     var api = ui();
     A.selCid = cid;
+    api.emit('sfx:play', { cue: 'card-pick' }); // Alpha 25: som de escolher carta
     // Alpha 24.2: as cartas restantes NÃO somem — ficam na parte inferior,
     // menores e bloqueadas (o jogador lembra o que ainda possui).
     clearT('handSwap');
     A.handSwapPending = null;
     renderMiniHand(A.myHand.filter(function (card) { return card.cid !== cid; }));
     api.hidden('#alt-qwrap', false);
+    // Alpha 24.12: depois de escolher a carta, a linha de eixo/dificuldade
+    // some — o jogador já sabe com que carta está respondendo (mais espaço).
+    api.hidden('#alt-qtags', true);
     api.text('#alt-card-theme', themeName(card.t));
     var themeNode = api.el('#alt-card-theme');
     if (themeNode) themeNode.setAttribute('data-theme', card.t || '');
@@ -715,6 +751,7 @@
     ui().text('#alt-live', choice === -1 ? 'Tempo esgotado. Aguardando o oponente.' : 'Resposta enviada. Aguardando o oponente.');
     if (isHost()) hostRecord('host', cid, choice, rem);
     else K().send({ t: 'a:ans', i: A.round, cid: cid, choice: choice, rem: rem });
+    cronometro(false); // alpha 25 complemento: resposta registrada (ou tempo esgotado)
     return { ok: true };
   }
 
@@ -749,23 +786,11 @@
 
   // ---------- revelação, na ordem dos eventos ----------
 
-  function eventText(ev) {
-    var mine = ev.who === me();
-    var who = mine ? 'Você' : K().oppName();
-    var victim = mine ? K().oppName() : 'você';
-    var card = ev.used ? ' (' + themeName(ev.t) + ' · ' + difficultyLabel(ev.d) + ')' : '';
-    if (ev.ok) return who + ' acertou' + card + '! ' + (mine ? victim + ' perde ' : 'Você perde ') + ev.dmg + ' de HP.';
-    if (!ev.used || ev.timedOut) return who + ' não respondeu a tempo. Nada acontece.';
-    return who + ' errou' + card + '. Nada acontece.';
-  }
-
+  // Alpha 24.12: a lista de eventos (texto sobre o resultado de ambos) saiu;
+  // resta o indicador minúsculo ao lado da barra de HP + fx/sfx/HP.
   function showEvent(ev, hpTotals) {
     var api = ui();
-    var list = api.el('#alt-events');
-    var item = mk('li', 'bq5-altevent', eventText(ev));
-    item.setAttribute('data-kind', ev.ok ? 'hit' : 'none');
-    item.setAttribute('data-who', ev.who === me() ? 'me' : 'opp');
-    list.appendChild(item);
+    setResultMark(ev.who, !!ev.ok);
     A.hp.restore(hpTotals);
     renderAllHp();
     api.emit('sfx:play', { cue: ev.who === me() ? (ev.ok ? 'correct' : 'wrong') : (ev.ok ? 'wrong' : 'correct') });
@@ -779,7 +804,10 @@
         try { BQ5.art.flash(ev.who === me() ? '#alt-play-opp-slot' : '#alt-play-player-slot'); } catch (error) { /* arte é opcional */ }
       }
     }
-    api.text('#alt-live', item.textContent);
+    var mine = ev.who === me();
+    api.text('#alt-live', ev.ok
+      ? (mine ? 'Você acertou. ' + K().oppName() + ' perde ' + ev.dmg + ' de HP.' : K().oppName() + ' acertou. Você perde ' + ev.dmg + ' de HP.')
+      : ((mine ? 'Você errou.' : K().oppName() + ' errou.') + ' Nada acontece.'));
   }
 
   function applyReveal(msg) {
@@ -787,6 +815,7 @@
       !msg.events.every(function (ev) { return !!ev && (ev.who === 'host' || ev.who === 'guest'); })) return;
     var api = ui();
     clearT('tick');
+    cronometro(false); // alpha 25 complemento: rodada encerrada (defensivo)
     if (BQ5.fx) BQ5.fx.urgent(null);
     A.stage = 'reveal';
     A.myAnswered = true;
@@ -805,8 +834,9 @@
         else button.setAttribute('data-state', 'dimmed');
       });
     }
-    api.hidden('#alt-events-wrap', false);
-    clearNode(api.el('#alt-events'));
+    // Alpha 24.12: ambos já confirmaram — sobe a tela para o topo antes dos
+    // eventos, para o dano ser visto sendo aplicado.
+    scrollToTop();
     A.revealEnd = now() + (isInt(msg.transitionMs) ? msg.transitionMs : A.cfg.transitionMs);
     renderOppStatus();
     updateConfirm();
@@ -843,6 +873,7 @@
   function applyEnd(msg) {
     if (A.stage === 'end') return;
     clearAllT();
+    cronometro(false); // alpha 25 complemento: partida encerrada (defensivo)
     var api = ui();
     if (msg.hp) A.hp.restore(msg.hp);
     A.stage = 'end';
@@ -872,8 +903,8 @@
       col.setAttribute('data-who', idx === 0 ? 'me' : 'opp');
       col.appendChild(mk('h3', 'bq5-altsum__name', pair[0]));
       var dl = mk('dl', 'bq5-altsum__list');
-      [['Acertos', pair[1].right], ['Erros', pair[1].wrong], ['Sem resposta', pair[1].idle], ['Dano causado', pair[1].dmg],
-        ['Tema que mais acertou', pair[1].mostRight], ['Tema que mais errou', pair[1].mostWrong]].forEach(function (row) {
+      // Alpha 24.12: saíram "Tema que mais acertou/errou" do resumo.
+      [['Acertos', pair[1].right], ['Erros', pair[1].wrong], ['Sem resposta', pair[1].idle], ['Dano causado', pair[1].dmg]].forEach(function (row) {
         var wrap = mk('div', 'bq5-altsum__row painel-interno');
         wrap.appendChild(mk('dt', 'bq5-altsum__label', row[0]));
         wrap.appendChild(mk('dd', 'bq5-altsum__value bq5-num', row[1]));
@@ -1054,6 +1085,7 @@
 
   function reset() {
     clearAllT();
+    cronometro(false); // alpha 25 complemento: saiu/desconectou (defensivo)
     A = fresh();
   }
 

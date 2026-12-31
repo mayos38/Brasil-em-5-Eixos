@@ -216,6 +216,9 @@
 
     var action = control.getAttribute('data-action');
     if (!action) return;
+    /* Alpha 25: gancho único do som de interface — todo botão com data-action
+       dispara o cue "click" (silencioso se não houver arquivo/preferência). */
+    emit('sfx:play', { cue: 'click' });
     var handled = emit('action:' + action, {
       action: action,
       element: control,

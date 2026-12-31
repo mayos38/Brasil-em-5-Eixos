@@ -1,7 +1,21 @@
 /* ============================================================
  * Cinco Brasis — Módulo 21: ÁUDIO (BQ5.audio)
  * Responsabilidade: música de fundo por tela com transições sequenciais,
- * mute persistente, desbloqueio no primeiro gesto e efeitos sonoros.
+ * preferências persistentes, desbloqueio no primeiro gesto e efeitos sonoros.
+ *
+ * Alpha 25 (sons):
+ *   - duas preferências independentes: sfxMuted e musicMuted (ambas podem ser
+ *     verdadeiras = silêncio total); migração automática do "muted" antigo;
+ *   - cenas com array no catálogo = rotação: primeira entrada fixa, depois aleatória;
+ *   - evento "audio:scene" ({scene}) aplica cena dinâmica (results-win/results-loss).
+ *
+ * Complemento Alpha 25 — floresta/cronômetro (sem número novo):
+ *   - SFX em loop próprio do catálogo: item com "loop": true e "scenes" toca/para
+ *     sozinho conforme a tela (floresta: menu/profile/campaign-map);
+ *   - SFX dirigido por código: startLoopSfx(cue)/stopLoopSfx(cue) — usado pelo
+ *     cronômetro, que roda enquanto o relógio efetivo da partida corre;
+ *   - playSfx passa a aplicar o "gainDb" do item (som baixo sem competir com a música);
+ *   - loops respeitam sfxMuted/desbloqueio/aba oculta e retomam ao voltar.
  *
  * Regra de transição (definida pelo autor):
  *   - entrada no jogo / primeira faixa: fade IN de 5 s;
@@ -30,14 +44,29 @@
   var state = {
     initialized: false,
     unlocked: false,
-    muted: false,
+    sfxMuted: false,     // alpha 25: efeitos sonoros desligados
+    musicMuted: false,   // alpha 25: músicas desligadas (independente dos efeitos)
     musicVolume: BASE_VOLUME,
     currentId: null,     // faixa em reprodução (ou em fade de saída)
     pendingScene: null,  // cena pedida antes do desbloqueio
+    resolvedKey: null,   // grupo da última cena aplicada (distingue entrada nova de reaplicação)
     available: true
   };
 
   var nodes = {};        // trackId -> HTMLAudioElement
+  /* Alpha 25 complemento — rotação por política do catálogo, com estado POR GRUPO
+     de faixas (cenas que compartilham o mesmo array: menu/profile/campaign-map e
+     play/mp-play/mp-alt-play). Transições DENTRO do grupo não re-sorteiam nem dão
+     fade — a música continua sem corte (problema antigo já corrigido antes da
+     alpha 25, restaurado); o sorteio novo só acontece ao entrar no grupo vindo de
+     fora dele (ou reaplicar cena nova). */
+  var groupState = {};   // chave (ids do array unidos por "|") -> { visited, idx }
+  /* Complemento alpha 25 — SFX em loop (floresta/cronômetro): elemento por cue,
+     "wanted" guarda a intenção de tocar (para retomar ao desbloquear/voltar à aba/
+     reativar efeitos). Floresta é dirigida pelas cenas do catálogo; cronômetro,
+     pelo código das telas via startLoopSfx/stopLoopSfx. */
+  var loopEls = {};      // cue -> HTMLAudioElement
+  var loopWanted = {};   // cue -> true enquanto deve tocar
   var unlockFns = {};
   var listeners = [];
   var gen = 0;           // geração da sequência de transição (cancela fades velhos)
@@ -61,7 +90,11 @@
     var saved = null;
     try { saved = store.getJSON(STORAGE_KEY, null); } catch (e) { saved = null; }
     if (!saved || typeof saved !== 'object') return;
-    state.muted = saved.muted === true;
+    /* Alpha 25: migração do "muted" único — quem estava mudo fica com os dois desligados. */
+    if (typeof saved.sfxMuted === 'boolean') state.sfxMuted = saved.sfxMuted;
+    else if (saved.muted === true) state.sfxMuted = true;
+    if (typeof saved.musicMuted === 'boolean') state.musicMuted = saved.musicMuted;
+    else if (saved.muted === true) state.musicMuted = true;
     if (typeof saved.musicVolume === 'number' && saved.musicVolume >= 0 && saved.musicVolume <= 1) {
       state.musicVolume = saved.musicVolume;
     }
@@ -70,7 +103,7 @@
   function savePrefs() {
     var store = storage();
     if (!store || typeof store.setJSON !== 'function') return false;
-    try { store.setJSON(STORAGE_KEY, { muted: state.muted, musicVolume: state.musicVolume }); return true; }
+    try { store.setJSON(STORAGE_KEY, { sfxMuted: state.sfxMuted, musicMuted: state.musicMuted, musicVolume: state.musicVolume }); return true; }
     catch (e) { return false; }
   }
 
@@ -82,10 +115,67 @@
     return null;
   }
 
-  function trackForScene(scene) {
+  /* Alpha 25: o valor da cena pode ser um array (rotação). A política de cada
+     cena vem de BQ5_AUDIO_CATALOG.sceneRotation (complemento alpha 25):
+       'fixed-once' — fixa na primeira entrada da sessão; depois sorteia sem
+                      repetir a fixa nem a anterior (menu/profile/mapa);
+       'no-repeat'  — fixa só se o grupo ainda não tocou; senão sorteia sem
+                      repetir a anterior, mesmo entre telas do mesmo grupo
+                      (partida: uma trilha por partida até o final). */
+  function sceneIds(scene) {
     var scenes = catalog().scenes || {};
-    var id = Object.prototype.hasOwnProperty.call(scenes, scene) ? scenes[scene] : null;
-    return id ? findTrack(id) : null;
+    if (!Object.prototype.hasOwnProperty.call(scenes, scene)) return [];
+    var value = scenes[scene];
+    if (Array.isArray(value)) return value.length ? value : [];
+    return value ? [value] : [];
+  }
+
+  function scenePolicy(scene) {
+    var policies = catalog().sceneRotation || {};
+    return Object.prototype.hasOwnProperty.call(policies, scene) ? policies[scene] : 'no-repeat';
+  }
+
+  /* Resolve/sorteia a faixa de uma cena. freshVisit=false (reaplicação da mesma
+     cena/grupo — unlock repetindo a pendente, visibilidade, transição interna ao
+     grupo) mantém a faixa sorteada sem fade. */
+  function sceneTrack(scene, freshVisit) {
+    var ids = sceneIds(scene);
+    if (!ids.length) return null;
+    var key = ids.join('|');
+    var pol = scenePolicy(scene);
+    var st = groupState[key];
+    if (!st) st = groupState[key] = { visited: false, idx: -1 };
+
+    function remember(idx) {
+      st.visited = true; st.idx = idx;
+      return findTrack(ids[idx]);
+    }
+
+    if (!freshVisit && st.visited) {          // mesma visita/grupo: não re-sorteia
+      var cached = findTrack(ids[st.idx]);
+      if (cached) return cached;
+    }
+    if (!st.visited) return remember(0);      // primeira entrada do grupo: faixa fixa
+    var candidates = [];
+    for (var i = 0; i < ids.length; i++) {
+      if (i === st.idx) continue;                              // não repete a anterior
+      if (pol === 'fixed-once' && i === 0) continue;           // fixa só ao abrir o jogo
+      candidates.push(i);
+    }
+    if (!candidates.length) {                     // rede de segurança: qualquer uma ≠ anterior
+      for (var j = 0; j < ids.length; j++) if (j !== st.idx) candidates.push(j);
+    }
+    if (!candidates.length) return findTrack(ids[Math.max(0, st.idx)]); // degenerado: mantém a atual
+    return remember(candidates[Math.floor(Math.random() * candidates.length)]);
+  }
+
+  /* Só leitura (visibilidade e inspeção): devolve a faixa do grupo da cena sem sortear. */
+  function trackForScene(scene) {
+    var ids = sceneIds(scene);
+    if (!ids.length) return null;
+    var st = groupState[ids.join('|')];
+    if (st && st.visited) return findTrack(ids[st.idx]);
+    return findTrack(ids[0]);
   }
 
   function hasAudioElement() { return typeof global.Audio === 'function' && global.document !== undefined; }
@@ -103,7 +193,7 @@
   /* ---------- volume ---------- */
 
   function effectiveVolume(track) {
-    if (state.muted || !state.unlocked) return 0;
+    if (state.musicMuted || !state.unlocked) return 0;
     var base = typeof state.musicVolume === 'number' ? state.musicVolume : BASE_VOLUME;
     var db = track && typeof track.gainDb === 'number' ? track.gainDb : 0;
     return Math.max(0, Math.min(1, base * Math.pow(10, db / 20)));
@@ -154,9 +244,14 @@
       ++gen;                       // cancela fades em andamento
       cancelTimer();
       Object.keys(nodes).forEach(function (id) { try { nodes[id].pause(); } catch (e) {} });
+      Object.keys(loopEls).forEach(function (cue) { try { loopEls[cue].pause(); } catch (e) {} });
       return;
     }
-    if (state.muted || !state.unlocked || !state.lastScene) return;
+    /* Alpha 24.7 + complemento alpha 25: ao voltar, retoma o que estava pedido —
+       SFX em loop com intenção ativa (floresta se ainda estiver nos menus; cronômetro
+       se a rodada ainda não encerrou — quem encerrou já chamou stopLoopSfx). */
+    resumeWantedLoops();
+    if (state.musicMuted || !state.unlocked || !state.lastScene) return;
     var wanted = trackForScene(state.lastScene);
     if (state.currentId && (!wanted || wanted.id !== state.currentId)) {
       silence(nodes[state.currentId]);
@@ -262,11 +357,22 @@
 
   function applyScene(scene) {
     if (!state.initialized) return { ok: false, code: 'NOT_INITIALIZED' };
+    /* Alpha 25 complemento: re-sorteio só em entrada NOVA de grupo (vindo de fora).
+       Transições internas ao mesmo grupo (menu -> perfil -> mapa da campanha)
+       mantêm a faixa sem fade nenhum; reaplicação (unlock repetindo a pendente do
+       boot, visibilidade) também mantém — "uma trilha por partida até o final". */
+    var sceneIdsNow = sceneIds(scene);
+    var groupKey = sceneIdsNow.length ? sceneIdsNow.join('|') : null;
+    var fresh = !(groupKey && groupKey === state.resolvedKey);
     state.pendingScene = scene || null;
     state.lastScene = scene || null;
+    /* Complemento alpha 25: ambiente de cena (floresta) segue a tela — dentro do
+       grupo dos menus continua sem corte; sair do grupo encerra. */
+    syncAmbient(state.lastScene);
     if (pageHidden()) return { ok: true, deferred: true };
     if (!state.unlocked) return { ok: true, waitingUnlock: true };
-    var track = trackForScene(scene);
+    var track = scene ? sceneTrack(scene, fresh) : null;
+    state.resolvedKey = groupKey;
     if (!track) { stopPlayback(false); emit('audio:silence', { scene: scene || null }); return { ok: true, silent: true }; }
     return playTrack(track, scene);
   }
@@ -278,6 +384,7 @@
     var pending = state.pendingScene;
     state.pendingScene = null;
     var res = applyScene(pending);
+    resumeWantedLoops();     // complemento alpha 25: loops adiados antes do gesto
     emit('audio:unlock', {});
     return res;
   }
@@ -301,16 +408,100 @@
 
   function onScreenChange(detail) { if (detail && detail.to) applyScene(detail.to); }
 
+  function sfxGain(item) {
+    var db = item && typeof item.gainDb === 'number' ? item.gainDb : 0;
+    return Math.pow(10, db / 20);
+  }
+
   function playSfx(item) {
-    if (!hasAudioElement() || state.muted || !state.unlocked || pageHidden()) return null;
+    if (!hasAudioElement() || state.sfxMuted || !state.unlocked || pageHidden()) return null;
     try {
       var el = new global.Audio();
       el.src = item.src;
-      el.volume = Math.max(0, Math.min(1, state.musicVolume * META_SFX_GAIN));
+      /* Complemento alpha 25: gainDb do catálogo agora vale também para one-shots. */
+      el.volume = Math.max(0, Math.min(1, state.musicVolume * META_SFX_GAIN * sfxGain(item)));
       var p = el.play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
       return el;
     } catch (e) { return null; }
+  }
+
+  /* ---------- SFX em loop (complemento alpha 25: floresta/cronômetro) ---------- */
+
+  function findSfxItem(cue) {
+    var list = catalog().sfx || [];
+    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].cue === cue) return list[i]; }
+    return null;
+  }
+
+  function tryPlayLoop(item) {
+    if (!item || !hasAudioElement()) return false;
+    if (state.sfxMuted || !state.unlocked || pageHidden()) return false;
+    var el = loopEls[item.cue];
+    if (!el) {
+      try { el = new global.Audio(); } catch (e) { return false; }
+      el.preload = 'auto';
+      el.loop = item.loop === true;
+      el.src = item.src;
+      el.volume = 0;
+      el.setAttribute('data-bq5-sfx-loop', item.cue);
+      el.addEventListener('error', function () {
+        emit('audio:error', { cue: item.cue, code: 'LOAD_FAILED' });
+      });
+      loopEls[item.cue] = el;
+    }
+    if (!el.paused) return true;                    // já está tocando (reaplicação)
+    try {
+      el.volume = Math.max(0, Math.min(1, state.musicVolume * META_SFX_GAIN * sfxGain(item)));
+      var p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+      emit('audio:sfxloop', { cue: item.cue });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Intenção de tocar: registrada mesmo quando os gates adiam (bloqueio, aba oculta,
+     efeitos mudos) — resumeWantedLoops() toca assim que for possível. */
+  function startLoopSfx(cue) {
+    var item = findSfxItem(String(cue || ''));
+    if (!item) return { ok: false, code: 'NO_SFX', cue: cue };
+    loopWanted[item.cue] = true;
+    var started = tryPlayLoop(item);
+    return { ok: true, cue: item.cue, started: started };
+  }
+
+  function stopLoopSfx(cue) {
+    var key = String(cue || '');
+    delete loopWanted[key];
+    var el = loopEls[key];
+    if (!el) return { ok: true, cue: key, stopped: false };
+    try { el.pause(); } catch (e) {}
+    try { el.currentTime = 0; } catch (e) {}
+    emit('audio:sfxloopstop', { cue: key });
+    return { ok: true, cue: key, stopped: true };
+  }
+
+  function resumeWantedLoops() {
+    Object.keys(loopWanted).forEach(function (cue) { tryPlayLoop(findSfxItem(cue)); });
+  }
+
+  /* Floresta (e futuros ambientes de cena): itens do catálogo com "loop": true e
+     "scenes" tocam enquanto a tela atual estiver na lista — sem fio nas telas. */
+  function syncAmbient(scene) {
+    var list = catalog().sfx || [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || item.loop !== true || !Array.isArray(item.scenes)) continue;
+      if (scene && item.scenes.indexOf(scene) >= 0) startLoopSfx(item.cue);
+      else stopLoopSfx(item.cue);
+    }
+  }
+
+  /* Só leitura/inspeção: cues com loop efetivamente em reprodução. */
+  function activeLoops() {
+    var out = [];
+    Object.keys(loopEls).forEach(function (cue) { try { if (!loopEls[cue].paused) out.push(cue); } catch (e) {} });
+    return out;
   }
 
   var lastCue = { id: '', at: 0 };   // deduplicação do cue "dispara uma única vez"
@@ -346,27 +537,54 @@
     loadPrefs();
     state.initialized = true;
     var api = ui();
-    if (api && typeof api.on === 'function') { api.on('screen:change', onScreenChange); api.on('sfx:play', onSfx); }
+    if (api && typeof api.on === 'function') {
+      api.on('screen:change', onScreenChange);
+      api.on('sfx:play', onSfx);
+      /* Alpha 25: cena dinâmica (results-win/results-loss emitidas por results.js). */
+      api.on('audio:scene', function (detail) { if (detail && detail.scene) applyScene(detail.scene); });
+    }
     addUnlockListeners();
     if (global.document && global.document.addEventListener) global.document.addEventListener('visibilitychange', onVisibility);
-    emit('audio:init', { muted: state.muted, available: state.available });
+    emit('audio:init', { sfxMuted: state.sfxMuted, musicMuted: state.musicMuted, available: state.available });
     return { ok: true };
   }
 
-  function setMuted(next, options) {
+  /* Alpha 25: dois interruptores independentes (efeitos e músicas). */
+  function setSfxMuted(next, options) {
     var value = next === true;
-    if (value === state.muted && !(options && options.force)) return { ok: true, muted: state.muted, unchanged: true };
-    state.muted = value;
+    if (value === state.sfxMuted && !(options && options.force)) return { ok: true, sfxMuted: value, unchanged: true };
+    state.sfxMuted = value;
+    savePrefs();
+    /* Complemento alpha 25: efeitos mudos silenciam os loops em andamento; ao
+       reativar, o que ainda tinha intenção (floresta nos menus / rodada ativa) volta. */
+    if (value) {
+      Object.keys(loopEls).forEach(function (cue) { try { loopEls[cue].pause(); } catch (e) {} });
+    } else {
+      resumeWantedLoops();
+    }
+    emit('audio:sfxmute', { muted: value });
+    return { ok: true, sfxMuted: value };
+  }
+
+  function setMusicMuted(next, options) {
+    var value = next === true;
+    if (value === state.musicMuted && !(options && options.force)) return { ok: true, musicMuted: value, unchanged: true };
+    state.musicMuted = value;
     savePrefs();
     applyAllVolumes();
     if (value) stopPlayback(false);
-    else if (state.pendingScene) applyScene(state.pendingScene);
-    emit('audio:mute', { muted: value });
-    return { ok: true, muted: value };
+    else {
+      var scene = state.pendingScene || state.lastScene;
+      if (scene && state.unlocked && !pageHidden()) applyScene(scene);
+    }
+    emit('audio:musicmute', { muted: value });
+    return { ok: true, musicMuted: value };
   }
 
-  function toggleMuted() { return setMuted(!state.muted); }
-  function isMuted() { return state.muted; }
+  function toggleSfxMuted() { return setSfxMuted(!state.sfxMuted); }
+  function toggleMusicMuted() { return setMusicMuted(!state.musicMuted); }
+  function isSfxMuted() { return state.sfxMuted; }
+  function isMusicMuted() { return state.musicMuted; }
 
   function setMusicVolume(value) {
     var v = Number(value);
@@ -389,9 +607,12 @@
     init: init,
     applyScene: applyScene,
     unlock: unlock,
-    setMuted: setMuted,
-    toggleMuted: toggleMuted,
-    isMuted: isMuted,
+    setSfxMuted: setSfxMuted,
+    setMusicMuted: setMusicMuted,
+    toggleSfxMuted: toggleSfxMuted,
+    toggleMusicMuted: toggleMusicMuted,
+    isSfxMuted: isSfxMuted,
+    isMusicMuted: isMusicMuted,
     setMusicVolume: setMusicVolume,
     stop: stop,
     currentTrackId: currentTrackId,
@@ -399,6 +620,9 @@
     isAvailable: isAvailable,
     isUnlocked: isUnlocked,
     trackForScene: trackForScene,
+    startLoopSfx: startLoopSfx,
+    stopLoopSfx: stopLoopSfx,
+    activeLoops: activeLoops,
     onStateChange: function (fn) {
       if (typeof fn !== 'function') return function () {};
       listeners.push(fn);

@@ -29,8 +29,8 @@
   <meta http-equiv="Cache-Control" content="no-store">
   <title>Cinco Brasis</title>
   <!-- Alpha #4: fontes de interface (Pixeloid Sans local + Silkscreen via Google Fonts). -->
-  <link rel="stylesheet" href="css/style.css?v=alpha24.11cb">
-  <link rel="stylesheet" href="css/art.css?v=alpha24.11cb">
+  <link rel="stylesheet" href="css/style.css?v=alpha25d">
+  <link rel="stylesheet" href="css/art.css?v=alpha25d">
 </head>
 <body>
   <a class="bq5-skip" href="#bq5-main">Pular para o conteúdo</a>
@@ -873,7 +873,8 @@
           <span id="mp-wait-text">O anfitrião está escolhendo o tema da partida.</span>
         </p>
         <div class="bq5-actionbar">
-          <button id="mp-leave-wait" class="bq5-btn bq5-btn--secondary" type="button" data-action="mp-leave">Sair da sala</button>
+          <!-- Alpha 24.12: "Sair da sala" usa a arte do botão vermelho (pedido do usuário). -->
+          <button id="mp-leave-wait" class="bq5-btn bq5-btn--red" type="button" data-action="mp-leave">Sair da sala</button>
         </div>
       </section>
 
@@ -995,14 +996,23 @@
           <button id="alt-quit" class="bq5-btn bq5-btn--danger bq5-btn--sm" type="button" data-action="mp-alt-quit">Sair</button>
           <p class="bq5-hint">Rodada <b id="alt-round" class="bq5-num">1</b>/<span id="alt-rounds" class="bq5-num">12</span></p>
         </div>
+        <!-- Alpha 24.12: ao lado de cada barra de HP aparece apenas "acertou"
+             (verde) ou "errou" (vermelho), em fonte bem pequena — no lugar da
+             lista de eventos que descrevia o resultado de ambos os jogadores. -->
         <div class="bq5-althp" role="group" aria-label="Pontos de vida">
           <div class="bq5-althp__side" data-who="me">
             <span class="bq5-althp__name"><span id="alt-play-name-me">Você</span> <b id="alt-play-hp-me" class="bq5-num">1000</b></span>
-            <div id="alt-play-bar-me" class="bq5-hpbar" data-level="ok" role="progressbar" aria-label="Seu HP" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span class="bq5-hpbar__fill"></span></div>
+            <span class="bq5-althp__barrow">
+              <div id="alt-play-bar-me" class="bq5-hpbar" data-level="ok" role="progressbar" aria-label="Seu HP" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span class="bq5-hpbar__fill"></span></div>
+              <span id="alt-result-me" class="bq5-altresult" role="status" hidden></span>
+            </span>
           </div>
           <div class="bq5-althp__side" data-who="opp">
             <span class="bq5-althp__name"><span id="alt-play-name-opp">Oponente</span> <b id="alt-play-hp-opp" class="bq5-num">1000</b></span>
-            <div id="alt-play-bar-opp" class="bq5-hpbar" data-level="ok" role="progressbar" aria-label="HP do oponente" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span class="bq5-hpbar__fill"></span></div>
+            <span class="bq5-althp__barrow">
+              <div id="alt-play-bar-opp" class="bq5-hpbar" data-level="ok" role="progressbar" aria-label="HP do oponente" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000"><span class="bq5-hpbar__fill"></span></div>
+              <span id="alt-result-opp" class="bq5-altresult" role="status" hidden></span>
+            </span>
           </div>
         </div>
         <div id="alt-play-cast" class="bq5-cast" data-mood="idle">
@@ -1028,7 +1038,9 @@
              pergunta (faixa fina de painel verde no pé do cartão). -->
         <div id="alt-qwrap" hidden>
           <article class="bq5-question">
-            <div class="bq5-question__tags">
+            <!-- Alpha 24.12: a linha de eixo/dificuldade some depois que o
+                 jogador escolhe a carta (selectCard esconde #alt-qtags). -->
+            <div id="alt-qtags" class="bq5-question__tags">
               <span id="alt-card-theme" class="bq5-tag" data-kind="theme" data-theme=""></span>
               <span id="alt-card-diff" class="bq5-tag" data-kind="diff"></span>
             </div>
@@ -1046,9 +1058,6 @@
           </div>
         </div>
 
-        <div id="alt-events-wrap" hidden>
-          <ol id="alt-events" class="bq5-altevents" aria-label="O que aconteceu na rodada"></ol>
-        </div>
         <!-- Alpha 24.2: a mão fica SEMPRE na parte inferior da tela. Ao escolher a
              carta para responder, as restantes permanecem aqui, menores e bloqueadas. -->
         <section id="alt-hand-wrap" class="bq5-section" aria-labelledby="alt-hand-title">
@@ -1247,9 +1256,15 @@
         <li>Ao desativar, a interface volta a usar todas as animações (entradas, pop e tremor).</li>
         <li>O jogo funciona igual; muda apenas o movimento na tela.</li>
       </ul>
+      <!-- Alpha 25: dois botões independentes — efeitos e músicas podem ser
+           desligados separadamente ou juntos ("para os que gostam de silêncio"). -->
       <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button"
-        data-action="toggle-audio" aria-pressed="false">
-        Música e efeitos sonoros: ativados
+        data-action="toggle-sfx" aria-pressed="false">
+        Efeitos sonoros: ativados
+      </button>
+      <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button"
+        data-action="toggle-music" aria-pressed="false">
+        Músicas: ativadas
       </button>
       <!-- Alpha 24.10: tela cheia/sair (Chrome/Firefox/Samsung Android; prefixo webkit de fallback). -->
       <button class="bq5-btn bq5-btn--green bq5-btn--block" type="button"
@@ -1257,7 +1272,7 @@
         Tela cheia: desativada
       </button>
       <ul class="bq5-rules">
-        <li>Ao desativar, o jogo fica mudo: sem música nem efeitos sonoros.</li>
+        <li>Cada botão desliga apenas a sua parte; os dois desligados deixam o jogo mudo.</li>
         <li>Os avisos visuais — placar e feedback de acerto/erro — continuam normalmente.</li>
       </ul>
     </div>
@@ -1271,36 +1286,36 @@
   <!-- ============================================================
        SCRIPTS — ordem obrigatória (cada módulo depende dos anteriores)
        ============================================================ -->
-  <script src="js/config.js?v=alpha24.11cb"></script>
-  <script src="js/util.js?v=alpha24.11cb"></script>
-  <script src="js/storage.js?v=alpha24.11cb"></script>
-  <script src="js/bank.js?v=alpha24.11cb"></script>
-  <script src="js/engine.js?v=alpha24.11cb"></script>
-  <script src="js/ui.js?v=alpha24.11cb"></script>                       <!-- módulo 7 -->
-  <script src="js/art-catalog.js?v=alpha24.11cb"></script>              <!-- módulo 16-V: catálogo de artes -->
-  <script src="js/art.js?v=alpha24.11cb"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
-  <script src="js/audio-catalog.js?v=alpha24.11cb"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
-  <script src="js/audio.js?v=alpha24.11cb"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
-  <script src="js/profile.js?v=alpha24.11cb"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
-  <script src="js/screens/profile.js?v=alpha24.11cb"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
-  <script src="js/screens/menu.js?v=alpha24.11cb"></script>             <!-- módulo 8 -->
-  <script src="js/screens/setup.js?v=alpha24.11cb"></script>            <!-- módulo 9 -->
-  <script src="js/screens/play.js?v=alpha24.11cb"></script>             <!-- módulo 10 -->
-  <script src="js/screens/results.js?v=alpha24.11cb"></script>          <!-- módulo 11 -->
-  <script src="js/hp.js?v=alpha24.11cb"></script>                       <!-- módulo 18: sistema de HP -->
-  <script src="js/multiplayer/lan.js?v=alpha24.11cb"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
-  <script src="js/multiplayer/qr.js?v=alpha24.11cb"></script>           <!-- geração local de QR Code suplementar -->
-  <script src="js/multiplayer/qr-reader.js?v=alpha24.11cb"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
-  <script src="js/multiplayer/local.js?v=alpha24.11cb"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
-  <script src="js/multiplayer/alt.js?v=alpha24.11cb"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
-  <script src="js/campaign.js?v=alpha24.11cb"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
-<script src="js/daily.js?v=alpha24.11cb"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
-        <script src="js/screens/daily.js?v=alpha24.11cb"></script>
-  <script src="js/screens/campaign.js?v=alpha24.11cb"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
+  <script src="js/config.js?v=alpha25d"></script>
+  <script src="js/util.js?v=alpha25d"></script>
+  <script src="js/storage.js?v=alpha25d"></script>
+  <script src="js/bank.js?v=alpha25d"></script>
+  <script src="js/engine.js?v=alpha25d"></script>
+  <script src="js/ui.js?v=alpha25d"></script>                       <!-- módulo 7 -->
+  <script src="js/art-catalog.js?v=alpha25d"></script>              <!-- módulo 16-V: catálogo de artes -->
+  <script src="js/art.js?v=alpha25d"></script>                      <!-- módulo 16-V: BQ5.art (deps: storage, ui) -->
+  <script src="js/audio-catalog.js?v=alpha25d"></script>            <!-- módulo 21: catálogo de áudio (editável) -->
+  <script src="js/audio.js?v=alpha25d"></script>                    <!-- módulo 21: BQ5.audio (deps: storage, ui) -->
+  <script src="js/profile.js?v=alpha25d"></script>                  <!-- módulo 20: perfil local (deps: storage, art) -->
+  <script src="js/screens/profile.js?v=alpha25d"></script>          <!-- módulo 20: tela de perfil (deps: ui, art, profile) -->
+  <script src="js/screens/menu.js?v=alpha25d"></script>             <!-- módulo 8 -->
+  <script src="js/screens/setup.js?v=alpha25d"></script>            <!-- módulo 9 -->
+  <script src="js/screens/play.js?v=alpha25d"></script>             <!-- módulo 10 -->
+  <script src="js/screens/results.js?v=alpha25d"></script>          <!-- módulo 11 -->
+  <script src="js/hp.js?v=alpha25d"></script>                       <!-- módulo 18: sistema de HP -->
+  <script src="js/multiplayer/lan.js?v=alpha25d"></script>          <!-- transporte WebRTC usado pelo módulo 13 -->
+  <script src="js/multiplayer/qr.js?v=alpha25d"></script>           <!-- geração local de QR Code suplementar -->
+  <script src="js/multiplayer/qr-reader.js?v=alpha25d"></script>    <!-- leitura local de QR (câmera/foto); jsQR carregado sob demanda de js/vendor/ -->
+  <script src="js/multiplayer/local.js?v=alpha25d"></script>        <!-- módulo 13: multiplayer 1x1 (modo clássico) -->
+  <script src="js/multiplayer/alt.js?v=alpha25d"></script>          <!-- módulo 13: modo alternativo (usa hp.js) -->
+  <script src="js/campaign.js?v=alpha25d"></script>                 <!-- módulo 12: campanha v2 (domínio) -->
+<script src="js/daily.js?v=alpha25d"></script>                 <!-- alpha 21: núcleo do desafio diário (semente/ciclo/tentativas) -->
+        <script src="js/screens/daily.js?v=alpha25d"></script>
+  <script src="js/screens/campaign.js?v=alpha25d"></script>        <!-- módulo 12: telas da campanha (mapa + chefe) -->
   <!-- Módulo 15: bootstrap final (boot -> banco real -> menu). Deve ser o último script. -->
-  <script src="js/fx.js?v=alpha24.11cb"></script>
-  <script src="js/screens/welcome.js?v=alpha24.11cb"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
-  <script src="js/main.js?v=alpha24.11cb"></script>
+  <script src="js/fx.js?v=alpha25d"></script>
+  <script src="js/screens/welcome.js?v=alpha25d"></script>     <!-- Alpha #22: pop-up de primeira entrada -->
+  <script src="js/main.js?v=alpha25d"></script>
   <!-- M15 final (regra 9 do PROGRESS): dev/ui-preview.js desativado — a pré-visualização
        temporária de ?preview=menu não faz parte da distribuição; o arquivo permanece em dev/. -->
 </body>

@@ -256,6 +256,9 @@
     var root = api.el('#results-ranking');
     if (!wrap || !root) return;
     clear(root);
+    // Alpha 24.12: a Classificação saiu da tela de resultados do multiplayer
+    // (clássico e alternativo; o alternativo nem passa por esta tela).
+    if (isMultiplayerMode(result.mode)) { api.hidden('#results-ranking-wrap', true); return; }
     var entries = result.ranking || result.players || [];
     if (!entries.length) {
       api.hidden('#results-ranking-wrap', true);
@@ -628,6 +631,14 @@
     renderScore(result);
     renderPerformance(result);
     renderRanking(result);
+    // Alpha 24.12: no multiplayer clássico o "Voltar ao menu principal" usa a
+    // arte do botão vermelho (pedido do usuário); nos demais modos, secundário.
+    var menuBtn = ui().el('#results-menu');
+    if (menuBtn && menuBtn.classList) {
+      var mpMode = isMultiplayerMode(result.mode);
+      if (mpMode) { menuBtn.classList.add('bq5-btn--red'); menuBtn.classList.remove('bq5-btn--secondary'); }
+      else { menuBtn.classList.remove('bq5-btn--red'); menuBtn.classList.add('bq5-btn--secondary'); }
+    }
     renderDailySummary(result);
     renderReview(review);
 
@@ -642,6 +653,11 @@
     }
 
     var shown = ui().showScreen('results', { history: false, clearHistory: true });
+    /* Alpha 25: cena dinâmica de resultados — trilha de vitória/derrota apenas
+       quando há desfecho explícito (mesma regra do pop-up de desfecho). */
+    if (outcome === 'win' || outcome === 'loss') {
+      ui().emit('audio:scene', { scene: outcome === 'win' ? 'results-win' : 'results-loss' });
+    }
     // alpha #11: pop-up de desfecho (confete/vermelho) apenas onde há desfecho gravado
     if (outcome && BQ5.fx) BQ5.fx.result(outcome, { delay: 250 });
     // alpha #11: placar rola de 0 até o valor (o texto final já foi escrito por renderScore)

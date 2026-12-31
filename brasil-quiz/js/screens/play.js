@@ -236,17 +236,21 @@
     var text = api.el('#play-feedback-text');
     var correctText = currentQuestion.o[currentQuestion.a];
     var kind = result.timedOut ? 'timeout' : (result.correct ? 'correct' : 'wrong');
+    // Alpha 24.12: a campanha (modo "stage") não mostra mais o painel de
+    // feedback na partida — a alternativa verde/vermelha já é o feedback.
     if (box) {
-      box.hidden = false;
+      box.hidden = curMode === 'stage';
       box.setAttribute('data-kind', kind);
     }
-    if (title) title.textContent = result.timedOut ? 'Tempo esgotado!' : (result.correct ? 'Muito bem!' : 'Não foi dessa vez.');
-    if (points) points.hidden = curMode !== 'solo';
-    if (points) points.textContent = result.points > 0 ? '+' + result.points + ' pontos' : '0 pontos';
-    var explanation = currentQuestion.e || 'Continue explorando os cinco eixos da Geografia do Brasil.';
-    if (!result.correct && curMode === 'daily') explanation = 'Essa não é a alternativa correta.';
-    else if (!result.correct) explanation = 'Resposta correta: ' + correctText + '. ' + explanation;
-    if (text) text.textContent = explanation;
+    if (curMode !== 'stage') {
+      if (title) title.textContent = result.timedOut ? 'Tempo esgotado!' : (result.correct ? 'Muito bem!' : 'Não foi dessa vez.');
+      if (points) points.hidden = curMode !== 'solo';
+      if (points) points.textContent = result.points > 0 ? '+' + result.points + ' pontos' : '0 pontos';
+      var explanation = currentQuestion.e || 'Continue explorando os cinco eixos da Geografia do Brasil.';
+      if (!result.correct && curMode === 'daily') explanation = 'Essa não é a alternativa correta.';
+      else if (!result.correct) explanation = 'Resposta correta: ' + correctText + '. ' + explanation;
+      if (text) text.textContent = explanation;
+    }
 
     setMood(result.correct ? 'happy' : 'sad', result.correct ? 'Mandou bem! 🧭' : (result.timedOut ? 'O tempo acabou. Vamos à próxima!' : 'Aprender também é corrigir a rota.'));
     api.emit('sfx:play', { cue: result.correct ? 'correct' : (result.timedOut ? 'timeout' : 'wrong') });
@@ -258,7 +262,10 @@
       points.classList.add('bq5-anim-pop');
     }
     if (curMode !== 'solo') {
-      announce(result.correct ? 'Resposta correta.' : (curMode === 'daily' ? 'Resposta incorreta.' : 'Resposta incorreta. A resposta correta era ' + correctText + '.'));
+      // Alpha 24.12: na campanha o announce também dispensa o gabarito.
+      announce(result.correct ? 'Resposta correta.'
+        : (curMode === 'stage' ? 'Resposta incorreta.'
+          : (curMode === 'daily' ? 'Resposta incorreta.' : 'Resposta incorreta. A resposta correta era ' + correctText + '.')));
       return;
     }
     announce(result.timedOut
@@ -283,6 +290,7 @@
       ui().toast(result && result.errors ? result.errors.join(' ') : 'Não foi possível registrar a resposta.', 'error');
       return result || { ok: false, code: 'ANSWER_FAILED' };
     }
+    cronometro(false); // alpha 25 complemento: resposta registrada (ou tempo esgotado)
     selectedChoice = timedOut ? null : choice;
     lastAnswer = result;
     stage = 'revealed';
@@ -359,6 +367,15 @@
     fitName(ui().el('#play-pet-name'));
   }
 
+  /* Complemento alpha 25 — SFX de cronômetro da partida (volume baixo via gainDb
+     do catálogo): toca enquanto o relógio EFETIVO corre (solo/diário/stage) e para
+     quando a resposta é registrada ou o tempo esgota (submitAnswer). */
+  function cronometro(on) {
+    var a = global.BQ5 && global.BQ5.audio;
+    if (!a || typeof a.startLoopSfx !== 'function') return;
+    try { if (on) a.startLoopSfx('cronometro'); else a.stopLoopSfx('cronometro'); } catch (e) {}
+  }
+
   function renderQuestion() {
     var e = engine();
     var snapshot = e && e.state ? e.state() : null;
@@ -391,6 +408,7 @@
       main.classList.add('bq5-is-entering');
     }
     startTimer(snapshot);
+    cronometro(true); // alpha 25 complemento: relógio efetivo correndo
     announce('Pergunta ' + (snapshot.index + 1) + ' de ' + snapshot.total + '. Selecione uma alternativa e confirme.');
     return { ok: true, question: question, state: snapshot };
   }
@@ -454,6 +472,7 @@
         var st = engine() && typeof engine().state === 'function' ? engine().state() : null;
         var fromCampaign = !!(st && st.mode === 'stage');
         stopTimer();
+        cronometro(false); // alpha 25 complemento: saiu no meio da rodada
         if (engine() && typeof engine().abort === 'function') engine().abort();
         stage = 'idle';
         currentQuestion = null;
@@ -481,6 +500,7 @@
     unsubscribers.push(api.on('screen:change', function (detail) {
       if (!detail || detail.from !== 'play' || detail.to === 'play') return;
       stopTimer();
+      cronometro(false); // alpha 25 complemento: defesa — outra tela assumiu
       var snapshot = engine() && engine().state ? engine().state() : null;
       // Se outro módulo trocar a tela durante uma partida ainda ativa, descartar
       // a sessão; se já finalizou, preservar result()/review() para o Módulo 11.
