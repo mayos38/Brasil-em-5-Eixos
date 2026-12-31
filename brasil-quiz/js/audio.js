@@ -39,7 +39,13 @@
   var FADE_IN_NEXT_MS = 3000;    // entrada na tela seguinte
   var TICK_MS = 60;              // resolução do fade
   var BASE_VOLUME = 0.85;
-  var META_SFX_GAIN = 0.6;
+  /* Complemento alpha 25 nº 2 (pedido do usuário, "ligeiramente"): músicas um
+     pouco mais baixas e efeitos um pouco mais altos. MUSIC_TRIM vale sobre o
+     musicVolume salvo no aparelho (prefs antigas não mudam o resultado);
+     META_SFX_GAIN vale para todos os SFX (clique/carta/floresta/cronômetro).
+     Ajuste fino por faixa continua pelo gainDb do catálogo. */
+  var MUSIC_TRIM = 0.85;      // ≈ -1,4 dB nas músicas
+  var META_SFX_GAIN = 0.72;   // ≈ +1,6 dB nos efeitos (era 0,6)
 
   var state = {
     initialized: false,
@@ -196,7 +202,9 @@
     if (state.musicMuted || !state.unlocked) return 0;
     var base = typeof state.musicVolume === 'number' ? state.musicVolume : BASE_VOLUME;
     var db = track && typeof track.gainDb === 'number' ? track.gainDb : 0;
-    return Math.max(0, Math.min(1, base * Math.pow(10, db / 20)));
+    /* MUSIC_TRIM (complemento nº 2): redução global das músicas, independente do
+       valor salvo nas prefs do jogador. */
+    return Math.max(0, Math.min(1, base * MUSIC_TRIM * Math.pow(10, db / 20)));
   }
 
   function applyAllVolumes() {

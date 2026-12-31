@@ -1,5 +1,5 @@
 /* ============================================================
- * Cinco Brasis — Módulo 21: ÁUDIO | CATÁLOGO EDITÁVEL (rev. 5 — Alpha 25 + floresta/cronômetro)
+ * Cinco Brasis — Módulo 21: ÁUDIO | CATÁLOGO EDITÁVEL (rev. 6 — Alpha 25 + complemento 2: trilhas novas)
  *
  * ESTE É O ARQUIVO QUE VOCÊ EDITA NO DIA A DIA.
  * 1. Coloque a faixa em brasil-quiz/assets/audio/music/...
@@ -29,13 +29,28 @@
  *     EFETIVO corre (após os 3 s de revelação no chefe; nas variações do multiplayer),
  *     encerrando com a resposta registrada ou o tempo esgotado — dirigida pelo código
  *     das telas via BQ5.audio.startLoopSfx('cronometro')/stopLoopSfx('cronometro').
+ *
+ * Complemento Alpha 25 nº 2 (sem número novo — pedido do usuário):
+ *   - 3 faixas novas ligadas: trilha-menu-5 (menu), trilha-combate-3 e
+ *     trilha-combate-4 ("Chiptune Hard Boss Mode" é o NOME da música — combate
+ *     normal, não chefe); 2 reservadas SEM CENA até o modo Blitz (M17):
+ *     trilha-combate-blitz e trilha-boss-blitz;
+ *   - grupo do menu ampliado: setup (jogar sozinho), daily (desafio diário) e
+ *     telas de multiplayer mp-mode/mp-setup/mp-theme/mp-wait + pós-partida
+ *     mp-alt-end/mp-alt-msg passam a tocar a MESMA rotação de 5 faixas do menu
+ *     (supera o "lobby mudo" da alpha 25); partidas mantêm combate-1..4 e chefe
+ *     mantém chefe-1/2; floresta acompanha o grupo ampliado dos menus;
+ *   - vitória sobre o chefe dispara a cena results-win (trilha-vitoria) no
+ *     momento do abate, mantendo até o voltar ao mapa (js/screens/campaign.js);
+ *   - volumes: música com fator interno MUSIC_TRIM 0,85 (-1,4 dB) e SFX com
+ *     META_SFX_GAIN 0,72 (+1,6 dB) — constantes em js/audio.js.
  * ============================================================ */
 (function (global) {
   'use strict';
 
   global.BQ5_AUDIO_CATALOG = {
     version: 1,
-    revision: 5,
+    revision: 6,
 
     /* Produção interna (M16-A): autoria/licença do que foi criado pelo autor. */
     author: 'Lucas Da Silva Coelho',
@@ -177,6 +192,71 @@
         sha256: '413cc021ff349191cdf3a74160f0c8de193cc279d23b5f849efe6fe5ac4fcd17'
       },
       {
+        id: 'trilha-menu-5',
+        name: 'Nostalgia',
+        purpose: 'menu e telas de navegação (rotação ampliada — jogar sozinho, diário e lobbies MP também)',
+        src: 'assets/audio/music/trilha-menu-5-joogs14-joogs-nostalgia-416302.mp3',
+        durationSec: 223.1,
+        lufs: null,
+        gainDb: 0,
+        loop: null,
+        license: 'pixabay-content-license',
+        origin: 'Pixabay — joogs14, "Nostalgia" (faixa 416302)',
+        sha256: '1abc8d795f4967a710dc845095b862e3c51795957fee8950200b3460f68d0fe3'
+      },
+      {
+        id: 'trilha-combate-3',
+        name: 'Hyperspace',
+        purpose: 'telas de partida (solo, MP clássico e alternativo) — rotação',
+        src: 'assets/audio/music/trilha-combate-3-joogs14-joogs-hyperspace-416314.mp3',
+        durationSec: 246.0,
+        lufs: null,
+        gainDb: 0,
+        loop: null,
+        license: 'pixabay-content-license',
+        origin: 'Pixabay — joogs14, "Hyperspace" (faixa 416314)',
+        sha256: 'efa5b74d200151232ad80fb1281fa8c6808bc56a38b99ee2e9da1b13cc416545'
+      },
+      {
+        id: 'trilha-combate-4',
+        name: 'Chiptune Hard Boss Mode',
+        purpose: 'telas de partida (solo, MP clássico e alternativo) — rotação; "Boss hard" é o nome da música, uso é combate NORMAL (decisão do usuário)',
+        src: 'assets/audio/music/trilha-combate-4-nickpanek-chiptune-hard-boss-mode-218071.mp3',
+        durationSec: 125.5,
+        lufs: null,
+        gainDb: 0,
+        loop: null,
+        license: 'pixabay-content-license',
+        origin: 'Pixabay — Nick Panek, "Chiptune Hard Boss Mode" (faixa 218071)',
+        sha256: '1f2cba481e0ea88979e8cbe521be50ae21f988e0d9ab8441c3ce5191984e56fa'
+      },
+      {
+        id: 'trilha-combate-blitz',
+        name: 'Pixel Menace',
+        purpose: 'RESERVADA para o modo Blitz (M17, ainda não existe) — SEM CENA no momento; arquivo mantido em disco',
+        src: 'assets/audio/music/trilha-combate-blitz-psychronic-pixel-menace-411365.mp3',
+        durationSec: 159.6,
+        lufs: null,
+        gainDb: 0,
+        loop: null,
+        license: 'pixabay-content-license',
+        origin: 'Pixabay — Psychronic, "Pixel Menace" (faixa 411365)',
+        sha256: 'f32b68a8c6d100be7eed39d69a44bef204f8090afcb54aa96e4cbf0b60959c99'
+      },
+      {
+        id: 'trilha-boss-blitz',
+        name: 'Progressive Malfunction',
+        purpose: 'RESERVADA para o chefe exclusivo do modo Blitz (M17) — SEM CENA no momento; arquivo em disco como trilha-combate-chefe-eu-psychronic-progressive-malfunction-418709.mp3',
+        src: 'assets/audio/music/trilha-combate-chefe-eu-psychronic-progressive-malfunction-418709.mp3',
+        durationSec: 184.9,
+        lufs: null,
+        gainDb: 0,
+        loop: null,
+        license: 'pixabay-content-license',
+        origin: 'Pixabay — Psychronic, "Progressive Malfunction" (faixa 418709)',
+        sha256: 'abcd79f187e768dc6e597a3a028bd564ac3e6f715aeda6feeace2ac1476a7f52'
+      },
+      {
         id: 'musica-lobby-1',
         name: 'Lobby de partida',
         purpose: 'produção interna; SEM CENA desde a alpha 25 (lobby do MP mudo por decisão do usuário) — arquivo mantido',
@@ -202,6 +282,14 @@
       menu: 'fixed-once',
       profile: 'fixed-once',
       'campaign-map': 'fixed-once',
+      setup: 'fixed-once',
+      daily: 'fixed-once',
+      'mp-mode': 'fixed-once',
+      'mp-setup': 'fixed-once',
+      'mp-theme': 'fixed-once',
+      'mp-wait': 'fixed-once',
+      'mp-alt-end': 'fixed-once',
+      'mp-alt-msg': 'fixed-once',
       play: 'no-repeat',
       'mp-play': 'no-repeat',
       'mp-alt-play': 'no-repeat',
@@ -209,33 +297,41 @@
     },
 
     /* Tela -> faixa (id único ou array para rotação). null = silêncio.
-       Alpha 25: partida e chefe ganham música; lobby do MP fica mudo;
+       Alpha 25: partida e chefe ganham música;
        resultados usam as cenas dinâmicas results-win/results-loss,
-       disparadas por js/screens/results.js via evento "audio:scene". */
+       disparadas por js/screens/results.js via evento "audio:scene" — e desde o
+       complemento nº 2 também pela vitória sobre o chefe (js/screens/campaign.js).
+       Complemento nº 2: o grupo do menu AMPLIA para setup/daily/lobbies MP/pós-
+       partida alternativo (supera o "lobby mudo"); todas as cenas do grupo do
+       menu compartilham o MESMO array de 5 faixas (transições internas seguem
+       sem fade nem re-sorteio); partidas usam combate-1..4; chefe segue chefe-1/2.
+       mp-alt-pick continua mudo (tela DENTRO da partida alternativo — as partidas
+       mantêm exatamente o som que já existiam). */
     scenes: {
-      menu: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4'],
-      profile: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4'],
-      'campaign-map': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4'],
-      play: ['trilha-combate-1', 'trilha-combate-2'],
-      'mp-play': ['trilha-combate-1', 'trilha-combate-2'],
-      'mp-alt-play': ['trilha-combate-1', 'trilha-combate-2'],
+      menu: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      profile: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'campaign-map': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      setup: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      daily: ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-mode': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-setup': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-theme': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-wait': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-alt-end': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      'mp-alt-msg': ['trilha-menu-2', 'trilha-menu-1', 'trilha-menu-3', 'trilha-menu-4', 'trilha-menu-5'],
+      play: ['trilha-combate-1', 'trilha-combate-2', 'trilha-combate-3', 'trilha-combate-4'],
+      'mp-play': ['trilha-combate-1', 'trilha-combate-2', 'trilha-combate-3', 'trilha-combate-4'],
+      'mp-alt-play': ['trilha-combate-1', 'trilha-combate-2', 'trilha-combate-3', 'trilha-combate-4'],
       boss: ['trilha-chefe-1', 'trilha-chefe-2'],
       'results-win': 'trilha-vitoria',
       'results-loss': 'trilha-gameover',
       boot: null,
-      setup: null,
       results: null,
       handoff: null,
       'profile-history': null,
       'match-detail': null,
       lan: null,
-      'mp-mode': null,
-      'mp-setup': null,
-      'mp-theme': null,
-      'mp-wait': null,
-      'mp-alt-pick': null,
-      'mp-alt-end': null,
-      'mp-alt-msg': null
+      'mp-alt-pick': null
     },
 
     /* Efeitos sonoros. Os gatilhos "correct", "wrong" e "timeout" já são
@@ -286,7 +382,10 @@
         lufs: null,
         gainDb: -14,
         loop: true,
-        scenes: ['menu', 'profile', 'campaign-map'],
+        /* Complemento nº 2: a floresta acompanha o grupo AMPLIADO dos menus —
+           mesma lista de cenas do grupo da trilha de menu (inclusive região em
+           foco); continua fora de resultados e partidas. */
+        scenes: ['menu', 'profile', 'campaign-map', 'setup', 'daily', 'mp-mode', 'mp-setup', 'mp-theme', 'mp-wait', 'mp-alt-end', 'mp-alt-msg'],
         license: 'all-rights-reserved',
         origin: 'produção do usuário (complemento alpha 25); fonte WAV em dev/audio-src/sfx/som-ambientacao-floresta-studio.wav; MP3 160 kbps 44,1 kHz convertido pelo projeto',
         sha256: '8a89d92a374b36da977a22315a724d335117885d69f14246f2dfb2a8cdcc02e4'

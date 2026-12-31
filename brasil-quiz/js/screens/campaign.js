@@ -830,6 +830,13 @@
       // corta a música da batalha na hora (audio.js trata o corte; a faixa só
       // volta após o jogador sair desta tela). Solo nunca chega aqui.
       if (res.fight.over !== 'win') api.emit('sfx:play', { cue: 'defeat' });
+      else {
+        /* Complemento alpha 25 nº 2 (pedido do usuário): a trilha da vitória toca
+           no momento em que o chefe é derrotado e fica até o jogador voltar ao
+           mapa — finish() chama openMap(), e a troca de tela devolve a música do
+           grupo dos menus normalmente (fade sequencial do audio.js). */
+        api.emit('audio:scene', { scene: 'results-win' });
+      }
       // mantém a pergunta/feedback visíveis por um instante só no estado final: mostra o painel final por cima
       renderBoss(res.fight);
       api.hidden('#boss-feedback', false);
