@@ -524,6 +524,12 @@
     S.lastOutcome = null;
     var opened = api.showScreen('boss', { history: false, clearHistory: true });
     if (!opened || opened.ok === false) { c.abortFight(); S.inFight = false; return opened || { ok: false, code: 'SCREEN_FAILED' }; }
+    /* Alpha 25 complemento nº 3: o chefe da região Norte (Tupã) tem trilha própria —
+       cena dinâmica do catálogo. O screen:change já aplicou a música genérica 'boss';
+       a reaplicação imediata de 'boss-norte' cancela o fade pendente (transição única
+       até a faixa do Tupã) e mantém lastScene correto para a retomada ao voltar de aba
+       oculta. Demais regiões seguem a rotação chefe-1/2. */
+    if (region === 'norte') api.emit('audio:scene', { scene: 'boss-norte' });
     renderBoss(res.fight);
     startTimer();
     return { ok: true, fight: res.fight };
@@ -809,6 +815,10 @@
     if (q && q.e) line += ' ' + q.e;
     api.text('#boss-feedback-text', line);
     api.emit('sfx:play', { cue: res.correct ? 'correct' : (res.timedOut ? 'timeout' : 'wrong') });
+    /* Alpha 25 complemento nº 3: som de dano aplicado — dispara no momento em que o
+       dano é aplicado na batalha do chefe (acerto fere o chefe; erro/tempo fere o
+       jogador), junto do fx.hit abaixo. Um único arquivo para os dois lados. */
+    api.emit('sfx:play', { cue: 'dano' });
     if (BQ5.fx) {
       BQ5.fx.urgent(null);
       // alpha #11: acerto fere o chefe; erro/tempo fere o jogador (visual apenas)

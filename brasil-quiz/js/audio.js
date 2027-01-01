@@ -17,10 +17,19 @@
  *   - playSfx passa a aplicar o "gainDb" do item (som baixo sem competir com a música);
  *   - loops respeitam sfxMuted/desbloqueio/aba oculta e retomam ao voltar.
  *
+ * Complemento Alpha 25 nº 3 (sem número novo):
+ *   - leito de ambiente separado dos efeitos: itens da seção "ambient" do catálogo
+ *     (hoje só a floresta) usam o fator interno AMBIENT_TRIM — controle de volume
+ *     preciso só do ambiente, independente do META_SFX_GAIN; API pública inalterada;
+ *   - fades de transição por cena via catálogo ("sceneFades"): partidas saem/entram
+ *     rápido (menu -> partida ~2 s no total) e resultados encurtam a saída da faixa
+ *     anterior; demais cenas mantêm os padrões do autor.
+ *
  * Regra de transição (definida pelo autor):
  *   - entrada no jogo / primeira faixa: fade IN de 5 s;
- *   - troca de tela com música: fade OUT de 5 s na faixa anterior, que é
- *     pausada ao final, e só então fade IN de 3 s na nova faixa.
+ *   - troca de tela com música: fade OUT na faixa anterior, que é pausada ao final,
+ *     e só então fade IN na nova. Padrões: saída 3,5 s / entrada seguinte 3 s — o
+ *     catálogo pode encurtar por cena em "sceneFades" (complemento nº 3).
  * Nunca há duas faixas soando ao mesmo tempo.
  *
  * NÃO contém regras de jogo, pontuação ou fluxo de telas.
@@ -34,6 +43,8 @@
   var CATALOG = global.BQ5_AUDIO_CATALOG || { tracks: [], scenes: {}, sfx: [] };
   var STORAGE_KEY = 'bq5_audio_prefs_v1';
 
+  /* Padrões do autor — o catálogo pode encurtar por cena em "sceneFades"
+     (complemento nº 3: partidas e resultados trocam mais rápido). */
   var FADE_IN_FIRST_MS = 5000;   // primeira faixa da sessão
   var FADE_OUT_MS = 3500;        // saída de uma tela com música
   var FADE_IN_NEXT_MS = 3000;    // entrada na tela seguinte
@@ -46,6 +57,10 @@
      Ajuste fino por faixa continua pelo gainDb do catálogo. */
   var MUSIC_TRIM = 0.85;      // ≈ -1,4 dB nas músicas
   var META_SFX_GAIN = 0.72;   // ≈ +1,6 dB nos efeitos (era 0,6)
+  /* Complemento nº 3: fator interno do LEITO DE AMBIENTE (itens da seção "ambient"
+     do catálogo — hoje só a floresta). Separado do META_SFX_GAIN para dar controle de
+     volume preciso apenas do ambiente; o gainDb por item continua sendo o ajuste fino. */
+  var AMBIENT_TRIM = 0.72;    // patamar atual do bed (ajustável isolado dos efeitos)
 
   var state = {
     initialized: false,
@@ -215,6 +230,27 @@
     });
   }
 
+  /* Complemento nº 3 — configuração de fade da cena no catálogo ("sceneFades");
+     null quando a cena não tem entrada (cae nos padrões do autor). */
+  function sceneFadeCfg(scene) {
+    var map = catalog().sceneFades;
+    if (!map || !scene || typeof map !== 'object') return null;
+    var cfgv = map[scene];
+    return (cfgv && typeof cfgv === 'object') ? cfgv : null;
+  }
+
+  function fadeNum(value, fallback) {
+    return (typeof value === 'number' && isFinite(value) && value >= 0) ? value : fallback;
+  }
+
+  /* Itens da seção "ambient" do catálogo usam AMBIENT_TRIM; os demais SFX usam
+     META_SFX_GAIN — separação que dá controle interno preciso por família. */
+  function soundTrim(item) {
+    var list = catalog().ambient || [];
+    for (var i = 0; i < list.length; i++) { if (list[i] && item && list[i].cue === item.cue) return AMBIENT_TRIM; }
+    return META_SFX_GAIN;
+  }
+
   /* ---------- fade sequencial ---------- */
 
   function ramp(el, from, to, ms, myGen, onDone) {
@@ -241,8 +277,9 @@
     try { el.volume = 0; } catch (e) {}
   }
 
-  /* Toca a faixa pedida. Sequência: sai a anterior (5 s, pausada no fim),
-     entra a nova (3 s; 5 s se for a primeira da sessão). */
+  /* Toca a faixa pedida. Sequência: sai a anterior (fade OUT — padrão 3,5 s ou o
+     outMs de "sceneFades" para a cena de entrada), pausada no fim; entra a nova
+     (fade IN — padrão 3 s / 5 s na primeira da sessão, ou o inMs da cena). */
   function pageHidden() { return !!(global.document && global.document.hidden); }
 
   /* Alpha 24.7: minimizado, o som para; ao voltar, retoma a cena pedida por último.
@@ -288,6 +325,11 @@
     var prevId = state.currentId;
     var isFirst = !prevId || prevId === track.id;
     var target = effectiveVolume(track);
+    /* Complemento nº 3 — fades por cena (catálogo "sceneFades"): outMs vale para a
+       faixa que sai ao entrar NESTA cena, inMs para a nova; ausentes caem nos padrões. */
+    var fadeCfg = sceneFadeCfg(scene);
+    var outMs = fadeCfg ? fadeNum(fadeCfg.outMs, FADE_OUT_MS) : FADE_OUT_MS;
+    var inMs = isFirst ? FADE_IN_FIRST_MS : (fadeCfg ? fadeNum(fadeCfg.inMs, FADE_IN_NEXT_MS) : FADE_IN_NEXT_MS);
 
     function start() {
       if (myGen !== gen) return;
@@ -297,7 +339,7 @@
       try { promise = el.play(); } catch (e) { promise = null; }
       function enter() {
         if (myGen !== gen) return;
-        ramp(el, 0, target, isFirst ? FADE_IN_FIRST_MS : FADE_IN_NEXT_MS, myGen, function () {});
+        ramp(el, 0, target, inMs, myGen, function () {});
       }
       if (promise && typeof promise.then === 'function') {
         promise.then(enter, function () { if (myGen !== gen) return; state.unlocked = false; state.pendingScene = scene || null; });
@@ -309,7 +351,7 @@
     if (prevId && prevId !== track.id && nodes[prevId]) {
       var old = nodes[prevId];
       state.currentId = prevId;                       // mantém referência até pausar
-      ramp(old, typeof old.volume === 'number' ? old.volume : target, 0, FADE_OUT_MS, myGen, function () {
+      ramp(old, typeof old.volume === 'number' ? old.volume : target, 0, outMs, myGen, function () {
         silence(old);                                 // faixa anterior para de verdade
         if (myGen !== gen) return;
         state.currentId = null;
@@ -343,8 +385,10 @@
     return el;
   }
 
-  /* Interrompe tudo (mute, stop): fade de saída curto e pausa garantida. */
-  function stopPlayback(immediate) {
+  /* Interrompe tudo (mute, stop): fade de saída curto e pausa garantida.
+     outMsHint (complemento nº 3) permite à cena silenciosa encurtar a saída via
+     "sceneFades" (ex.: results/results-win/results-loss em 1 s). */
+  function stopPlayback(immediate, outMsHint) {
     ++gen;
     cancelTimer();
     var id = state.currentId;
@@ -352,7 +396,7 @@
     if (!id || !nodes[id]) { state.currentId = null; emit('audio:change', { trackId: null, scene: null }); return { ok: true }; }
     var el = nodes[id];
     if (immediate) { silence(el); state.currentId = null; emit('audio:change', { trackId: null, scene: null }); return { ok: true }; }
-    ramp(el, typeof el.volume === 'number' ? el.volume : 0, 0, FADE_OUT_MS, gen, function (myGen) {
+    ramp(el, typeof el.volume === 'number' ? el.volume : 0, 0, fadeNum(outMsHint, FADE_OUT_MS), gen, function (myGen) {
       silence(el);
       if (myGen !== gen) return;
       state.currentId = null;
@@ -381,7 +425,12 @@
     if (!state.unlocked) return { ok: true, waitingUnlock: true };
     var track = scene ? sceneTrack(scene, fresh) : null;
     state.resolvedKey = groupKey;
-    if (!track) { stopPlayback(false); emit('audio:silence', { scene: scene || null }); return { ok: true, silent: true }; }
+    if (!track) {
+      var fadeCfgSilent = sceneFadeCfg(scene);
+      stopPlayback(false, fadeCfgSilent ? fadeCfgSilent.outMs : FADE_OUT_MS);
+      emit('audio:silence', { scene: scene || null });
+      return { ok: true, silent: true };
+    }
     return playTrack(track, scene);
   }
 
@@ -426,8 +475,9 @@
     try {
       var el = new global.Audio();
       el.src = item.src;
-      /* Complemento alpha 25: gainDb do catálogo agora vale também para one-shots. */
-      el.volume = Math.max(0, Math.min(1, state.musicVolume * META_SFX_GAIN * sfxGain(item)));
+      /* Complemento alpha 25: gainDb do catálogo agora vale também para one-shots.
+         Complemento nº 3: fator por família via soundTrim (ambient usa AMBIENT_TRIM). */
+      el.volume = Math.max(0, Math.min(1, state.musicVolume * soundTrim(item) * sfxGain(item)));
       var p = el.play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
       return el;
@@ -436,9 +486,13 @@
 
   /* ---------- SFX em loop (complemento alpha 25: floresta/cronômetro) ---------- */
 
+  /* Complemento nº 3: efeitos ficam em "sfx"; o leito de ambiente (floresta) em
+     "ambient". A busca cobre as duas listas — API pública e gates inalterados. */
   function findSfxItem(cue) {
-    var list = catalog().sfx || [];
-    for (var i = 0; i < list.length; i++) { if (list[i] && list[i].cue === cue) return list[i]; }
+    var lists = [catalog().sfx || [], catalog().ambient || []];
+    for (var l = 0; l < lists.length; l++) {
+      for (var i = 0; i < lists[l].length; i++) { if (lists[l][i] && lists[l][i].cue === cue) return lists[l][i]; }
+    }
     return null;
   }
 
@@ -460,7 +514,8 @@
     }
     if (!el.paused) return true;                    // já está tocando (reaplicação)
     try {
-      el.volume = Math.max(0, Math.min(1, state.musicVolume * META_SFX_GAIN * sfxGain(item)));
+      /* Complemento nº 3: soundTrim aplica AMBIENT_TRIM aos itens de "ambient". */
+      el.volume = Math.max(0, Math.min(1, state.musicVolume * soundTrim(item) * sfxGain(item)));
       var p = el.play();
       if (p && typeof p.catch === 'function') p.catch(function () {});
       emit('audio:sfxloop', { cue: item.cue });
@@ -493,10 +548,11 @@
     Object.keys(loopWanted).forEach(function (cue) { tryPlayLoop(findSfxItem(cue)); });
   }
 
-  /* Floresta (e futuros ambientes de cena): itens do catálogo com "loop": true e
-     "scenes" tocam enquanto a tela atual estiver na lista — sem fio nas telas. */
+  /* Floresta (e futuros ambientes de cena): itens da seção "ambient" do catálogo com
+     "loop": true e "scenes" tocam enquanto a tela atual estiver na lista — sem fio
+     nas telas. (Complemento nº 3: a busca saiu de "sfx" para a seção própria.) */
   function syncAmbient(scene) {
-    var list = catalog().sfx || [];
+    var list = catalog().ambient || [];
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       if (!item || item.loop !== true || !Array.isArray(item.scenes)) continue;
