@@ -55,12 +55,15 @@
      musicVolume salvo no aparelho (prefs antigas não mudam o resultado);
      META_SFX_GAIN vale para todos os SFX (clique/carta/floresta/cronômetro).
      Ajuste fino por faixa continua pelo gainDb do catálogo. */
-  var MUSIC_TRIM = 0.85;      // ≈ -1,4 dB nas músicas
-  var META_SFX_GAIN = 0.72;   // ≈ +1,6 dB nos efeitos (era 0,6)
+  /* Complemento nº 3 adicional (pedido "ligeiramente"): músicas descem mais ~1,4 dB;
+     META_SFX_GAIN permanece igual (clique/carta/cronômetro/dano seguem como estão). */
+  var MUSIC_TRIM = 0.72;      // ≈ -2,8 dB nas músicas (era 0,85 no complemento nº 2)
+  var META_SFX_GAIN = 0.72;   // ≈ +1,6 dB nos efeitos (inalterado no nº 3 adicional)
   /* Complemento nº 3: fator interno do LEITO DE AMBIENTE (itens da seção "ambient"
      do catálogo — hoje só a floresta). Separado do META_SFX_GAIN para dar controle de
      volume preciso apenas do ambiente; o gainDb por item continua sendo o ajuste fino. */
-  var AMBIENT_TRIM = 0.72;    // patamar atual do bed (ajustável isolado dos efeitos)
+  /* Complemento nº 3 adicional: leito de ambiente SUBE ~1,4 dB (pedido "ligeiramente"). */
+  var AMBIENT_TRIM = 0.85;    // era 0,72 — bed um pouco mais presente sob a música
 
   var state = {
     initialized: false,
@@ -335,14 +338,37 @@
       if (myGen !== gen) return;
       state.currentId = track.id;
       try { el.volume = 0; } catch (e) {}
-      var promise = null;
-      try { promise = el.play(); } catch (e) { promise = null; }
+      /* Alpha 25 correção: a entrada NÃO depende só da promise de play() — em navegador
+         real ela pode atrasar (buffer de arquivo grande) ou ser rejeitada (política de
+         autoplay); os eventos reais do elemento ('canplay'/'playing') também disparam o
+         fade-in. enter() é idempotente (roda uma única vez por tentativa). */
+      var entered = false;
       function enter() {
-        if (myGen !== gen) return;
+        if (entered || myGen !== gen) return;
+        entered = true;
         ramp(el, 0, target, inMs, myGen, function () {});
       }
+      if (!el._bq5EnterWired) {
+        el._bq5EnterWired = true;
+        ['canplay', 'playing'].forEach(function (evt) {
+          try { el.addEventListener(evt, function () { if (typeof el._bq5Enter === 'function') el._bq5Enter(); }); } catch (e2) {}
+        });
+      }
+      el._bq5Enter = enter;
+      var promise = null;
+      try { promise = el.play(); } catch (e3) { promise = null; }
       if (promise && typeof promise.then === 'function') {
-        promise.then(enter, function () { if (myGen !== gen) return; state.unlocked = false; state.pendingScene = scene || null; });
+        promise.then(enter, function () {
+          if (myGen !== gen) return;
+          /* Alpha 25 correção: rejeição não pode ser beco sem saída — limpa o elemento e
+             a faixa fantasma, reenfileira a cena pendente e REANEXA os gatilhos de
+             desbloqueio para a próxima tentativa do jogador. */
+          try { el.pause(); } catch (e4) {}
+          state.currentId = null;
+          state.unlocked = false;
+          state.pendingScene = scene || null;
+          addUnlockListeners();
+        });
       } else { enter(); }
       emit('audio:change', { trackId: track.id, scene: scene || null });
       return { ok: true, trackId: track.id };
@@ -448,7 +474,10 @@
 
   function addUnlockListeners() {
     if (!global.document || typeof global.document.addEventListener !== 'function') return;
-    ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+    /* Alpha 25 correção: 'click'/'touchend' entram na lista — em alguns WebViews/iOS só
+       estes contam como ativação confiável para play(); o primeiro gatilho que disparar
+       vence ({once:true} + removeUnlockListeners evitam duplicidade). */
+    ['pointerdown', 'click', 'touchstart', 'touchend', 'keydown'].forEach(function (evt) {
       var fn = function () { unlock(); };
       try { global.document.addEventListener(evt, fn, { once: true, passive: true }); } catch (e) {}
       unlockFns[evt] = fn;
